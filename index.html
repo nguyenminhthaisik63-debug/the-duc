@@ -1,319 +1,229 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hiệp & Nghỉ: đồng hồ tập luyện</title>
-<meta name="claude:search" content="Trang tập thể dục song ngữ Việt–Nga: đồng hồ đếm giờ tập và nghỉ theo hiệp (interval, HIIT, Tabata), bài mẫu, nhật ký set tạ, chuỗi ngày tập và biểu đồ tuần. Workout timer.">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
-<style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#eef1f4;--ink:#14202e;--box:#fff;--line:#c9d1da}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#101823;--ink:#e8eef5;--box:#1a2534;--line:#334357}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#101823;--ink:#e8eef5;--box:#1a2534;--line:#334357}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{max-width:620px;margin:auto;padding:16px}
-h1,h2,.num{font-family:Oswald,Impact,sans-serif}
-h1{font-size:1.7rem;margin:0 0 12px}h2{font-size:1.25rem;margin:28px 0 8px}
-#clock{background:#1d3250;color:#fff;border-radius:20px;padding:20px;text-align:center}
-#clock.prep{background:#8a5a00}#clock.work{background:#b3261e}#clock.rest{background:#0b6b5d}
-#time{font-size:clamp(5rem,30vw,10rem);line-height:1.1;font-variant-numeric:tabular-nums}
-#phase{font-size:1.3rem;font-weight:700}
-.bar{height:8px;background:#fff4;border-radius:4px;overflow:hidden;margin:8px 0 14px}.bar i{display:block;height:100%;width:0;background:#fff}
-button,input{font:inherit;border-radius:10px;border:1px solid var(--line);padding:9px 12px;background:var(--box);color:var(--ink)}
-button{cursor:pointer}
-:focus-visible{outline:3px solid #e8a020;outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
-label{font-size:.85rem;display:block}input{width:100%}
-#week{display:flex;gap:6px;align-items:flex-end;height:120px;text-align:center;font-size:.75rem}
-#week div{flex:1}#week i{display:block;background:#0b6b5d;border-radius:4px 4px 0 0}
-li{margin:2px 0}
-figure{margin:0;text-align:center}figure svg,figure img{width:100%;height:90px;object-fit:contain}
-#lib{margin-bottom:12px}#lib figure{background:var(--box);border:1px solid var(--line);border-radius:12px;padding:8px}#lib figure button{width:100%;margin-top:4px;font-size:.85rem}
-#pic svg,#pic img{height:140px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101823">
+  <meta name="description" content="Ứng dụng tập luyện cá nhân song ngữ Việt–Nga: lịch tuần, đồng hồ HIIT/Sambo, theo dõi tiến bộ.">
+  <title>Hiệp & Nghỉ / Раунд и отдых</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-<h1>Hiệp & Nghỉ / Раунд и отдых</h1>
-<section id="clock">
-  <div id="phase" aria-live="polite">Sẵn sàng / Готов</div>
-  <div id="time" class="num">00:30</div>
-  <div id="info">Chọn bài rồi bấm Bắt đầu</div>
-  <figure id="pic"></figure>
-  <div class="bar"><i id="fill"></i></div>
-  <div class="row">
-    <button id="go">Bắt đầu / Старт</button>
-    <button id="skip">Bỏ qua / Пропустить</button>
-    <button id="reset">Đặt lại / Сброс</button>
-    <button id="sw">Đếm xuôi / Секундомер</button>
-  </div>
-</section>
+  <div id="storage-alert" class="banner banner-warn" role="alert" hidden></div>
 
-<h2>Bài mẫu / Программы</h2>
-<div class="row" id="presets"></div>
-<div class="grid">
-  <label>Tập / Работа (giây)<input id="w" type="number" min="5" value="30"></label>
-  <label>Nghỉ / Отдых (giây)<input id="r" type="number" min="0" value="15"></label>
-  <label>Số hiệp / Раунды<input id="n" type="number" min="1" value="8"></label>
-</div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">⚡</span>
+        <div>
+          <h1 class="brand-title">Hiệp &amp; Nghỉ <span class="ru">/ Раунд и отдых</span></h1>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="hdr-streak" class="pill pill-streak" aria-label="Chuỗi ngày tập">🔥 0</span>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Đổi giao diện sáng tối / Сменить тему" title="Đổi giao diện / Сменить тему">🌓</button>
+      </div>
+    </div>
+  </header>
 
-<h2>Bài tập / Упражнения</h2>
-<div class="grid" id="lib"></div>
-<details>
-  <summary>Thêm bài tập / Добавить упражнение</summary>
-  <p>Nhập tên, chọn ảnh (nếu có). Thời gian tập, nghỉ, số hiệp lấy từ 3 ô phía trên.</p>
-  <label>Tên / Название<input id="nm" maxlength="40"></label>
-  <label>Ảnh mẫu / Фото<input id="img" type="file" accept="image/*"></label>
-  <p><button id="new">Thêm bài / Добавить</button> <span id="nmsg" role="status"></span></p>
-</details>
+  <main class="container">
+    <!-- TAB 1: HÔM NAY / СЕГОДНЯ -->
+    <section id="panel-today" class="tab-panel active" role="tabpanel" aria-labelledby="tab-today">
+      <article class="hero-card" aria-labelledby="today-title">
+        <div class="hero-meta">
+          <span id="today-date" class="badge badge-accent">Hôm nay / Сегодня</span>
+          <span id="today-est" class="muted">~30 phút / мин</span>
+        </div>
+        <h2 id="today-title" class="hero-title">Đang tải lịch...</h2>
+        <p id="today-desc" class="hero-desc"></p>
 
-<h2>Nhật ký set / Дневник подходов</h2>
-<div class="grid">
-  <label>Động tác / Упражнение<input id="ex" placeholder="Squat"></label>
-  <label>Tạ / Вес (kg)<input id="kg" type="number" min="0" step="0.5" value="0"></label>
-  <label>Số lần / Повторы<input id="rep" type="number" min="1" value="10"></label>
-  <label>Nghỉ sau set (giây)<input id="sr" type="number" min="0" value="90"></label>
-</div>
-<p><button id="add">Lưu set / Сохранить</button> <span id="msg" role="status"></span></p>
-<ul id="sets"></ul>
+        <ul id="today-steps" class="step-preview" aria-label="Danh sách bài trong buổi"></ul>
 
-<h2>Tiến độ / Прогресс</h2>
-<p id="streak"></p>
-<div id="week"></div>
-<h2>Kỷ lục / Рекорды</h2>
-<ul id="rec"></ul>
-</main>
-<script>
-const $=id=>document.getElementById(id);
-const KEY='hiepnghi';
-let data={days:{},sets:[],custom:[],records:{}};
-try{data=Object.assign(data,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){return false}};
-const dayKey=(back=0)=>{const d=new Date();d.setDate(d.getDate()-back);return d.toLocaleDateString('sv')};
+        <div class="hero-cta-group">
+          <button id="btn-start-today" class="btn btn-primary btn-xl" type="button">
+            ▶ Bắt đầu bài hôm nay / Начать тренировку
+          </button>
+          <button id="btn-complete-outdoor" class="btn btn-secondary btn-lg" type="button">
+            ✓ Đã tập xong buổi này / Засчитать тренировку
+          </button>
+        </div>
+        <p id="today-status" class="status-text" role="status" aria-live="polite"></p>
+      </article>
 
-let queue=[],i=0,left=0,end=0,timer=null,audio=null;
-const names={prep:'Chuẩn bị / Приготовься',work:'TẬP / РАБОТА',rest:'NGHỈ / ОТДЫХ'};
-const num=(id,min)=>Math.max(min,Math.round(+$(id).value)||min);
-const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+      <section class="card" aria-labelledby="week-sched-heading">
+        <div class="section-head">
+          <h2 id="week-sched-heading" class="section-title">Lịch tuần / Расписание недели</h2>
+          <span class="muted small">Chạm thứ để xem / Нажмите день</span>
+        </div>
+        <div id="week-grid" class="week-schedule-grid" role="list"></div>
+      </section>
+    </section>
 
-function beep(freq,len=.15){
-  if(!audio)return;
-  const o=audio.createOscillator(),g=audio.createGain();
-  o.frequency.value=freq;g.gain.value=.3;o.connect(g).connect(audio.destination);
-  o.start();o.stop(audio.currentTime+len);
-}
-function unlock(){try{audio=audio||new AudioContext();audio.resume()}catch(e){}}
-function build(){
-  const w=num('w',5),r=num('r',0),n=num('n',1);
-  const q=[{t:'prep',s:5}];
-  for(let k=1;k<=n;k++){
-    q.push({t:'work',s:w,k,n});
-    if(r&&k<n)q.push({t:'rest',s:r,k,n});
-  }
-  return q;
-}
-function draw(){
-  const p=queue[i];
-  if(!p){$('time').textContent=fmt(num('w',5));return}
-  const s=Math.ceil(left/1000);
-  $('clock').className=p.t;
-  $('phase').textContent=names[p.t];
-  $('time').textContent=fmt(s);
-  $('info').textContent=p.k?`Hiệp / Раунд ${p.k}/${p.n}`:'';
-  $('fill').style.width=(100-left/(p.s*10))+'%';
-}
-function stop(){clearInterval(timer);timer=null;$('go').textContent=queue.length?'Tiếp tục / Дальше':'Bắt đầu / Старт'}
-function run(){
-  end=Date.now()+left;
-  timer=setInterval(tick,200);
-  $('go').textContent='Tạm dừng / Пауза';
-}
-function start(q){stop();queue=q;i=0;left=q[0].s*1000;run();draw()}
-function tick(){
-  const before=Math.ceil(left/1000);
-  left=end-Date.now();
-  if(left<=0)return next();
-  const now=Math.ceil(left/1000);
-  if(now<before&&now<=3)beep(660);
-  draw();
-}
-function next(){
-  if(!queue.length)return;
-  const done=queue[i];
-  if(done.t==='work'&&left<=0){
-    const d=dayKey();data.days[d]=(data.days[d]||0)+done.s;save();stats();
-  }
-  i++;
-  if(i>=queue.length){
-    queue=[];stop();beep(1200,.6);
-    $('clock').className='';$('phase').textContent='Xong! Молодец!';
-    $('time').textContent='00:00';$('info').textContent='';return;
-  }
-  left=queue[i].s*1000;end=Date.now()+left;
-  beep(queue[i].t==='work'?990:440,.4);draw();
-}
-function reset(){
-  swOff();queue=[];stop();i=0;
-  $('clock').className='';$('phase').textContent='Sẵn sàng / Готов';
-  $('info').textContent='';$('fill').style.width='0';draw();
-}
-$('go').onclick=()=>{
-  if(swId)return;
-  unlock();
-  if(timer){left=end-Date.now();stop()}
-  else if(queue.length)run();
-  else start(build());
-};
-$('skip').onclick=()=>{if(queue.length){left=1;next()}};
-$('reset').onclick=reset;
-['w','r','n'].forEach(id=>$(id).oninput=reset);
+    <!-- TAB 2: ĐỒNG HỒ / ТАЙМЕР -->
+    <section id="panel-timer" class="tab-panel" role="tabpanel" aria-labelledby="tab-timer" hidden>
+      <section id="clock" class="clock-card" aria-label="Đồng hồ tập luyện">
+        <div class="clock-top">
+          <span id="phase" class="clock-phase" aria-live="polite">Sẵn sàng / Готов</span>
+          <span id="wakelock-badge" class="wake-badge" hidden>☀ Giữ sáng / Экран вкл.</span>
+        </div>
 
-[['Tabata',20,10,8],['HIIT',40,20,10],['Sambo / Самбо',180,60,5],['Core / Пресс',45,15,8],['Giãn xoạc / Шпагат',60,15,6],['Chân / Ноги',50,30,8]].forEach(([name,w,r,n])=>{
-  const b=document.createElement('button');
-  b.textContent=name;
-  b.onclick=()=>{$('w').value=w;$('r').value=r;$('n').value=n;reset();$('pic').replaceChildren();$('info').textContent=name;scrollTo(0,0)};
-  $('presets').append(b);
-});
+        <div id="time" class="clock-digits" aria-live="off">00:30</div>
+        <div id="info" class="clock-info">Chọn bài rồi bấm Bắt đầu / Выберите и нажмите Старт</div>
 
-function stats(){
-  const has=k=>data.days[k]||data.sets.some(s=>s.d===k);
-  let streak=0,back=has(dayKey())?0:1;
-  while(has(dayKey(back))){streak++;back++}
-  $('streak').textContent=`Chuỗi ngày tập / Дней подряд: ${streak}`;
-  const mins=[6,5,4,3,2,1,0].map(b=>[dayKey(b),(data.days[dayKey(b)]||0)/60]);
-  const max=Math.max(1,...mins.map(m=>m[1]));
-  $('week').replaceChildren(...mins.map(([d,m])=>{
-    const col=document.createElement('div'),bar=document.createElement('i');
-    bar.style.height=(m/max*70)+'px';
-    col.append(Math.round(m)+'′',bar,d.slice(8)+'/'+d.slice(5,7));
-    return col;
-  }));
-  $('sets').replaceChildren(...data.sets.slice(-8).reverse().map(s=>{
-    const li=document.createElement('li');
-    li.textContent=`${s.d.slice(5)}: ${s.ex}, ${s.kg} kg × ${s.rep}`;
-    return li;
-  }));
-}
-$('add').onclick=()=>{
-  const ex=$('ex').value.trim();
-  if(!ex){$('msg').textContent='Hãy nhập tên động tác.';return}
-  const kg=+$('kg').value||0,rep=num('rep',1);
-  const old=data.sets.filter(s=>s.ex.toLowerCase()===ex.toLowerCase());
-  const record=old.length&&kg>Math.max(...old.map(s=>s.kg));
-  data.sets.push({d:dayKey(),ex,kg,rep});save();stats();
-  $('msg').textContent=record?'Kỷ lục mới! Новый рекорд!':'Đã lưu.';
-  const sr=num('sr',0);
-  if(sr&&!timer){unlock();start([{t:'rest',s:sr}]);scrollTo(0,0)}
-};
-stats();
+        <figure id="pic" class="clock-figure"></figure>
 
-// Hình mẫu vẽ đơn giản: [tên, x đầu, y đầu, nét thân và tay chân, tập, nghỉ, hiệp]
-const base=[
- ['Squat / Приседания',62,16,'M58 24L46 48L70 52L62 74M56 30H88',40,20,5],
- ['Hít đất / Отжимания',95,36,'M87 41L20 68M80 45V74',30,30,4],
- ['Plank / Планка',98,48,'M90 53L20 68M80 55V72H98',45,15,4],
- ['Chùng chân / Выпады',60,12,'M60 20V46L84 50V74M60 46L44 66L22 72',40,20,4],
- ['Gập bụng / Скручивания',40,34,'M45 41L66 70L86 46L100 74M50 47L76 52',30,15,5],
- ['Bật dang tay chân / Джампинг джек',60,14,'M60 22V48L40 74M60 48L80 74M36 10L60 28L84 10',30,15,6],
- ['Xoạc ngang / Поперечный шпагат',60,24,'M60 32V64L12 74M60 64L108 74M42 70L60 40L78 70',60,15,4],
- ['Chạy tại chỗ / Бег на месте',68,14,'M64 22L54 46L74 56L70 74M54 46L40 62L20 62M90 28L80 40L62 28L44 30L36 44',60,30,5]
-];
-function art(e){
-  if(e.img){const m=new Image();m.src=e.img;m.alt=e.name;return m}
-  const d=document.createElement('div');
-  d.innerHTML=e.x?`<svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="${e.x}" cy="${e.y}" r="7"/><path d="${e.path}"/></svg>`:'<svg viewBox="0 0 120 80"></svg>';
-  return d.firstChild;
-}
-function choose(e){
-  $('w').value=e.w;$('r').value=e.r;$('n').value=e.n;reset();
-  $('ex').value=e.name;$('info').textContent='';
-  const c=document.createElement('figcaption');c.textContent=e.name;
-  $('pic').replaceChildren(art(e),c);scrollTo(0,0);
-}
-function library(){
-  const all=[...base.map(([name,x,y,path,w,r,n])=>({name,x,y,path,w,r,n})),...data.custom];
-  $('lib').replaceChildren(...all.map(e=>{
-    const f=document.createElement('figure'),b=document.createElement('button');
-    b.textContent=e.name;b.onclick=()=>choose(e);f.append(art(e),b);
-    if(data.custom.includes(e)){
-      const del=document.createElement('button');del.textContent='Xóa / Удалить';
-      del.onclick=()=>{
-        if(del.dataset.sure){data.custom=data.custom.filter(c=>c!==e);save();library()}
-        else{del.dataset.sure=1;del.textContent='Bấm lần nữa để xóa'}
-      };
-      f.append(del);
-    }
-    return f;
-  }));
-}
-async function shrink(file){
-  const bmp=await createImageBitmap(file),k=Math.min(1,320/Math.max(bmp.width,bmp.height));
-  const c=document.createElement('canvas');c.width=bmp.width*k;c.height=bmp.height*k;
-  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
-  g.drawImage(bmp,0,0,c.width,c.height);
-  return c.toDataURL('image/jpeg',.7);
-}
-$('new').onclick=async()=>{
-  const name=$('nm').value.trim(),file=$('img').files[0];
-  if(!name){$('nmsg').textContent='Hãy nhập tên bài tập.';return}
-  const e={name,w:num('w',5),r:num('r',0),n:num('n',1)};
-  try{if(file)e.img=await shrink(file)}catch(err){$('nmsg').textContent='Không đọc được ảnh, hãy chọn ảnh JPG hoặc PNG.';return}
-  data.custom.push(e);
-  $('nmsg').textContent=save()?'Đã thêm.':'Đã thêm, nhưng trình duyệt không lưu được. Tải lại trang sẽ mất.';
-  $('nm').value='';$('img').value='';library();
-};
-library();
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+          <i id="fill" class="progress-fill"></i>
+        </div>
 
-// Đếm xuôi: đo thời gian giữ (plank, xoạc...) và lưu kỷ lục theo tên bài
-let swId=null,swT0=0;
-const swLabel='Đếm xuôi / Секундомер';
-function swOff(){clearInterval(swId);swId=null;$('sw').textContent=swLabel}
-function swTick(){
-  $('clock').className='work';
-  $('phase').textContent='ĐẾM XUÔI / СЕКУНДОМЕР';
-  $('time').textContent=fmt(Math.floor((Date.now()-swT0)/1000));
-  $('info').textContent=$('ex').value.trim();
-  $('fill').style.width='0';
-}
-function recs(){
-  const rows=Object.entries(data.records).sort((a,b)=>b[1]-a[1]);
-  $('rec').replaceChildren(...rows.map(([name,s])=>{
-    const li=document.createElement('li');
-    li.textContent=`${name}: ${fmt(s)}`;
-    return li;
-  }));
-}
-function finish(s){
-  if(s<1){reset();return}
-  const name=$('ex').value.trim()||'Chung / Общее';
-  const d=dayKey(),old=data.records[name];
-  data.days[d]=(data.days[d]||0)+s;
-  const best=old===undefined||s>old;
-  if(best)data.records[name]=s;
-  const ok=save();
-  stats();recs();
-  $('clock').className='';
-  $('phase').textContent='Đã lưu / Сохранено';
-  $('time').textContent=fmt(s);
-  $('info').textContent=(best?(old===undefined?'Kỷ lục đầu tiên! Первый рекорд!':'Kỷ lục mới! Новый рекорд!'):'Kỷ lục hiện tại / Рекорд: '+fmt(old))+(ok?'':' (trình duyệt không lưu được)');
-  if(best)beep(1200,.5);
-}
-$('sw').onclick=()=>{
-  unlock();
-  if(swId){
-    const s=Math.floor((Date.now()-swT0)/1000);
-    swOff();finish(s);
-  }else{
-    reset();
-    swT0=Date.now();
-    swId=setInterval(swTick,200);
-    $('sw').textContent='Dừng & lưu / Стоп';
-    swTick();
-  }
-};
-recs();
-</script>
+        <div class="clock-controls">
+          <button id="go" class="btn btn-clock-main" type="button">Bắt đầu / Старт</button>
+          <button id="skip" class="btn btn-clock-sub" type="button">Bỏ qua / Пропуск</button>
+          <button id="reset" class="btn btn-clock-sub" type="button">Đặt lại / Сброс</button>
+          <button id="sw" class="btn btn-clock-sub" type="button">Đếm xuôi / Секундомер</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="presets-heading">
+        <h2 id="presets-heading" class="section-title">Bài mẫu nhanh / Быстрые программы</h2>
+        <div id="presets" class="chip-row"></div>
+        <div class="form-grid-3">
+          <label class="field">
+            <span>Tập / Работа (giây)</span>
+            <input id="w" type="number" min="5" max="3600" value="30" inputmode="numeric">
+          </label>
+          <label class="field">
+            <span>Nghỉ / Отдых (giây)</span>
+            <input id="r" type="number" min="0" max="1800" value="15" inputmode="numeric">
+          </label>
+          <label class="field">
+            <span>Số hiệp / Раунды</span>
+            <input id="n" type="number" min="1" max="99" value="8" inputmode="numeric">
+          </label>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="lib-heading">
+        <div class="section-head">
+          <h2 id="lib-heading" class="section-title">Thư viện bài tập / Упражнения</h2>
+        </div>
+        <div id="lib" class="exercise-grid"></div>
+
+        <details class="accordion">
+          <summary class="accordion-sum">+ Thêm bài tập mới / Добавить упражнение</summary>
+          <div class="accordion-body">
+            <p class="muted small">Thời gian tập, nghỉ và số hiệp sẽ lấy theo 3 ô cài đặt phía trên. / Время работы, отдыха и раунды берутся из полей выше.</p>
+            <div class="form-stack">
+              <label class="field">
+                <span>Tên bài tập / Название</span>
+                <input id="nm" maxlength="48" placeholder="VD: Hít xà đơn / Подтягивания">
+              </label>
+              <label class="field">
+                <span>Ảnh minh họa / Фото (tùy chọn)</span>
+                <input id="img" type="file" accept="image/*">
+              </label>
+              <div class="row-actions">
+                <button id="new" class="btn btn-primary" type="button">Lưu bài tập / Сохранить</button>
+                <span id="nmsg" class="status-text" role="status"></span>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+    </section>
+
+    <!-- TAB 3: TIẾN ĐỘ / ПРОГРЕСС -->
+    <section id="panel-progress" class="tab-panel" role="tabpanel" aria-labelledby="tab-progress" hidden>
+      <section class="card" aria-labelledby="stats-heading">
+        <h2 id="stats-heading" class="section-title">Hoạt động 7 ngày / Активность за 7 дней</h2>
+        <p id="streak" class="kpi-line"></p>
+        <div id="week" class="bar-chart" aria-label="Biểu đồ số phút tập 7 ngày qua"></div>
+      </section>
+
+      <section class="card" aria-labelledby="quick-set-heading">
+        <h2 id="quick-set-heading" class="section-title">Ghi nhanh set tạ / Быстрый подход</h2>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Động tác / Упражнение</span>
+            <input id="ex" placeholder="Squat / Приседания">
+          </label>
+          <label class="field">
+            <span>Tạ / Вес (kg)</span>
+            <input id="kg" type="number" min="0" step="0.5" value="0" inputmode="decimal">
+          </label>
+          <label class="field">
+            <span>Số lần / Повторы</span>
+            <input id="rep" type="number" min="1" value="10" inputmode="numeric">
+          </label>
+          <label class="field">
+            <span>Nghỉ sau set / Отдых (s)</span>
+            <input id="sr" type="number" min="0" value="90" inputmode="numeric">
+          </label>
+        </div>
+        <div class="row-actions">
+          <button id="add" class="btn btn-primary" type="button">Lưu set / Сохранить</button>
+          <span id="msg" class="status-text" role="status"></span>
+        </div>
+        <ul id="sets" class="clean-list"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="rec-heading">
+        <h2 id="rec-heading" class="section-title">Kỷ lục giữ tư thế / Рекорды удержания</h2>
+        <ul id="rec" class="clean-list"></ul>
+        <p class="muted small">Giai đoạn 2 sẽ bổ sung: biểu đồ 1RM, tổng khối lượng tuần, chạy 5 km, đo xoạc (cm) và huy hiệu. / На Этапе 2 добавятся: графики 1ПМ, тоннаж, бег 5 км, замер шпагата (см) и награды.</p>
+      </section>
+    </section>
+
+    <!-- TAB 4: CÀI ĐẶT / НАСТРОЙКИ -->
+    <section id="panel-settings" class="tab-panel" role="tabpanel" aria-labelledby="tab-settings" hidden>
+      <section class="card" aria-labelledby="pref-heading">
+        <h2 id="pref-heading" class="section-title">Giao diện &amp; Phản hồi / Интерфейс и сигналы</h2>
+        <div class="form-stack">
+          <label class="field">
+            <span>Chế độ màu / Тема оформления</span>
+            <select id="set-theme">
+              <option value="auto">Tự động theo máy / Авто</option>
+              <option value="light">Sáng / Светлая</option>
+              <option value="dark">Tối / Тёмная</option>
+            </select>
+          </label>
+          <label class="toggle-row">
+            <input id="set-sound" type="checkbox" checked>
+            <span>Âm báo chuyển hiệp / Звуковые сигналы</span>
+          </label>
+          <label class="toggle-row">
+            <input id="set-vibrate" type="checkbox" checked>
+            <span>Rung khi đổi pha / Вибрация при смене фазы</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="sched-edit-heading">
+        <h2 id="sched-edit-heading" class="section-title">Tùy chỉnh lịch tuần / Настройка расписания</h2>
+        <div id="schedule-editor" class="form-stack"></div>
+      </section>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" role="tablist" aria-label="Điều hướng chính">
+    <button id="tab-today" class="nav-btn active" role="tab" aria-selected="true" aria-controls="panel-today" data-tab="today" type="button">
+      <span class="nav-ico" aria-hidden="true">📅</span>
+      <span class="nav-lbl">Hôm nay<br><small>Сегодня</small></span>
+    </button>
+    <button id="tab-timer" class="nav-btn" role="tab" aria-selected="false" aria-controls="panel-timer" data-tab="timer" type="button">
+      <span class="nav-ico" aria-hidden="true">⏱</span>
+      <span class="nav-lbl">Đồng hồ<br><small>Таймер</small></span>
+    </button>
+    <button id="tab-progress" class="nav-btn" role="tab" aria-selected="false" aria-controls="panel-progress" data-tab="progress" type="button">
+      <span class="nav-ico" aria-hidden="true">📈</span>
+      <span class="nav-lbl">Tiến độ<br><small>Прогресс</small></span>
+    </button>
+    <button id="tab-settings" class="nav-btn" role="tab" aria-selected="false" aria-controls="panel-settings" data-tab="settings" type="button">
+      <span class="nav-ico" aria-hidden="true">⚙</span>
+      <span class="nav-lbl">Cài đặt<br><small>Настройки</small></span>
+    </button>
+  </nav>
+
+  <script src="app.js"></script>
 </body>
 </html>
