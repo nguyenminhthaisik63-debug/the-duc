@@ -4,12 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101823">
-  <meta name="description" content="Ứng dụng tập luyện cá nhân song ngữ Việt–Nga: lịch tuần, đồng hồ HIIT/Sambo, theo dõi tiến bộ.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Hiệp & Nghỉ">
+  <meta name="description" content="Ứng dụng tập luyện cá nhân song ngữ Việt–Nga: lịch tuần, đồng hồ HIIT/Sambo, routine nối tiếp, theo dõi tiến bộ.">
   <title>Hiệp & Nghỉ / Раунд и отдых</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231456b8'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M32 20v13l9 5' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="storage-alert" class="banner banner-warn" role="alert" hidden></div>
+  <div id="reminder-banner" class="banner banner-info" role="status" hidden>
+    <span id="reminder-banner-text"></span>
+    <button id="reminder-dismiss" class="btn-inline" type="button">OK</button>
+  </div>
 
   <header class="topbar">
     <div class="topbar-inner">
@@ -20,6 +29,7 @@
         </div>
       </div>
       <div class="topbar-actions">
+        <span id="net-badge" class="net-pill" hidden>Offline</span>
         <span id="hdr-streak" class="pill pill-streak" aria-label="Chuỗi ngày tập">🔥 0</span>
         <button id="theme-toggle" class="icon-btn" type="button" aria-label="Đổi giao diện sáng tối / Сменить тему" title="Đổi giao diện / Сменить тему">🌓</button>
       </div>
@@ -50,6 +60,17 @@
         <p id="today-status" class="status-text" role="status" aria-live="polite"></p>
       </article>
 
+      <section class="card" aria-labelledby="weekly-goal-heading">
+        <div class="section-head">
+          <h2 id="weekly-goal-heading" class="section-title">Mục tiêu tuần / Цель недели</h2>
+          <span id="weekly-goal-count" class="badge badge-accent">0 / 5 buổi</span>
+        </div>
+        <div class="goal-track" role="progressbar" id="weekly-goal-bar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+          <i id="weekly-goal-fill" class="goal-fill"></i>
+        </div>
+        <p id="weekly-goal-hint" class="muted small"></p>
+      </section>
+
       <section class="card" aria-labelledby="week-sched-heading">
         <div class="section-head">
           <h2 id="week-sched-heading" class="section-title">Lịch tuần / Расписание недели</h2>
@@ -57,9 +78,17 @@
         </div>
         <div id="week-grid" class="week-schedule-grid" role="list"></div>
       </section>
+
+      <section class="card" aria-labelledby="saved-routines-heading">
+        <div class="section-head">
+          <h2 id="saved-routines-heading" class="section-title">Buổi tập đã lưu / Мои программы</h2>
+          <button id="btn-goto-builder" class="btn-inline" type="button">+ Tạo mới / Создать</button>
+        </div>
+        <div id="routines-list" class="routine-list"></div>
+      </section>
     </section>
 
-    <!-- TAB 2: ĐỒNG HỒ / ТАЙМЕР -->
+    <!-- TAB 2: ĐỒNG HỒ & ROUTINE / ТАЙМЕР -->
     <section id="panel-timer" class="tab-panel" role="tabpanel" aria-labelledby="tab-timer" hidden>
       <section id="clock" class="clock-card" aria-label="Đồng hồ tập luyện">
         <div class="clock-top">
@@ -82,6 +111,57 @@
           <button id="reset" class="btn btn-clock-sub" type="button">Đặt lại / Сброс</button>
           <button id="sw" class="btn btn-clock-sub" type="button">Đếm xuôi / Секундомер</button>
         </div>
+      </section>
+
+      <section class="card" id="routine-builder-card" aria-labelledby="builder-heading">
+        <details id="builder-accordion" class="accordion">
+          <summary id="builder-heading" class="accordion-sum">🧩 Tạo buổi tập nối tiếp / Конструктор программы</summary>
+          <div class="accordion-body">
+            <p class="muted small">Ghép nhiều bài liên tiếp, mỗi bài có thời gian tập, nghỉ và số hiệp riêng. / Соедините упражнения со своим временем работы и отдыха.</p>
+            <div class="form-stack">
+              <label class="field">
+                <span>Tên buổi tập / Название программы</span>
+                <input id="rt-name" maxlength="50" placeholder="VD: Bổ trợ Sambo / СФП Самбо">
+              </label>
+
+              <div class="builder-step-box">
+                <div class="form-grid-2">
+                  <label class="field">
+                    <span>Chọn bài / Упражнение</span>
+                    <select id="rt-ex-select"></select>
+                  </label>
+                  <label class="field">
+                    <span>Hoặc tên tự nhập / Своё название</span>
+                    <input id="rt-ex-custom" maxlength="40" placeholder="Tùy chọn / Необязательно">
+                  </label>
+                </div>
+                <div class="form-grid-3">
+                  <label class="field">
+                    <span>Tập / Работа (s)</span>
+                    <input id="rt-step-w" type="number" min="5" max="3600" value="40" inputmode="numeric">
+                  </label>
+                  <label class="field">
+                    <span>Nghỉ / Отдых (s)</span>
+                    <input id="rt-step-r" type="number" min="0" max="1800" value="15" inputmode="numeric">
+                  </label>
+                  <label class="field">
+                    <span>Hiệp / Раунды</span>
+                    <input id="rt-step-n" type="number" min="1" max="50" value="4" inputmode="numeric">
+                  </label>
+                </div>
+                <button id="rt-add-step" class="btn btn-secondary" type="button">+ Thêm bài vào chuỗi / Добавить в цепочку</button>
+              </div>
+
+              <ul id="rt-draft-steps" class="draft-steps" aria-label="Danh sách bài đang tạo"></ul>
+
+              <div class="row-actions">
+                <button id="rt-save" class="btn btn-primary" type="button">💾 Lưu buổi tập / Сохранить программу</button>
+                <button id="rt-run-draft" class="btn btn-secondary" type="button">▶ Chạy thử / Запустить</button>
+              </div>
+              <p id="rt-msg" class="status-text" role="status"></p>
+            </div>
+          </div>
+        </details>
       </section>
 
       <section class="card" aria-labelledby="presets-heading">
@@ -112,7 +192,7 @@
         <details class="accordion">
           <summary class="accordion-sum">+ Thêm bài tập mới / Добавить упражнение</summary>
           <div class="accordion-body">
-            <p class="muted small">Thời gian tập, nghỉ và số hiệp sẽ lấy theo 3 ô cài đặt phía trên. / Время работы, отдыха и раунды берутся из полей выше.</p>
+            <p class="muted small">Thời gian tập, nghỉ và số hiệp lấy theo 3 ô phía trên. / Время и раунды берутся из полей выше.</p>
             <div class="form-stack">
               <label class="field">
                 <span>Tên bài tập / Название</span>
@@ -132,16 +212,37 @@
       </section>
     </section>
 
-    <!-- TAB 3: TIẾN ĐỘ / ПРОГРЕСС -->
+    <!-- TAB 3: TIẾN ĐỘ & ĐỘNG LỰC / ПРОГРЕСС -->
     <section id="panel-progress" class="tab-panel" role="tabpanel" aria-labelledby="tab-progress" hidden>
       <section class="card" aria-labelledby="stats-heading">
-        <h2 id="stats-heading" class="section-title">Hoạt động 7 ngày / Активность за 7 дней</h2>
+        <h2 id="stats-heading" class="section-title">Hoạt động &amp; Khối lượng tạ / Активность и тоннаж</h2>
         <p id="streak" class="kpi-line"></p>
         <div id="week" class="bar-chart" aria-label="Biểu đồ số phút tập 7 ngày qua"></div>
+        <hr class="divider">
+        <div class="section-head">
+          <h3 class="sub-title">Tổng tạ theo tuần / Недельный тоннаж (kg)</h3>
+          <span id="current-tonnage" class="badge badge-accent">0 kg</span>
+        </div>
+        <div id="tonnage-chart" class="bar-chart bar-chart-sm" aria-label="Biểu đồ tổng khối lượng tạ 4 tuần"></div>
+      </section>
+
+      <section class="card" aria-labelledby="record-chart-heading">
+        <div class="section-head">
+          <h2 id="record-chart-heading" class="section-title">Biểu đồ kỷ lục bài / График рекордов</h2>
+        </div>
+        <label class="field">
+          <span>Chọn động tác / Выберите упражнение</span>
+          <select id="rec-ex-select"></select>
+        </label>
+        <div id="rec-chart-summary" class="kpi-sub"></div>
+        <div id="rec-line-chart" class="svg-chart-box" aria-label="Biểu đồ tiến bộ theo thời gian"></div>
       </section>
 
       <section class="card" aria-labelledby="quick-set-heading">
-        <h2 id="quick-set-heading" class="section-title">Ghi nhanh set tạ / Быстрый подход</h2>
+        <div class="section-head">
+          <h2 id="quick-set-heading" class="section-title">Nhật ký tạ &amp; 1RM / Подходы и 1ПМ</h2>
+          <span id="live-1rm" class="badge badge-accent">1RM: 0 kg</span>
+        </div>
         <div class="form-grid-2">
           <label class="field">
             <span>Động tác / Упражнение</span>
@@ -149,11 +250,11 @@
           </label>
           <label class="field">
             <span>Tạ / Вес (kg)</span>
-            <input id="kg" type="number" min="0" step="0.5" value="0" inputmode="decimal">
+            <input id="kg" type="number" min="0" step="0.5" value="20" inputmode="decimal">
           </label>
           <label class="field">
             <span>Số lần / Повторы</span>
-            <input id="rep" type="number" min="1" value="10" inputmode="numeric">
+            <input id="rep" type="number" min="1" max="100" value="8" inputmode="numeric">
           </label>
           <label class="field">
             <span>Nghỉ sau set / Отдых (s)</span>
@@ -167,15 +268,89 @@
         <ul id="sets" class="clean-list"></ul>
       </section>
 
+      <section class="card" aria-labelledby="run5k-heading">
+        <div class="section-head">
+          <h2 id="run5k-heading" class="section-title">Nhật ký chạy 5 km / Бег 5 км</h2>
+          <span id="run5k-pb" class="badge badge-accent">PB: --:--</span>
+        </div>
+        <div class="form-grid-3">
+          <label class="field">
+            <span>Phút / Минуты</span>
+            <input id="run-min" type="number" min="10" max="90" value="26" inputmode="numeric">
+          </label>
+          <label class="field">
+            <span>Giây / Секунды</span>
+            <input id="run-sec" type="number" min="0" max="59" value="30" inputmode="numeric">
+          </label>
+          <label class="field">
+            <span>Pace dự kiến</span>
+            <input id="run-pace-preview" type="text" readonly value="05:18 /km">
+          </label>
+        </div>
+        <label class="field mt-2">
+          <span>Ghi chú / Заметка (công viên, máy chạy...)</span>
+          <input id="run-note" maxlength="50" placeholder="VD: Công viên / Парк, trời mát">
+        </label>
+        <div class="row-actions">
+          <button id="add-run" class="btn btn-primary" type="button">Lưu buổi chạy / Сохранить забег</button>
+          <span id="run-msg" class="status-text" role="status"></span>
+        </div>
+        <ul id="runs-list" class="clean-list"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="splits-heading">
+        <div class="section-head">
+          <h2 id="splits-heading" class="section-title">Mục tiêu xoạc / Цель шпагата (см)</h2>
+          <span class="muted small">0 cm = chạm sàn / на полу</span>
+        </div>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Hướng xoạc / Вид шпагата</span>
+            <select id="split-type">
+              <option value="left">Xoạc dọc trái / Продольный левый</option>
+              <option value="right">Xoạc dọc phải / Продольный правый</option>
+              <option value="middle">Xoạc ngang / Поперечный</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Cách sàn / До пола (cm)</span>
+            <input id="split-cm" type="number" min="0" max="100" step="0.5" value="18" inputmode="decimal">
+          </label>
+        </div>
+        <div class="row-actions">
+          <button id="add-split" class="btn btn-primary" type="button">Ghi số đo tuần / Записать замер</button>
+          <span id="split-msg" class="status-text" role="status"></span>
+        </div>
+        <div id="splits-bars" class="splits-progress-grid"></div>
+        <ul id="splits-list" class="clean-list"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="badges-heading">
+        <div class="section-head">
+          <h2 id="badges-heading" class="section-title">Huy hiệu mốc / Достижения</h2>
+          <span id="badges-count" class="badge badge-accent">0 / 9</span>
+        </div>
+        <div id="badges-grid" class="badges-grid"></div>
+      </section>
+
       <section class="card" aria-labelledby="rec-heading">
         <h2 id="rec-heading" class="section-title">Kỷ lục giữ tư thế / Рекорды удержания</h2>
         <ul id="rec" class="clean-list"></ul>
-        <p class="muted small">Giai đoạn 2 sẽ bổ sung: biểu đồ 1RM, tổng khối lượng tuần, chạy 5 km, đo xoạc (cm) và huy hiệu. / На Этапе 2 добавятся: графики 1ПМ, тоннаж, бег 5 км, замер шпагата (см) и награды.</p>
       </section>
     </section>
 
-    <!-- TAB 4: CÀI ĐẶT / НАСТРОЙКИ -->
+    <!-- TAB 4: CÀI ĐẶT & SAO LƯU / НАСТРОЙКИ -->
     <section id="panel-settings" class="tab-panel" role="tabpanel" aria-labelledby="tab-settings" hidden>
+      <section class="card" aria-labelledby="pwa-heading">
+        <div class="section-head">
+          <h2 id="pwa-heading" class="section-title">Ứng dụng Offline (PWA) / Офлайн-режим</h2>
+        </div>
+        <p id="pwa-status" class="muted small">Đang kiểm tra trạng thái offline...</p>
+        <button id="btn-install-pwa" class="btn btn-primary btn-lg" type="button" hidden>
+          📲 Cài lên màn hình chính / Установить приложение
+        </button>
+      </section>
+
       <section class="card" aria-labelledby="pref-heading">
         <h2 id="pref-heading" class="section-title">Giao diện &amp; Phản hồi / Интерфейс и сигналы</h2>
         <div class="form-stack">
@@ -186,6 +361,10 @@
               <option value="light">Sáng / Светлая</option>
               <option value="dark">Tối / Тёмная</option>
             </select>
+          </label>
+          <label class="field">
+            <span>Mục tiêu số buổi / tuần (Цель тренировок в неделю)</span>
+            <input id="set-weekly-goal" type="number" min="1" max="7" value="5" inputmode="numeric">
           </label>
           <label class="toggle-row">
             <input id="set-sound" type="checkbox" checked>
@@ -198,9 +377,63 @@
         </div>
       </section>
 
+      <section class="card" aria-labelledby="reminder-heading">
+        <h2 id="reminder-heading" class="section-title">Nhắc lịch tập / Напоминание о тренировке</h2>
+        <div class="form-stack">
+          <label class="toggle-row">
+            <input id="set-rem-enabled" type="checkbox">
+            <span>Bật nhắc tập hằng ngày / Включить напоминание</span>
+          </label>
+          <div class="form-grid-2">
+            <label class="field">
+              <span>Giờ nhắc / Время</span>
+              <input id="set-rem-time" type="time" value="18:00">
+            </label>
+            <div class="field">
+              <span>Quyền thông báo / Разрешение</span>
+              <button id="btn-req-notif" class="btn btn-secondary" type="button">Cấp quyền / Разрешить</button>
+            </div>
+          </div>
+          <p id="notif-status" class="muted small" role="status"></p>
+        </div>
+      </section>
+
       <section class="card" aria-labelledby="sched-edit-heading">
         <h2 id="sched-edit-heading" class="section-title">Tùy chỉnh lịch tuần / Настройка расписания</h2>
         <div id="schedule-editor" class="form-stack"></div>
+      </section>
+
+      <section class="card" aria-labelledby="backup-heading">
+        <div class="section-head">
+          <h2 id="backup-heading" class="section-title">Sao lưu &amp; Bộ nhớ / Резервная копия</h2>
+          <span id="storage-usage-text" class="muted small">IndexedDB</span>
+        </div>
+        <div class="goal-track" aria-hidden="true">
+          <i id="storage-usage-fill" class="goal-fill"></i>
+        </div>
+        <p class="muted small">Dữ liệu chỉ nằm trên máy của bạn. Hãy xuất tệp JSON định kỳ để tránh mất khi xóa trình duyệt. / Данные хранятся только на устройстве.</p>
+
+        <div class="form-stack mt-2">
+          <button id="btn-export-json" class="btn btn-primary btn-lg" type="button">
+            ⬇ Xuất bản sao lưu JSON / Экспорт JSON
+          </button>
+
+          <div class="builder-step-box">
+            <label class="field">
+              <span>Khôi phục từ tệp JSON / Импорт из файла JSON</span>
+              <input id="import-json-file" type="file" accept=".json,application/json">
+            </label>
+            <button id="btn-import-json" class="btn btn-secondary" type="button">
+              ⬆ Nhập dữ liệu sao lưu / Импортировать JSON
+            </button>
+          </div>
+          <p id="backup-msg" class="status-text" role="status"></p>
+
+          <hr class="divider">
+          <button id="btn-factory-reset" class="btn btn-danger" type="button">
+            🗑 Xóa toàn bộ dữ liệu trên máy / Сбросить все данные
+          </button>
+        </div>
       </section>
     </section>
   </main>

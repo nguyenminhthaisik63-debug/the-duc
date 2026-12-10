@@ -4,7 +4,7 @@
   const $ = (id) => document.getElementById(id);
 
   /* =========================================================
-     1. UTILITIES & DEFAULT PERSONALIZED DATA (MOSCOW STUDENT)
+     1. UTILITIES & PERSONALIZED DEFAULT DATA
      ========================================================= */
   const dayKey = (back = 0) => {
     const d = new Date();
@@ -15,12 +15,32 @@
     return `${y}-${m}-${day}`;
   };
 
+  const weekStartKey = (dateStr) => {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    const dow = dt.getDay();
+    const diff = dow === 0 ? -6 : 1 - dow;
+    dt.setDate(dt.getDate() + diff);
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  };
+
   const fmtTime = (sec) => {
     const s = Math.max(0, Math.floor(sec));
     return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
   };
 
+  const calc1RM = (kg, reps) => {
+    if (kg <= 0) return 0;
+    if (reps <= 1) return Math.round(kg * 10) / 10;
+    return Math.round(kg * (1 + reps / 30) * 10) / 10;
+  };
+
   const numVal = (id, min) => Math.max(min, Math.round(Number($(id).value)) || min);
+
+  const setStatus = (el, text, isError = false) => {
+    el.textContent = text;
+    el.classList.toggle('is-err', isError);
+  };
 
   const DAY_NAMES = [
     { dow: 1, short: 'T2 / Пн', full: 'Thứ Hai / Понедельник' },
@@ -32,7 +52,12 @@
     { dow: 0, short: 'CN / Вс', full: 'Chủ Nhật / Воскресенье' }
   ];
 
-  // Các bài tập gốc có hình vẽ stick-figure SVG
+  const SPLIT_LABELS = {
+    left: 'Xoạc dọc trái / Левый',
+    right: 'Xoạc dọc phải / Правый',
+    middle: 'Xoạc ngang / Поперечный'
+  };
+
   const BASE_EXERCISES = [
     { id: 'ex-squat', name: 'Squat / Приседания', x: 62, y: 16, path: 'M58 24L46 48L70 52L62 74M56 30H88', w: 40, r: 20, n: 5 },
     { id: 'ex-pushup', name: 'Hít đất / Отжимания', x: 95, y: 36, path: 'M87 41L20 68M80 45V74', w: 30, r: 30, n: 4 },
@@ -44,26 +69,27 @@
     { id: 'ex-run', name: 'Chạy tại chỗ / Бег на месте', x: 68, y: 14, path: 'M64 22L54 46L74 56L70 74M54 46L40 62L20 62M90 28L80 40L62 28L44 30L36 44', w: 60, r: 30, n: 5 }
   ];
 
-  // Lịch tập cá nhân hóa theo tuần (Thứ 2: Chân + Chạy 5km; Thứ 3-4: Sambo; Thứ 5: Toàn thân + Core; Thứ 6: Xoạc; Thứ 7: Đá bóng; CN: Phục hồi)
   const DEFAULT_ROUTINES = [
     {
       id: 'rt-mon-legs-run',
       name: 'Chân + Chạy 5 km / Ноги + Бег 5 км',
-      desc: 'Tập sức mạnh chân theo hiệp, sau đó chạy bền 5 km ngoài trời hoặc máy chạy.',
+      desc: 'Tập sức mạnh chân theo hiệp, sau đó chạy bền 5 km.',
       estMin: 45,
       outdoorSec: 1800,
+      isDefault: true,
       steps: [
         { exId: 'ex-squat', name: 'Squat / Приседания', work: 45, rest: 20, rounds: 5 },
         { exId: 'ex-lunge', name: 'Chùng chân / Выпады', work: 40, rest: 20, rounds: 4 },
-        { exId: 'ex-run', name: 'Chạy 5 km / Бег 5 км (ghi nhật ký)', work: 60, rest: 15, rounds: 1 }
+        { exId: 'ex-run', name: 'Chạy 5 km / Бег 5 км', work: 60, rest: 15, rounds: 1 }
       ]
     },
     {
       id: 'rt-sambo',
       name: 'Tập Sambo / Тренировка Самбо',
-      desc: 'Hiệp đấu cường độ cao 3 phút tập / 1 phút nghỉ mô phỏng nhịp thi đấu Sambo.',
+      desc: 'Hiệp đấu cường độ cao 3 phút tập / 1 phút nghỉ mô phỏng Sambo.',
       estMin: 60,
       outdoorSec: 3600,
+      isDefault: true,
       steps: [
         { exId: 'ex-jack', name: 'Khởi động / Разминка', work: 40, rest: 15, rounds: 4 },
         { exId: 'ex-pushup', name: 'Hiệp đấu Sambo / Схватки 3 мин', work: 180, rest: 60, rounds: 5 }
@@ -72,9 +98,10 @@
     {
       id: 'rt-fullbody-core',
       name: 'Toàn thân + Core / Всё тело + Пресс',
-      desc: 'Phát triển sức mạnh đẩy, kéo và cơ lõi giữ thăng bằng khi vật.',
+      desc: 'Phát triển sức mạnh toàn thân và cơ lõi giữ thăng bằng.',
       estMin: 35,
       outdoorSec: 1800,
+      isDefault: true,
       steps: [
         { exId: 'ex-pushup', name: 'Hít đất / Отжимания', work: 35, rest: 25, rounds: 5 },
         { exId: 'ex-plank', name: 'Plank / Планка', work: 50, rest: 15, rounds: 4 },
@@ -87,6 +114,7 @@
       desc: 'Giữ căng cơ sâu hướng tới xoạc dọc và xoạc ngang chạm sàn.',
       estMin: 25,
       outdoorSec: 1500,
+      isDefault: true,
       steps: [
         { exId: 'ex-lunge', name: 'Ép dẻo hông / Выпады на растяжку', work: 60, rest: 15, rounds: 4 },
         { exId: 'ex-split', name: 'Xoạc ngang & dọc / Шпагат', work: 60, rest: 15, rounds: 6 }
@@ -95,9 +123,10 @@
     {
       id: 'rt-football',
       name: 'Đá bóng / Футбол',
-      desc: 'Trận đá bóng hằng tuần. Bấm "Đã tập xong" sau trận để giữ chuỗi ngày.',
+      desc: 'Trận đá bóng hằng tuần. Bấm "Đã tập xong" sau trận.',
       estMin: 90,
       outdoorSec: 5400,
+      isDefault: true,
       steps: [
         { exId: 'ex-run', name: 'Khởi động & Bứt tốc / Разминка', work: 45, rest: 15, rounds: 4 }
       ]
@@ -105,9 +134,10 @@
     {
       id: 'rt-recovery',
       name: 'Phục hồi & Đo xoạc / Восстановление',
-      desc: 'Giãn cơ nhẹ nhàng, thả lỏng khớp và đo tiến độ xoạc cuối tuần.',
+      desc: 'Giãn cơ nhẹ nhàng và đo tiến độ xoạc cuối tuần.',
       estMin: 20,
       outdoorSec: 1200,
+      isDefault: true,
       steps: [
         { exId: 'ex-split', name: 'Giãn xoạc nhẹ / Лёгкий шпагат', work: 60, rest: 15, rounds: 4 },
         { exId: 'ex-plank', name: 'Plank thư giãn / Планка', work: 40, rest: 20, rounds: 3 }
@@ -125,14 +155,29 @@
     0: 'rt-recovery'
   };
 
+  const BADGE_DEFS = [
+    { id: 'first-workout', ico: '🏅', name: 'Khởi đầu', sub: 'Первый шаг', check: (st) => Object.keys(st.logs.days).length >= 1 },
+    { id: 'streak-3', ico: '🔥', name: 'Chuỗi 3 ngày', sub: '3 дня подряд', check: (st, m) => m.bestStreak >= 3 },
+    { id: 'streak-7', ico: '⚡', name: 'Tuần lễ thép', sub: '7 дней подряд', check: (st, m) => m.bestStreak >= 7 },
+    { id: 'routine-maker', ico: '🧩', name: 'Tự thiết kế', sub: 'Своя программа', check: (st) => st.routines.some((r) => !r.isDefault) },
+    { id: 'tonnage-1000', ico: '🏋️', name: 'Tấn tạ tuần', sub: '1000+ кг/нед', check: (st, m) => m.maxWeeklyTonnage >= 1000 },
+    { id: 'run-5k', ico: '🏃', name: 'Hoàn thành 5K', sub: 'Забег 5 км', check: (st) => st.logs.runs5k.length >= 1 },
+    { id: 'run-sub25', ico: '🚀', name: '5K dưới 25′', sub: '5 км < 25 мин', check: (st) => st.logs.runs5k.some((r) => r.timeSec < 1500) },
+    { id: 'split-10', ico: '🤸', name: 'Xoạc ≤ 10 cm', sub: 'Шпагат ≤ 10 см', check: (st) => st.logs.splits.some((s) => s.cm <= 10) },
+    { id: 'split-0', ico: '👑', name: 'Chạm sàn 0 cm', sub: 'Полный шпагат', check: (st) => st.logs.splits.some((s) => s.cm === 0) }
+  ];
+
   const defaultState = () => ({
-    version: 1,
+    version: 3,
     migratedLegacy: false,
     meta: {
       theme: 'auto',
       sound: true,
       vibrate: true,
-      weeklyGoal: 5
+      weeklyGoal: 5,
+      reminderEnabled: false,
+      reminderTime: '18:00',
+      lastRemindedDate: ''
     },
     schedule: { ...DEFAULT_SCHEDULE },
     routines: structuredClone(DEFAULT_ROUTINES),
@@ -142,12 +187,14 @@
       sets: [],
       runs5k: [],
       splits: [],
-      records: {}
-    }
+      records: {},
+      recordHistory: {}
+    },
+    badges: {}
   });
 
   /* =========================================================
-     2. INDEXEDDB STORAGE + LEGACY LOCALSTORAGE MIGRATION
+     2. INDEXEDDB STORAGE + SANITIZATION + LEGACY MIGRATION
      ========================================================= */
   const Store = {
     DB_NAME: 'HiepNghiDB',
@@ -180,6 +227,162 @@
       });
     },
 
+    sanitizeSchedule(rawSched) {
+      const clean = { ...DEFAULT_SCHEDULE };
+      if (!rawSched || typeof rawSched !== 'object') return clean;
+      for (let d = 0; d <= 6; d++) {
+        if (typeof rawSched[d] === 'string' && rawSched[d].length < 80) {
+          clean[d] = rawSched[d];
+        }
+      }
+      return clean;
+    },
+
+    sanitizeRoutines(rawList) {
+      if (!Array.isArray(rawList) || !rawList.length) return structuredClone(DEFAULT_ROUTINES);
+      const valid = rawList
+        .filter((r) => r && typeof r.id === 'string' && typeof r.name === 'string' && Array.isArray(r.steps) && r.steps.length > 0)
+        .map((r) => ({
+          id: r.id.slice(0, 64),
+          name: r.name.slice(0, 80),
+          desc: typeof r.desc === 'string' ? r.desc.slice(0, 200) : '',
+          estMin: Math.max(1, Math.min(300, Number(r.estMin) || 20)),
+          outdoorSec: Math.max(60, Math.min(18000, Number(r.outdoorSec) || 1800)),
+          isDefault: Boolean(r.isDefault),
+          steps: r.steps
+            .filter((s) => s && typeof s.name === 'string')
+            .map((s) => ({
+              exId: typeof s.exId === 'string' ? s.exId.slice(0, 64) : '',
+              name: s.name.slice(0, 80),
+              work: Math.max(5, Math.min(3600, Math.round(Number(s.work)) || 30)),
+              rest: Math.max(0, Math.min(1800, Math.round(Number(s.rest)) || 15)),
+              rounds: Math.max(1, Math.min(99, Math.round(Number(s.rounds)) || 3))
+            }))
+        }))
+        .filter((r) => r.steps.length > 0);
+      return valid.length ? valid : structuredClone(DEFAULT_ROUTINES);
+    },
+
+    sanitizeLogs(rawLogs) {
+      const l = rawLogs && typeof rawLogs === 'object' ? rawLogs : {};
+      const cleanDays = {};
+      if (l.days && typeof l.days === 'object') {
+        Object.entries(l.days).forEach(([k, v]) => {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Number(v) > 0) {
+            cleanDays[k] = Math.min(86400, Math.round(Number(v)));
+          }
+        });
+      }
+
+      const cleanSets = Array.isArray(l.sets)
+        ? l.sets
+            .filter((s) => s && /^\d{4}-\d{2}-\d{2}$/.test(String(s.d)) && typeof s.ex === 'string')
+            .map((s) => {
+              const kg = Math.max(0, Math.min(1000, Number(s.kg) || 0));
+              const rep = Math.max(1, Math.min(500, Math.round(Number(s.rep)) || 1));
+              return { d: s.d, ex: s.ex.slice(0, 60), kg, rep, e1rm: calc1RM(kg, rep) };
+            })
+        : [];
+
+      const cleanRuns = Array.isArray(l.runs5k)
+        ? l.runs5k
+            .filter((r) => r && /^\d{4}-\d{2}-\d{2}$/.test(String(r.d)) && Number(r.timeSec) >= 600)
+            .map((r) => {
+              const timeSec = Math.min(14400, Math.round(Number(r.timeSec)));
+              return {
+                d: r.d,
+                timeSec,
+                paceSec: Math.round(timeSec / 5),
+                note: typeof r.note === 'string' ? r.note.slice(0, 80) : ''
+              };
+            })
+        : [];
+
+      const cleanSplits = Array.isArray(l.splits)
+        ? l.splits
+            .filter((sp) => sp && /^\d{4}-\d{2}-\d{2}$/.test(String(sp.d)) && ['left', 'right', 'middle'].includes(sp.type))
+            .map((sp) => ({
+              d: sp.d,
+              type: sp.type,
+              cm: Math.max(0, Math.min(150, Number(sp.cm) || 0))
+            }))
+        : [];
+
+      const cleanRecords = {};
+      if (l.records && typeof l.records === 'object') {
+        Object.entries(l.records).forEach(([k, v]) => {
+          if (typeof k === 'string' && Number(v) > 0) {
+            cleanRecords[k.slice(0, 60)] = Math.min(86400, Math.round(Number(v)));
+          }
+        });
+      }
+
+      const cleanHistory = {};
+      if (l.recordHistory && typeof l.recordHistory === 'object') {
+        Object.entries(l.recordHistory).forEach(([k, arr]) => {
+          if (typeof k === 'string' && Array.isArray(arr)) {
+            cleanHistory[k.slice(0, 60)] = arr
+              .filter((pt) => pt && /^\d{4}-\d{2}-\d{2}$/.test(String(pt.d)) && Number(pt.val) > 0)
+              .map((pt) => ({ d: pt.d, val: Math.min(86400, Math.round(Number(pt.val))) }));
+          }
+        });
+      }
+
+      return {
+        days: cleanDays,
+        sets: cleanSets,
+        runs5k: cleanRuns,
+        splits: cleanSplits,
+        records: cleanRecords,
+        recordHistory: cleanHistory
+      };
+    },
+
+    mergeSafe(base, incoming) {
+      if (!incoming || typeof incoming !== 'object') return base;
+      const incMeta = incoming.meta && typeof incoming.meta === 'object' ? incoming.meta : {};
+      const cleanCustom = Array.isArray(incoming.customExercises)
+        ? incoming.customExercises
+            .filter((c) => c && typeof c.name === 'string')
+            .map((c, idx) => ({
+              id: typeof c.id === 'string' ? c.id.slice(0, 64) : `custom-${Date.now()}-${idx}`,
+              name: c.name.slice(0, 60),
+              w: Math.max(5, Math.min(3600, Math.round(Number(c.w)) || 30)),
+              r: Math.max(0, Math.min(1800, Math.round(Number(c.r)) || 15)),
+              n: Math.max(1, Math.min(99, Math.round(Number(c.n)) || 4)),
+              img: typeof c.img === 'string' && c.img.startsWith('data:image/') ? c.img : ''
+            }))
+        : [];
+
+      const cleanBadges = {};
+      if (incoming.badges && typeof incoming.badges === 'object') {
+        Object.entries(incoming.badges).forEach(([k, v]) => {
+          if (typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(String(v))) {
+            cleanBadges[k.slice(0, 40)] = v;
+          }
+        });
+      }
+
+      return {
+        version: 3,
+        migratedLegacy: Boolean(incoming.migratedLegacy),
+        meta: {
+          theme: ['auto', 'light', 'dark'].includes(incMeta.theme) ? incMeta.theme : base.meta.theme,
+          sound: incMeta.sound !== undefined ? Boolean(incMeta.sound) : base.meta.sound,
+          vibrate: incMeta.vibrate !== undefined ? Boolean(incMeta.vibrate) : base.meta.vibrate,
+          weeklyGoal: Math.max(1, Math.min(7, Math.round(Number(incMeta.weeklyGoal)) || 5)),
+          reminderEnabled: Boolean(incMeta.reminderEnabled),
+          reminderTime: /^\d{2}:\d{2}$/.test(String(incMeta.reminderTime)) ? incMeta.reminderTime : '18:00',
+          lastRemindedDate: typeof incMeta.lastRemindedDate === 'string' ? incMeta.lastRemindedDate.slice(0, 10) : ''
+        },
+        schedule: this.sanitizeSchedule(incoming.schedule),
+        routines: this.sanitizeRoutines(incoming.routines),
+        customExercises: cleanCustom,
+        logs: this.sanitizeLogs(incoming.logs),
+        badges: cleanBadges
+      };
+    },
+
     async init() {
       try {
         this.db = await this.openDB();
@@ -193,27 +396,9 @@
       } catch (err) {
         console.error('Lỗi khởi tạo IndexedDB:', err);
         this.migrateFromLocalStorage();
-        this.showBanner('⚠ Không truy cập được IndexedDB (chế độ ẩn danh hoặc đầy bộ nhớ). Dữ liệu đang lưu tạm trên RAM. / Ошибка хранилища.');
+        this.showBanner('⚠ Không truy cập được IndexedDB. Dữ liệu đang lưu tạm trên RAM. / Ошибка хранилища.');
       }
       return this.state;
-    },
-
-    mergeSafe(base, incoming) {
-      return {
-        ...base,
-        ...incoming,
-        meta: { ...base.meta, ...(incoming.meta || {}) },
-        schedule: { ...base.schedule, ...(incoming.schedule || {}) },
-        routines: Array.isArray(incoming.routines) && incoming.routines.length ? incoming.routines : base.routines,
-        customExercises: Array.isArray(incoming.customExercises) ? incoming.customExercises : [],
-        logs: {
-          days: (incoming.logs && incoming.logs.days) || {},
-          sets: (incoming.logs && Array.isArray(incoming.logs.sets)) ? incoming.logs.sets : [],
-          runs5k: (incoming.logs && Array.isArray(incoming.logs.runs5k)) ? incoming.logs.runs5k : [],
-          splits: (incoming.logs && Array.isArray(incoming.logs.splits)) ? incoming.logs.splits : [],
-          records: (incoming.logs && incoming.logs.records) || {}
-        }
-      };
     },
 
     migrateFromLocalStorage() {
@@ -223,7 +408,12 @@
         const old = JSON.parse(raw);
         if (old && typeof old === 'object') {
           if (old.days) this.state.logs.days = old.days;
-          if (Array.isArray(old.sets)) this.state.logs.sets = old.sets;
+          if (Array.isArray(old.sets)) {
+            this.state.logs.sets = old.sets.map((s) => ({
+              ...s,
+              e1rm: s.e1rm || calc1RM(Number(s.kg) || 0, Number(s.rep) || 1)
+            }));
+          }
           if (Array.isArray(old.custom)) {
             this.state.customExercises = old.custom.map((c, idx) => ({
               id: `custom-${Date.now()}-${idx}`,
@@ -236,9 +426,10 @@
           }
           if (old.records) this.state.logs.records = old.records;
           this.state.migratedLegacy = true;
+          this.state = this.mergeSafe(defaultState(), this.state);
         }
-      } catch (e) {
-        console.warn('Bỏ qua dữ liệu localStorage cũ bị hỏng:', e);
+      } catch (_) {
+        // Bỏ qua nếu localStorage cũ bị hỏng
       }
     },
 
@@ -257,21 +448,37 @@
         try {
           const tx = this.db.transaction(this.STORE_NAME, 'readwrite');
           tx.objectStore(this.STORE_NAME).put(this.state, this.KEY);
-          tx.oncomplete = () => resolve(true);
+          tx.oncomplete = () => {
+            this.updateQuotaUI();
+            resolve(true);
+          };
           tx.onerror = () => {
-            this.showBanner('⚠ Bộ nhớ trình duyệt đã đầy, không thể lưu thêm ảnh lớn. / Память заполнена.');
+            this.showBanner('⚠ Bộ nhớ trình duyệt đã đầy, hãy xuất JSON và xóa bớt ảnh cũ. / Память заполнена.');
             resolve(false);
           };
-        } catch (err) {
+        } catch (_) {
           this.showBanner('⚠ Lỗi ghi dữ liệu vào bộ nhớ máy. / Ошибка записи.');
           resolve(false);
         }
       });
+    },
+
+    async updateQuotaUI() {
+      if (!navigator.storage || !navigator.storage.estimate) return;
+      try {
+        const est = await navigator.storage.estimate();
+        if (est.usage !== undefined && est.quota) {
+          const usedKB = Math.round(est.usage / 1024);
+          const pct = Math.min(100, Math.max(1, Math.round((est.usage / est.quota) * 100)));
+          $('storage-usage-text').textContent = `${usedKB} KB (${pct}%)`;
+          $('storage-usage-fill').style.width = `${pct}%`;
+        }
+      } catch (_) {}
     }
   };
 
   /* =========================================================
-     3. AUDIO, HAPTICS & SCREEN WAKE LOCK
+     3. AUDIO, HAPTICS, WAKE LOCK & REMINDERS
      ========================================================= */
   const Feedback = {
     ctx: null,
@@ -330,9 +537,67 @@
     }
   };
 
+  const Notifier = {
+    updateStatusLabel() {
+      const el = $('notif-status');
+      if (!('Notification' in window)) {
+        el.textContent = 'Trình duyệt không hỗ trợ thông báo hệ thống — sẽ dùng banner nhắc trong ứng dụng.';
+        return;
+      }
+      const perm = Notification.permission;
+      if (perm === 'granted') {
+        el.textContent = '✓ Đã cấp quyền thông báo / Уведомления разрешены.';
+      } else if (perm === 'denied') {
+        el.textContent = '⚠ Quyền thông báo đang bị chặn trong cài đặt trình duyệt (vẫn hiện nhắc trong app).';
+      } else {
+        el.textContent = 'Chưa cấp quyền thông báo hệ thống / Разрешение не запрошено.';
+      }
+    },
+
+    async requestPermission() {
+      if (!('Notification' in window)) {
+        this.updateStatusLabel();
+        return;
+      }
+      try {
+        await Notification.requestPermission();
+      } catch (_) {}
+      this.updateStatusLabel();
+    },
+
+    async checkDue() {
+      const meta = Store.state.meta;
+      if (!meta.reminderEnabled || !meta.reminderTime) return;
+      const today = dayKey();
+      if (meta.lastRemindedDate === today) return;
+      if (Tracker.hasWorkoutOnDate(today)) return;
+
+      const now = new Date();
+      const curHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      if (curHHMM < meta.reminderTime) return;
+
+      meta.lastRemindedDate = today;
+      await Store.save();
+
+      const dow = now.getDay();
+      const rt = Store.state.routines.find((r) => r.id === Store.state.schedule[dow]) || Store.state.routines[0];
+      const msg = `⏰ Đến giờ tập: ${rt.name} / Пора на тренировку!`;
+
+      $('reminder-banner-text').textContent = msg;
+      $('reminder-banner').hidden = false;
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification('Hiệp & Nghỉ / Раунд и отдых', { body: msg });
+        } catch (_) {}
+      }
+    }
+  };
+
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && WakeLockMgr.activeWanted) {
-      WakeLockMgr.set(true);
+    if (document.visibilityState === 'visible') {
+      if (WakeLockMgr.activeWanted) WakeLockMgr.set(true);
+      Notifier.checkDue();
     }
   });
 
@@ -402,7 +667,7 @@
       this.lastPhase = phase;
       const el = $('clock');
       el.classList.remove('phase-pulse');
-      void el.offsetWidth; // trigger reflow
+      void el.offsetWidth;
       el.classList.add('phase-pulse');
     },
 
@@ -472,8 +737,9 @@
       if (finished.t === 'work' && this.leftMs <= 0) {
         const d = dayKey();
         Store.state.logs.days[d] = (Store.state.logs.days[d] || 0) + finished.s;
+        await Tracker.evaluateBadges();
         await Store.save();
-        UI.renderStats();
+        UI.refreshAllProgress();
       }
       this.idx++;
       if (this.idx >= this.queue.length) {
@@ -542,9 +808,13 @@
       Store.state.logs.days[d] = (Store.state.logs.days[d] || 0) + sec;
       const isBest = prev === undefined || sec > prev;
       if (isBest) Store.state.logs.records[name] = sec;
+
+      if (!Store.state.logs.recordHistory[name]) Store.state.logs.recordHistory[name] = [];
+      Store.state.logs.recordHistory[name].push({ d, val: sec });
+
+      await Tracker.evaluateBadges();
       await Store.save();
-      UI.renderStats();
-      UI.renderRecords();
+      UI.refreshAllProgress();
 
       $('clock').className = 'clock-card done';
       $('phase').textContent = 'Đã lưu / Сохранено';
@@ -560,10 +830,174 @@
   };
 
   /* =========================================================
-     5. USER INTERFACE CONTROLLERS
+     5. PROGRESS TRACKER, METRICS & SVG CHARTS
+     ========================================================= */
+  const Tracker = {
+    hasWorkoutOnDate(k) {
+      const logs = Store.state.logs;
+      return (logs.days[k] || 0) > 0 ||
+        logs.sets.some((s) => s.d === k) ||
+        logs.runs5k.some((r) => r.d === k);
+    },
+
+    getStreaks() {
+      let current = 0;
+      let back = this.hasWorkoutOnDate(dayKey(0)) ? 0 : 1;
+      while (this.hasWorkoutOnDate(dayKey(back))) {
+        current++;
+        back++;
+      }
+
+      const activeSet = new Set([
+        ...Object.keys(Store.state.logs.days).filter((k) => Store.state.logs.days[k] > 0),
+        ...Store.state.logs.sets.map((s) => s.d),
+        ...Store.state.logs.runs5k.map((r) => r.d)
+      ]);
+      const sorted = Array.from(activeSet).sort();
+      let best = current;
+      let run = 0;
+      let prevTs = null;
+      sorted.forEach((dStr) => {
+        const [y, m, d] = dStr.split('-').map(Number);
+        const ts = Date.UTC(y, m - 1, d);
+        if (prevTs !== null && ts - prevTs === 86400000) {
+          run++;
+        } else {
+          run = 1;
+        }
+        if (run > best) best = run;
+        prevTs = ts;
+      });
+      return { current, best };
+    },
+
+    getWeeklySessionsCount() {
+      const curWeek = weekStartKey(dayKey(0));
+      const activeDates = new Set([
+        ...Object.keys(Store.state.logs.days).filter((k) => Store.state.logs.days[k] > 0),
+        ...Store.state.logs.sets.map((s) => s.d),
+        ...Store.state.logs.runs5k.map((r) => r.d)
+      ]);
+      let count = 0;
+      activeDates.forEach((d) => {
+        if (weekStartKey(d) === curWeek) count++;
+      });
+      return count;
+    },
+
+    getWeeklyTonnageSeries() {
+      const weeks = [];
+      for (let wBack = 3; wBack >= 0; wBack--) {
+        const refDate = dayKey(wBack * 7);
+        const wkKey = weekStartKey(refDate);
+        weeks.push({ wkKey, label: `${wkKey.slice(8)}/${wkKey.slice(5, 7)}`, totalKg: 0 });
+      }
+      Store.state.logs.sets.forEach((s) => {
+        const wk = weekStartKey(s.d);
+        const slot = weeks.find((w) => w.wkKey === wk);
+        if (slot) slot.totalKg += (Number(s.kg) || 0) * (Number(s.rep) || 1);
+      });
+      return weeks;
+    },
+
+    async evaluateBadges() {
+      const { current, best } = this.getStreaks();
+      const tonnageSeries = this.getWeeklyTonnageSeries();
+      const maxWeeklyTonnage = Math.max(0, ...tonnageSeries.map((w) => w.totalKg));
+      const metrics = { currentStreak: current, bestStreak: best, maxWeeklyTonnage };
+
+      BADGE_DEFS.forEach((b) => {
+        if (!Store.state.badges[b.id] && b.check(Store.state, metrics)) {
+          Store.state.badges[b.id] = dayKey();
+        }
+      });
+    },
+
+    getExerciseSeriesMap() {
+      const map = {};
+
+      Store.state.logs.sets.forEach((s) => {
+        const label = `${s.ex} (1RM kg)`;
+        if (!map[label]) map[label] = { unit: 'kg', pointsByDate: {} };
+        const e1rm = s.e1rm || calc1RM(Number(s.kg) || 0, Number(s.rep) || 1);
+        const prev = map[label].pointsByDate[s.d] || 0;
+        if (e1rm > prev) map[label].pointsByDate[s.d] = e1rm;
+      });
+
+      const hist = Store.state.logs.recordHistory || {};
+      Object.entries(hist).forEach(([exName, arr]) => {
+        const label = `${exName} (giây/сек)`;
+        if (!map[label]) map[label] = { unit: 's', pointsByDate: {} };
+        arr.forEach((pt) => {
+          const prev = map[label].pointsByDate[pt.d] || 0;
+          if (pt.val > prev) map[label].pointsByDate[pt.d] = pt.val;
+        });
+      });
+
+      Object.entries(Store.state.logs.records || {}).forEach(([exName, sec]) => {
+        const label = `${exName} (giây/сек)`;
+        if (!map[label]) {
+          map[label] = { unit: 's', pointsByDate: { [dayKey()]: sec } };
+        }
+      });
+
+      return map;
+    },
+
+    buildSvgLineChart(points, unit) {
+      const W = 320;
+      const H = 135;
+      const padL = 36;
+      const padR = 14;
+      const padT = 16;
+      const padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const vals = points.map((p) => p.val);
+      const minV = Math.min(...vals);
+      const maxV = Math.max(...vals);
+      const span = maxV - minV || 1;
+
+      const coords = points.map((pt, i) => {
+        const x = points.length === 1
+          ? padL + plotW / 2
+          : padL + (i / (points.length - 1)) * plotW;
+        const y = padT + plotH - ((pt.val - minV) / span) * plotH;
+        return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, pt };
+      });
+
+      const polyStr = coords.map((c) => `${c.x},${c.y}`).join(' ');
+      const fmtVal = (v) => (unit === 's' ? fmtTime(v) : `${v}`);
+
+      const circles = coords.map((c) =>
+        `<circle cx="${c.x}" cy="${c.y}" r="4" fill="var(--accent-primary)" />`
+      ).join('');
+
+      const firstDate = points[0].d.slice(5);
+      const lastDate = points[points.length - 1].d.slice(5);
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ tiến bộ từ ${fmtVal(minV)} đến ${fmtVal(maxV)}">
+          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="var(--border-subtle)" stroke-dasharray="3,3" />
+          <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--border-subtle)" />
+          <text x="2" y="${padT + 4}" fill="var(--ink-secondary)" font-size="10">${fmtVal(maxV)}</text>
+          <text x="2" y="${padT + plotH}" fill="var(--ink-secondary)" font-size="10">${fmtVal(minV)}</text>
+          <text x="${padL}" y="${H - 6}" fill="var(--ink-secondary)" font-size="10">${firstDate}</text>
+          <text x="${W - padR - 28}" y="${H - 6}" fill="var(--ink-secondary)" font-size="10">${lastDate}</text>
+          ${coords.length > 1 ? `<polyline fill="none" stroke="var(--accent-primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polyStr}" />` : ''}
+          ${circles}
+        </svg>
+      `;
+    }
+  };
+
+  /* =========================================================
+     6. USER INTERFACE CONTROLLERS
      ========================================================= */
   const UI = {
     selectedDow: new Date().getDay(),
+    draftRoutineSteps: [],
 
     switchTab(tabName) {
       document.querySelectorAll('.nav-btn').forEach((btn) => {
@@ -626,7 +1060,7 @@
         : `Lịch ${dayMeta.full}`;
       $('today-est').textContent = `~${routine.estMin} phút / мин`;
       $('today-title').textContent = routine.name;
-      $('today-desc').textContent = routine.desc;
+      $('today-desc').textContent = routine.desc || '';
 
       $('today-steps').replaceChildren(
         ...routine.steps.map((st) => {
@@ -640,7 +1074,6 @@
         })
       );
 
-      // Render 7-day grid
       $('week-grid').replaceChildren(
         ...DAY_NAMES.map((d) => {
           const rId = Store.state.schedule[d.dow];
@@ -663,6 +1096,121 @@
             this.renderTodayAndWeek();
           };
           return btn;
+        })
+      );
+    },
+
+    renderWeeklyGoal() {
+      const done = Tracker.getWeeklySessionsCount();
+      const target = Math.max(1, Number(Store.state.meta.weeklyGoal) || 5);
+      const pct = Math.min(100, Math.round((done / target) * 100));
+      $('weekly-goal-count').textContent = `${done} / ${target} buổi`;
+      $('weekly-goal-fill').style.width = `${pct}%`;
+      const bar = $('weekly-goal-bar');
+      bar.setAttribute('aria-valuemax', String(target));
+      bar.setAttribute('aria-valuenow', String(done));
+      $('weekly-goal-hint').textContent = done >= target
+        ? '🎉 Đã hoàn thành mục tiêu tuần! Цель недели выполнена!'
+        : `Còn ${target - done} buổi nữa để đạt mục tiêu tuần / Осталось ${target - done} тр.`;
+    },
+
+    renderSavedRoutines() {
+      $('routines-list').replaceChildren(
+        ...Store.state.routines.map((rt) => {
+          const row = document.createElement('div');
+          row.className = 'routine-item';
+
+          const info = document.createElement('div');
+          info.className = 'routine-item-info';
+          const title = document.createElement('strong');
+          title.textContent = rt.name;
+          const sub = document.createElement('span');
+          sub.textContent = `${rt.steps.length} bài • ~${rt.estMin} phút`;
+          info.append(title, sub);
+
+          const actions = document.createElement('div');
+          actions.className = 'routine-item-actions';
+
+          const runBtn = document.createElement('button');
+          runBtn.type = 'button';
+          runBtn.className = 'btn-mini run';
+          runBtn.textContent = '▶ Tập';
+          runBtn.ariaLabel = `Bắt đầu ${rt.name}`;
+          runBtn.onclick = () => {
+            Feedback.unlock();
+            this.switchTab('timer');
+            Timer.startQueue(Timer.buildRoutineQueue(rt));
+          };
+          actions.append(runBtn);
+
+          if (!rt.isDefault) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn-mini del';
+            delBtn.textContent = '✕';
+            delBtn.ariaLabel = `Xóa ${rt.name}`;
+            delBtn.onclick = async () => {
+              if (!delBtn.dataset.sure) {
+                delBtn.dataset.sure = '1';
+                delBtn.textContent = 'Xóa?';
+                return;
+              }
+              Store.state.routines = Store.state.routines.filter((item) => item.id !== rt.id);
+              Object.keys(Store.state.schedule).forEach((dow) => {
+                if (Store.state.schedule[dow] === rt.id) {
+                  Store.state.schedule[dow] = DEFAULT_SCHEDULE[dow];
+                }
+              });
+              await Store.save();
+              this.renderSavedRoutines();
+              this.renderTodayAndWeek();
+              this.renderScheduleEditor();
+            };
+            actions.append(delBtn);
+          }
+
+          row.append(info, actions);
+          return row;
+        })
+      );
+    },
+
+    renderBuilderSelects() {
+      const all = this.getAllExercises();
+      $('rt-ex-select').replaceChildren(
+        ...all.map((ex) => {
+          const opt = document.createElement('option');
+          opt.value = ex.id;
+          opt.textContent = ex.name;
+          return opt;
+        })
+      );
+    },
+
+    renderDraftSteps() {
+      if (!this.draftRoutineSteps.length) {
+        const li = document.createElement('li');
+        li.className = 'muted';
+        li.textContent = 'Chưa có bài nào trong chuỗi / Цепочка пуста';
+        $('rt-draft-steps').replaceChildren(li);
+        return;
+      }
+      $('rt-draft-steps').replaceChildren(
+        ...this.draftRoutineSteps.map((st, idx) => {
+          const li = document.createElement('li');
+          const txt = document.createElement('span');
+          txt.textContent = `${idx + 1}. ${st.name} (${st.work}s/${st.rest}s × ${st.rounds})`;
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'btn-inline';
+          rm.textContent = '✕';
+          rm.ariaLabel = `Bỏ bài ${st.name}`;
+          rm.onclick = () => {
+            this.draftRoutineSteps.splice(idx, 1);
+            this.renderDraftSteps();
+          };
+          li.append(txt, rm);
+          return li;
         })
       );
     },
@@ -723,6 +1271,7 @@
                 Store.state.customExercises = Store.state.customExercises.filter((c) => c.id !== ex.id);
                 await Store.save();
                 this.renderLibrary();
+                this.renderBuilderSelects();
               } else {
                 del.dataset.sure = '1';
                 del.textContent = 'Chạm lại để xóa / Подтвердить';
@@ -735,25 +1284,33 @@
       );
     },
 
-    renderStats() {
-      const hasActivity = (k) => (Store.state.logs.days[k] || 0) > 0 || Store.state.logs.sets.some((s) => s.d === k);
-      let streak = 0;
-      let back = hasActivity(dayKey(0)) ? 0 : 1;
-      while (hasActivity(dayKey(back))) {
-        streak++;
-        back++;
-      }
-      $('streak').textContent = `Chuỗi ngày tập / Дней подряд: ${streak} ngày / дн.`;
-      $('hdr-streak').textContent = `🔥 ${streak}`;
+    renderStatsAndTonnage() {
+      const { current, best } = Tracker.getStreaks();
+      $('streak').textContent = `Chuỗi hiện tại / Текущая серия: ${current} ngày • Kỷ lục / Рекорд: ${best} ngày`;
+      $('hdr-streak').textContent = `🔥 ${current}`;
 
       const mins = [6, 5, 4, 3, 2, 1, 0].map((b) => [dayKey(b), (Store.state.logs.days[dayKey(b)] || 0) / 60]);
-      const max = Math.max(1, ...mins.map((m) => m[1]));
+      const maxMin = Math.max(1, ...mins.map((m) => m[1]));
       $('week').replaceChildren(
         ...mins.map(([d, m]) => {
           const col = document.createElement('div');
           const bar = document.createElement('i');
-          bar.style.height = `${Math.max(4, (m / max) * 76)}px`;
+          bar.style.height = `${Math.max(4, (m / maxMin) * 76)}px`;
           col.append(`${Math.round(m)}′`, bar, `${d.slice(8)}/${d.slice(5, 7)}`);
+          return col;
+        })
+      );
+
+      const weeks = Tracker.getWeeklyTonnageSeries();
+      const maxTon = Math.max(1, ...weeks.map((w) => w.totalKg));
+      const thisWeekTon = weeks[weeks.length - 1].totalKg;
+      $('current-tonnage').textContent = `${Math.round(thisWeekTon)} kg`;
+      $('tonnage-chart').replaceChildren(
+        ...weeks.map((w) => {
+          const col = document.createElement('div');
+          const bar = document.createElement('i');
+          bar.style.height = `${Math.max(4, (w.totalKg / maxTon) * 62)}px`;
+          col.append(`${Math.round(w.totalKg)}`, bar, w.label);
           return col;
         })
       );
@@ -761,10 +1318,119 @@
       $('sets').replaceChildren(
         ...Store.state.logs.sets.slice(-8).reverse().map((s) => {
           const li = document.createElement('li');
-          li.textContent = `${s.d.slice(5)}: ${s.ex} — ${s.kg} kg × ${s.rep}`;
+          const e1rm = s.e1rm || calc1RM(Number(s.kg) || 0, Number(s.rep) || 1);
+          li.textContent = `${s.d.slice(5)}: ${s.ex} — ${s.kg} kg × ${s.rep} (1RM ≈ ${e1rm} kg)`;
           return li;
         })
       );
+    },
+
+    renderRecordChart() {
+      const seriesMap = Tracker.getExerciseSeriesMap();
+      const keys = Object.keys(seriesMap);
+      const sel = $('rec-ex-select');
+      const prevChoice = sel.value;
+
+      if (!keys.length) {
+        sel.replaceChildren(Object.assign(document.createElement('option'), { textContent: 'Chưa có dữ liệu / Нет данных' }));
+        $('rec-chart-summary').textContent = '';
+        $('rec-line-chart').innerHTML = '<p class="muted small">Hãy lưu set tạ hoặc bấm Đếm xuôi để xem biểu đồ tiến bộ theo thời gian.</p>';
+        return;
+      }
+
+      sel.replaceChildren(
+        ...keys.map((k) => {
+          const opt = document.createElement('option');
+          opt.value = k;
+          opt.textContent = k;
+          return opt;
+        })
+      );
+      if (keys.includes(prevChoice)) sel.value = prevChoice;
+
+      const chosen = seriesMap[sel.value];
+      const points = Object.entries(chosen.pointsByDate)
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([d, val]) => ({ d, val }));
+
+      const bestVal = Math.max(...points.map((p) => p.val));
+      const latestVal = points[points.length - 1].val;
+      const fmtV = (v) => (chosen.unit === 's' ? fmtTime(v) : `${v} kg`);
+      $('rec-chart-summary').textContent = `Cao nhất / Макс: ${fmtV(bestVal)} • Gần nhất / Последний: ${fmtV(latestVal)}`;
+      $('rec-line-chart').innerHTML = Tracker.buildSvgLineChart(points, chosen.unit);
+    },
+
+    renderRuns5k() {
+      const runs = Store.state.logs.runs5k;
+      if (runs.length) {
+        const bestSec = Math.min(...runs.map((r) => r.timeSec));
+        $('run5k-pb').textContent = `PB: ${fmtTime(bestSec)}`;
+      } else {
+        $('run5k-pb').textContent = 'PB: --:--';
+      }
+
+      $('runs-list').replaceChildren(
+        ...runs.slice(-6).reverse().map((r) => {
+          const li = document.createElement('li');
+          const pace = fmtTime(Math.round(r.timeSec / 5));
+          li.textContent = `${r.d.slice(5)}: ${fmtTime(r.timeSec)} (${pace}/km)${r.note ? ` — ${r.note}` : ''}`;
+          return li;
+        })
+      );
+    },
+
+    renderSplits() {
+      const splits = Store.state.logs.splits;
+      const types = ['left', 'right', 'middle'];
+
+      $('splits-bars').replaceChildren(
+        ...types.map((tp) => {
+          const entries = splits.filter((s) => s.type === tp);
+          const latest = entries.length ? entries[entries.length - 1].cm : null;
+          const best = entries.length ? Math.min(...entries.map((s) => s.cm)) : null;
+          const pct = latest === null ? 0 : Math.max(0, Math.min(100, Math.round((1 - Math.min(latest, 60) / 60) * 100)));
+
+          const box = document.createElement('div');
+          box.className = 'split-row';
+          box.innerHTML = `
+            <div class="split-row-head">
+              <span>${SPLIT_LABELS[tp]}</span>
+              <span>${latest === null ? '-- cm' : `Hiện tại: ${latest} cm (Tốt nhất: ${best} cm)`}</span>
+            </div>
+            <div class="goal-track"><i class="goal-fill" style="width:${pct}%"></i></div>
+          `;
+          return box;
+        })
+      );
+
+      $('splits-list').replaceChildren(
+        ...splits.slice(-6).reverse().map((s) => {
+          const li = document.createElement('li');
+          li.textContent = `${s.d.slice(5)}: ${SPLIT_LABELS[s.type]} — ${s.cm} cm`;
+          return li;
+        })
+      );
+    },
+
+    renderBadges() {
+      const unlockedMap = Store.state.badges || {};
+      let unlockedCount = 0;
+
+      $('badges-grid').replaceChildren(
+        ...BADGE_DEFS.map((b) => {
+          const isUnlocked = Boolean(unlockedMap[b.id]);
+          if (isUnlocked) unlockedCount++;
+          const card = document.createElement('div');
+          card.className = `badge-card${isUnlocked ? ' unlocked' : ''}`;
+          card.innerHTML = `
+            <span class="badge-ico" aria-hidden="true">${b.ico}</span>
+            <span class="badge-name">${b.name}</span>
+            <span class="badge-sub">${isUnlocked ? `✓ ${unlockedMap[b.id].slice(5)}` : b.sub}</span>
+          `;
+          return card;
+        })
+      );
+      $('badges-count').textContent = `${unlockedCount} / ${BADGE_DEFS.length}`;
     },
 
     renderRecords() {
@@ -804,11 +1470,154 @@
           return label;
         })
       );
+    },
+
+    refreshAll() {
+      this.applyTheme(Store.state.meta.theme);
+      $('set-weekly-goal').value = String(Store.state.meta.weeklyGoal || 5);
+      $('set-sound').checked = Boolean(Store.state.meta.sound);
+      $('set-vibrate').checked = Boolean(Store.state.meta.vibrate);
+      $('set-rem-enabled').checked = Boolean(Store.state.meta.reminderEnabled);
+      $('set-rem-time').value = Store.state.meta.reminderTime || '18:00';
+
+      this.renderTodayAndWeek();
+      this.renderSavedRoutines();
+      this.renderBuilderSelects();
+      this.renderDraftSteps();
+      this.renderPresets();
+      this.renderLibrary();
+      this.renderScheduleEditor();
+      this.refreshAllProgress();
+    },
+
+    refreshAllProgress() {
+      this.renderWeeklyGoal();
+      this.renderStatsAndTonnage();
+      this.renderRecordChart();
+      this.renderRuns5k();
+      this.renderSplits();
+      this.renderBadges();
+      this.renderRecords();
     }
   };
 
   /* =========================================================
-     6. IMAGE COMPRESSION & EVENT BINDINGS
+     7. PWA SERVICE WORKER, INSTALL & JSON BACKUP
+     ========================================================= */
+  const PWA = {
+    deferredPrompt: null,
+
+    init() {
+      const updateNet = () => {
+        $('net-badge').hidden = navigator.onLine;
+      };
+      window.addEventListener('online', updateNet);
+      window.addEventListener('offline', updateNet);
+      updateNet();
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone) {
+        $('pwa-status').textContent = '✓ Đang chạy ở chế độ ứng dụng độc lập (PWA Offline). / Запущено как приложение.';
+      } else if (window.location.protocol === 'file:') {
+        $('pwa-status').textContent = 'Đang mở trực tiếp từ tệp (file://). Để cài PWA, hãy mở qua Live Server hoặc GitHub Pages (https://).';
+      } else {
+        $('pwa-status').textContent = 'Sẵn sàng hoạt động offline. Trên iOS Safari: bấm Chia sẻ → Thêm vào MH chính.';
+      }
+
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => {
+            if (!isStandalone) {
+              $('pwa-status').textContent = '✓ Đã kích hoạt bộ nhớ đệm offline (Service Worker). / Офлайн-кэш активен.';
+            }
+          })
+          .catch(() => {
+            $('pwa-status').textContent = '⚠ Không thể đăng ký Service Worker trên môi trường này.';
+          });
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        this.deferredPrompt = e;
+        $('btn-install-pwa').hidden = false;
+      });
+
+      $('btn-install-pwa').onclick = async () => {
+        if (!this.deferredPrompt) return;
+        this.deferredPrompt.prompt();
+        const choice = await this.deferredPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          $('btn-install-pwa').hidden = true;
+          $('pwa-status').textContent = '✓ Đã cài đặt ứng dụng thành công! / Установлено!';
+        }
+        this.deferredPrompt = null;
+      };
+    }
+  };
+
+  const Backup = {
+    exportJSON() {
+      try {
+        const payload = {
+          app: 'HiepNghiPWA',
+          exportedAt: new Date().toISOString(),
+          data: Store.state
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `hiepnghi-backup-${dayKey()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        setStatus($('backup-msg'), `✓ Đã tải xuống tệp hiepnghi-backup-${dayKey()}.json`);
+      } catch (_) {
+        setStatus($('backup-msg'), '⚠ Không thể xuất tệp sao lưu / Ошибка экспорта.', true);
+      }
+    },
+
+    async importJSON(file) {
+      if (!file) {
+        setStatus($('backup-msg'), 'Hãy chọn tệp .json trước / Выберите файл .json.', true);
+        return;
+      }
+      if (file.size > 15 * 1024 * 1024) {
+        setStatus($('backup-msg'), 'Tệp quá lớn (>15 MB) / Файл слишком большой.', true);
+        return;
+      }
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed || typeof parsed !== 'object') {
+          throw new Error('Invalid JSON structure');
+        }
+        const candidate = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+        if (!candidate.logs && !candidate.routines && !candidate.schedule) {
+          throw new Error('Not a valid workout backup');
+        }
+
+        const sanitized = Store.mergeSafe(defaultState(), candidate);
+        Store.state = sanitized;
+        await Tracker.evaluateBadges();
+        const ok = await Store.save();
+        UI.refreshAll();
+        $('import-json-file').value = '';
+        setStatus(
+          $('backup-msg'),
+          ok
+            ? '✓ Khôi phục dữ liệu thành công! / Данные успешно восстановлены!'
+            : '⚠ Đã nạp dữ liệu nhưng bộ nhớ máy gần đầy.'
+        );
+      } catch (_) {
+        setStatus($('backup-msg'), '⚠ Tệp JSON không hợp lệ hoặc bị hỏng / Повреждённый файл JSON.', true);
+      }
+    }
+  };
+
+  /* =========================================================
+     8. IMAGE COMPRESSION & EVENT BINDINGS
      ========================================================= */
   async function shrinkImage(file) {
     const bmp = await createImageBitmap(file);
@@ -823,13 +1632,49 @@
     return canvas.toDataURL('image/jpeg', 0.72);
   }
 
+  function updateLive1RM() {
+    const kg = Math.max(0, Number($('kg').value) || 0);
+    const rep = Math.max(1, Math.round(Number($('rep').value)) || 1);
+    $('live-1rm').textContent = `1RM: ${calc1RM(kg, rep)} kg`;
+  }
+
+  function updateRunPacePreview() {
+    const min = Math.max(1, Math.round(Number($('run-min').value)) || 25);
+    const sec = Math.max(0, Math.min(59, Math.round(Number($('run-sec').value)) || 0));
+    const total = min * 60 + sec;
+    $('run-pace-preview').value = `${fmtTime(Math.round(total / 5))} /km`;
+  }
+
   function bindEvents() {
-    // Tab switching
-    document.querySelectorAll('.nav-btn').forEach((btn) => {
+    const tabBtns = Array.from(document.querySelectorAll('.nav-btn'));
+    tabBtns.forEach((btn, idx) => {
       btn.onclick = () => UI.switchTab(btn.dataset.tab);
+      btn.onkeydown = (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const dir = e.key === 'ArrowRight' ? 1 : -1;
+          const nextIdx = (idx + dir + tabBtns.length) % tabBtns.length;
+          tabBtns[nextIdx].focus();
+          UI.switchTab(tabBtns[nextIdx].dataset.tab);
+        }
+      };
     });
 
-    // Quick theme cycle
+    // Spacebar shortcut on Timer tab when not typing in inputs
+    document.addEventListener('keydown', (e) => {
+      if (e.code !== 'Space') return;
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'SUMMARY'].includes(tag)) return;
+      if (!$('panel-timer').hidden) {
+        e.preventDefault();
+        $('go').click();
+      }
+    });
+
+    $('reminder-dismiss').onclick = () => {
+      $('reminder-banner').hidden = true;
+    };
+
     $('theme-toggle').onclick = async () => {
       const order = ['auto', 'light', 'dark'];
       const next = order[(order.indexOf(Store.state.meta.theme) + 1) % order.length];
@@ -838,7 +1683,12 @@
       await Store.save();
     };
 
-    // Today CTA buttons
+    $('btn-goto-builder').onclick = () => {
+      UI.switchTab('timer');
+      $('builder-accordion').open = true;
+      $('rt-name').focus();
+    };
+
     $('btn-start-today').onclick = () => {
       Feedback.unlock();
       const rId = Store.state.schedule[UI.selectedDow] || DEFAULT_SCHEDULE[UI.selectedDow];
@@ -852,10 +1702,81 @@
       const routine = Store.state.routines.find((r) => r.id === rId) || Store.state.routines[0];
       const d = dayKey();
       Store.state.logs.days[d] = (Store.state.logs.days[d] || 0) + (routine.outdoorSec || 1800);
+      await Tracker.evaluateBadges();
       await Store.save();
-      UI.renderStats();
-      $('today-status').textContent = `✓ Đã ghi nhận "${routine.name}" vào hôm nay! / Засчитано!`;
+      UI.refreshAllProgress();
+      setStatus($('today-status'), `✓ Đã ghi nhận "${routine.name}" vào hôm nay! / Засчитано!`);
       Feedback.vibrate(100);
+    };
+
+    // Routine Builder
+    $('rt-add-step').onclick = () => {
+      const customName = $('rt-ex-custom').value.trim();
+      const selectedId = $('rt-ex-select').value;
+      const exObj = UI.getAllExercises().find((e) => e.id === selectedId);
+      const name = customName || (exObj ? exObj.name : 'Bài tập / Упражнение');
+      const work = numVal('rt-step-w', 5);
+      const rest = numVal('rt-step-r', 0);
+      const rounds = numVal('rt-step-n', 1);
+
+      UI.draftRoutineSteps.push({
+        exId: customName ? '' : selectedId,
+        name,
+        work,
+        rest,
+        rounds
+      });
+      $('rt-ex-custom').value = '';
+      setStatus($('rt-msg'), '');
+      UI.renderDraftSteps();
+    };
+
+    $('rt-save').onclick = async () => {
+      const title = $('rt-name').value.trim();
+      if (!title) {
+        setStatus($('rt-msg'), 'Hãy nhập tên buổi tập / Введите название.', true);
+        return;
+      }
+      if (!UI.draftRoutineSteps.length) {
+        setStatus($('rt-msg'), 'Hãy thêm ít nhất 1 bài vào chuỗi / Добавьте упражнение.', true);
+        return;
+      }
+      const totalSec = UI.draftRoutineSteps.reduce((acc, st) => acc + (st.work + st.rest) * st.rounds, 0);
+      const newRoutine = {
+        id: `rt-custom-${Date.now()}`,
+        name: title,
+        desc: UI.draftRoutineSteps.map((s) => s.name.split('/')[0].trim()).join(' → '),
+        estMin: Math.max(1, Math.round(totalSec / 60)),
+        outdoorSec: Math.max(300, totalSec),
+        isDefault: false,
+        steps: structuredClone(UI.draftRoutineSteps)
+      };
+
+      Store.state.routines.push(newRoutine);
+      await Tracker.evaluateBadges();
+      await Store.save();
+
+      $('rt-name').value = '';
+      UI.draftRoutineSteps = [];
+      UI.renderDraftSteps();
+      UI.renderSavedRoutines();
+      UI.renderScheduleEditor();
+      UI.renderBadges();
+      setStatus($('rt-msg'), '✓ Đã lưu buổi tập mới / Программа сохранена!');
+    };
+
+    $('rt-run-draft').onclick = () => {
+      if (!UI.draftRoutineSteps.length) {
+        setStatus($('rt-msg'), 'Hãy thêm ít nhất 1 bài vào chuỗi / Добавьте упражнение.', true);
+        return;
+      }
+      Feedback.unlock();
+      const tempRoutine = {
+        name: $('rt-name').value.trim() || 'Buổi tập tùy chỉnh',
+        steps: UI.draftRoutineSteps
+      };
+      Timer.startQueue(Timer.buildRoutineQueue(tempRoutine));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     // Clock controls
@@ -901,12 +1822,12 @@
       }
     };
 
-    // Add custom exercise
+    // Custom exercise
     $('new').onclick = async () => {
       const name = $('nm').value.trim();
       const file = $('img').files[0];
       if (!name) {
-        $('nmsg').textContent = 'Hãy nhập tên bài tập / Введите название.';
+        setStatus($('nmsg'), 'Hãy nhập tên bài tập / Введите название.', true);
         return;
       }
       const item = {
@@ -919,32 +1840,44 @@
       try {
         if (file) item.img = await shrinkImage(file);
       } catch (_) {
-        $('nmsg').textContent = 'Không đọc được ảnh JPG/PNG / Ошибка фото.';
+        setStatus($('nmsg'), 'Không đọc được ảnh JPG/PNG / Ошибка фото.', true);
         return;
       }
       Store.state.customExercises.push(item);
       const ok = await Store.save();
-      $('nmsg').textContent = ok ? 'Đã lưu bài tập / Сохранено.' : 'Lưu tạm (bộ nhớ đầy).';
+      setStatus($('nmsg'), ok ? 'Đã lưu bài tập / Сохранено.' : 'Lưu tạm (bộ nhớ đầy).', !ok);
       $('nm').value = '';
       $('img').value = '';
       UI.renderLibrary();
+      UI.renderBuilderSelects();
     };
 
-    // Log weight set
+    // Strength set logging & 1RM
+    $('kg').oninput = updateLive1RM;
+    $('rep').oninput = updateLive1RM;
+    $('rec-ex-select').onchange = () => UI.renderRecordChart();
+
     $('add').onclick = async () => {
       const ex = $('ex').value.trim();
       if (!ex) {
-        $('msg').textContent = 'Hãy nhập tên động tác / Введите упражнение.';
+        setStatus($('msg'), 'Hãy nhập tên động tác / Введите упражнение.', true);
         return;
       }
       const kg = Math.max(0, Number($('kg').value) || 0);
       const rep = numVal('rep', 1);
+      const e1rm = calc1RM(kg, rep);
       const old = Store.state.logs.sets.filter((s) => s.ex.toLowerCase() === ex.toLowerCase());
-      const isRec = old.length > 0 && kg > Math.max(...old.map((s) => s.kg));
-      Store.state.logs.sets.push({ d: dayKey(), ex, kg, rep });
+      const isRec = old.length > 0 && e1rm > Math.max(...old.map((s) => s.e1rm || calc1RM(s.kg, s.rep)));
+
+      Store.state.logs.sets.push({ d: dayKey(), ex, kg, rep, e1rm });
+      await Tracker.evaluateBadges();
       await Store.save();
-      UI.renderStats();
-      $('msg').textContent = isRec ? 'Kỷ lục mới! Новый рекорд!' : 'Đã lưu / Сохранено.';
+      UI.refreshAllProgress();
+
+      setStatus(
+        $('msg'),
+        isRec ? `Kỷ lục 1RM mới (${e1rm} kg)! Новый рекорд!` : `Đã lưu (1RM ≈ ${e1rm} kg).`
+      );
       const sr = numVal('sr', 0);
       if (sr > 0 && !Timer.intervalId) {
         Feedback.unlock();
@@ -953,11 +1886,63 @@
       }
     };
 
+    // 5km Run logging
+    $('run-min').oninput = updateRunPacePreview;
+    $('run-sec').oninput = updateRunPacePreview;
+
+    $('add-run').onclick = async () => {
+      const min = Math.max(1, Math.round(Number($('run-min').value)) || 0);
+      const sec = Math.max(0, Math.min(59, Math.round(Number($('run-sec').value)) || 0));
+      const timeSec = min * 60 + sec;
+      if (timeSec < 600) {
+        setStatus($('run-msg'), 'Thời gian tối thiểu 10 phút / Минимум 10 мин.', true);
+        return;
+      }
+      const note = $('run-note').value.trim();
+      const d = dayKey();
+      const prevRuns = Store.state.logs.runs5k;
+      const isPB = prevRuns.length > 0 && timeSec < Math.min(...prevRuns.map((r) => r.timeSec));
+
+      Store.state.logs.runs5k.push({ d, timeSec, paceSec: Math.round(timeSec / 5), note });
+      Store.state.logs.days[d] = (Store.state.logs.days[d] || 0) + timeSec;
+      await Tracker.evaluateBadges();
+      await Store.save();
+      UI.refreshAllProgress();
+
+      $('run-note').value = '';
+      setStatus($('run-msg'), isPB ? '🏆 Kỷ lục 5 km mới! Личный рекорд!' : '✓ Đã lưu buổi chạy 5 km!');
+    };
+
+    // Splits measurement logging
+    $('add-split').onclick = async () => {
+      const type = $('split-type').value;
+      const cm = Math.max(0, Math.min(120, Number($('split-cm').value)));
+      if (Number.isNaN(cm)) {
+        setStatus($('split-msg'), 'Nhập số cm hợp lệ / Введите см.', true);
+        return;
+      }
+      Store.state.logs.splits.push({ d: dayKey(), type, cm });
+      await Tracker.evaluateBadges();
+      await Store.save();
+      UI.refreshAllProgress();
+      setStatus(
+        $('split-msg'),
+        cm === 0 ? '👑 Chúc mừng chạm sàn 0 cm! Поздравляем!' : `✓ Đã lưu ${SPLIT_LABELS[type]}: ${cm} cm`
+      );
+    };
+
     // Settings controls
     $('set-theme').onchange = async (e) => {
       Store.state.meta.theme = e.target.value;
       UI.applyTheme(e.target.value);
       await Store.save();
+    };
+
+    $('set-weekly-goal').onchange = async (e) => {
+      Store.state.meta.weeklyGoal = Math.max(1, Math.min(7, Math.round(Number(e.target.value)) || 5));
+      e.target.value = String(Store.state.meta.weeklyGoal);
+      await Store.save();
+      UI.renderWeeklyGoal();
     };
 
     $('set-sound').onchange = async (e) => {
@@ -969,25 +1954,69 @@
       Store.state.meta.vibrate = e.target.checked;
       await Store.save();
     };
+
+    $('set-rem-enabled').onchange = async (e) => {
+      Store.state.meta.reminderEnabled = e.target.checked;
+      if (e.target.checked) await Notifier.requestPermission();
+      await Store.save();
+      Notifier.checkDue();
+    };
+
+    $('set-rem-time').onchange = async (e) => {
+      Store.state.meta.reminderTime = e.target.value || '18:00';
+      await Store.save();
+      Notifier.checkDue();
+    };
+
+    $('btn-req-notif').onclick = () => Notifier.requestPermission();
+
+    // Backup & Factory Reset
+    $('btn-export-json').onclick = () => Backup.exportJSON();
+
+    $('btn-import-json').onclick = () => {
+      const file = $('import-json-file').files[0];
+      Backup.importJSON(file);
+    };
+
+    $('btn-factory-reset').onclick = async () => {
+      const btn = $('btn-factory-reset');
+      if (!btn.dataset.sure) {
+        btn.dataset.sure = '1';
+        btn.textContent = '⚠ Chạm lần nữa để xác nhận xóa toàn bộ / Подтвердить сброс';
+        setTimeout(() => {
+          delete btn.dataset.sure;
+          btn.textContent = '🗑 Xóa toàn bộ dữ liệu trên máy / Сбросить все данные';
+        }, 5000);
+        return;
+      }
+      delete btn.dataset.sure;
+      btn.textContent = '🗑 Xóa toàn bộ dữ liệu trên máy / Сбросить все данные';
+      Store.state = defaultState();
+      await Store.save();
+      UI.refreshAll();
+      setStatus($('backup-msg'), '✓ Đã đặt lại toàn bộ dữ liệu về mặc định / Сброшено.');
+    };
   }
 
   /* =========================================================
-     7. BOOTSTRAP
+     9. BOOTSTRAP
      ========================================================= */
   async function boot() {
     await Store.init();
-    UI.applyTheme(Store.state.meta.theme);
-    $('set-sound').checked = Boolean(Store.state.meta.sound);
-    $('set-vibrate').checked = Boolean(Store.state.meta.vibrate);
+    await Tracker.evaluateBadges();
 
-    UI.renderTodayAndWeek();
-    UI.renderPresets();
-    UI.renderLibrary();
-    UI.renderStats();
-    UI.renderRecords();
-    UI.renderScheduleEditor();
+    UI.refreshAll();
+    Notifier.updateStatusLabel();
+    Store.updateQuotaUI();
+
+    updateLive1RM();
+    updateRunPacePreview();
     Timer.draw();
     bindEvents();
+    PWA.init();
+
+    Notifier.checkDue();
+    setInterval(() => Notifier.checkDue(), 30000);
   }
 
   boot();
