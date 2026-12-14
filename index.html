@@ -93,7 +93,10 @@
       <section id="clock" class="clock-card" aria-label="Đồng hồ tập luyện">
         <div class="clock-top">
           <span id="phase" class="clock-phase" aria-live="polite">Sẵn sàng / Готов</span>
-          <span id="wakelock-badge" class="wake-badge" hidden>☀ Giữ sáng / Экран вкл.</span>
+          <div class="clock-badges">
+            <button id="clock-voice-btn" class="wake-badge voice-pill" type="button" aria-label="Đổi ngôn ngữ đọc bài / Язык озвучки">🔊 VI</button>
+            <span id="wakelock-badge" class="wake-badge" hidden>☀ Giữ sáng / Экран вкл.</span>
+          </div>
         </div>
 
         <div id="time" class="clock-digits" aria-live="off">00:30</div>
@@ -374,6 +377,28 @@
             <input id="set-vibrate" type="checkbox" checked>
             <span>Rung khi đổi pha / Вибрация при смене фазы</span>
           </label>
+          <hr class="divider">
+          <label class="toggle-row">
+            <input id="set-voice" type="checkbox" checked>
+            <span>Đọc tên bài khi chuyển bài / Озвучивать упражнения</span>
+          </label>
+          <div class="form-grid-2">
+            <label class="field">
+              <span>Ngôn ngữ đọc / Язык озвучки</span>
+              <select id="set-voice-lang">
+                <option value="vi">Tiếng Việt (VI)</option>
+                <option value="en">Tiếng Anh / English (EN)</option>
+                <option value="ru">Tiếng Nga / Русский (RU)</option>
+                <option value="vi-ru">Song ngữ Việt + Nga</option>
+                <option value="auto">Tự nhận diện (VI/EN/RU)</option>
+              </select>
+            </label>
+            <div class="field">
+              <span>Kiểm tra loa / Тест голоса</span>
+              <button id="btn-test-voice" class="btn btn-secondary" type="button">🔊 Nghe thử / Тест</button>
+            </div>
+          </div>
+          <p id="voice-status" class="muted small" role="status"></p>
         </div>
       </section>
 

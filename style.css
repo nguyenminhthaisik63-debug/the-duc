@@ -604,11 +604,34 @@ body {
   text-transform: uppercase;
 }
 
+.clock-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
 .wake-badge {
   font-size: 0.78rem;
   background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
   padding: 3px 9px;
   border-radius: var(--rad-pill);
+}
+
+.voice-pill {
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  min-height: 34px;
+  padding: 4px 10px;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.voice-pill.is-off {
+  opacity: 0.65;
 }
 
 .clock-digits {

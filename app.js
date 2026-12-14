@@ -69,6 +69,39 @@
     { id: 'ex-run', name: 'Chạy tại chỗ / Бег на месте', x: 68, y: 14, path: 'M64 22L54 46L74 56L70 74M54 46L40 62L20 62M90 28L80 40L62 28L44 30L36 44', w: 60, r: 30, n: 5 }
   ];
 
+  // Từ điển tên tiếng Anh cho bài tập & chương trình mặc định (hỗ trợ đọc TTS)
+  const EN_EXERCISE_MAP = {
+    'ex-squat': 'Squats',
+    'ex-pushup': 'Push-ups',
+    'ex-plank': 'Plank',
+    'ex-lunge': 'Lunges',
+    'ex-crunch': 'Crunches',
+    'ex-jack': 'Jumping Jacks',
+    'ex-split': 'Side Splits',
+    'ex-run': 'Running in Place'
+  };
+
+  const EN_PHRASE_MAP = [
+    ['hiệp đấu sambo', 'Sambo sparring'],
+    ['khởi động & bứt tốc', 'Warm up and sprints'],
+    ['khởi động', 'Warm up'],
+    ['chạy 5 km', '5 kilometer run'],
+    ['ép dẻo hông', 'Hip stretch lunges'],
+    ['xoạc ngang & dọc', 'Front and side splits'],
+    ['giãn xoạc nhẹ', 'Light split stretching'],
+    ['plank thư giãn', 'Relaxed plank'],
+    ['giãn xoạc', 'Split stretching'],
+    ['chùng chân', 'Lunges'],
+    ['gập bụng', 'Crunches'],
+    ['hít đất', 'Push-ups'],
+    ['bật dang tay chân', 'Jumping Jacks'],
+    ['xoạc ngang', 'Side Splits'],
+    ['chạy tại chỗ', 'Running in Place'],
+    ['chân', 'Leg workout'],
+    ['core', 'Core workout'],
+    ['sambo', 'Sambo']
+  ];
+
   const DEFAULT_ROUTINES = [
     {
       id: 'rt-mon-legs-run',
@@ -174,6 +207,8 @@
       theme: 'auto',
       sound: true,
       vibrate: true,
+      voiceEnabled: true,
+      voiceLang: 'vi',
       weeklyGoal: 5,
       reminderEnabled: false,
       reminderTime: '18:00',
@@ -370,6 +405,8 @@
           theme: ['auto', 'light', 'dark'].includes(incMeta.theme) ? incMeta.theme : base.meta.theme,
           sound: incMeta.sound !== undefined ? Boolean(incMeta.sound) : base.meta.sound,
           vibrate: incMeta.vibrate !== undefined ? Boolean(incMeta.vibrate) : base.meta.vibrate,
+          voiceEnabled: incMeta.voiceEnabled !== undefined ? Boolean(incMeta.voiceEnabled) : base.meta.voiceEnabled,
+          voiceLang: ['vi', 'en', 'ru', 'vi-ru', 'auto'].includes(incMeta.voiceLang) ? incMeta.voiceLang : base.meta.voiceLang,
           weeklyGoal: Math.max(1, Math.min(7, Math.round(Number(incMeta.weeklyGoal)) || 5)),
           reminderEnabled: Boolean(incMeta.reminderEnabled),
           reminderTime: /^\d{2}:\d{2}$/.test(String(incMeta.reminderTime)) ? incMeta.reminderTime : '18:00',
@@ -489,6 +526,7 @@
         this.ctx = this.ctx || new AudioCtx();
         if (this.ctx.state === 'suspended') this.ctx.resume();
       } catch (_) {}
+      Voice.unlock();
     },
     beep(freq, dur = 0.16, type = 'sine') {
       if (!Store.state.meta.sound || !this.ctx) return;
@@ -509,6 +547,262 @@
       try {
         navigator.vibrate(pattern);
       } catch (_) {}
+    }
+  };
+
+  /* Đọc giọng nói offline (Web Speech API: Việt / Anh / Nga) */
+  const Voice = {
+    voices: [],
+    unlocked: false,
+
+    PHRASES: {
+      vi: { prep: 'Chuẩn bị', start: 'Bắt đầu', work: 'Tập', round: 'Hiệp', rest: 'Nghỉ', next: 'Tiếp theo', done: 'Hoàn thành buổi tập' },
+      en: { prep: 'Get ready', start: 'Start', work: 'Go', round: 'Round', rest: 'Rest', next: 'Next exercise', done: 'Workout complete' },
+      ru: { prep: 'Приготовьтесь', start: 'Начинаем', work: 'Работа', round: 'Раунд', rest: 'Отдых', next: 'Далее', done: 'Тренировка завершена' }
+    },
+
+    LANG_CODES: {
+      vi: 'vi-VN',
+      en: 'en-US',
+      ru: 'ru-RU'
+    },
+
+    PILL_LABELS: {
+      vi: '🔊 VI',
+      en: '🔊 EN',
+      ru: '🔊 RU',
+      'vi-ru': '🔊 VI+RU',
+      auto: '🔊 AUTO'
+    },
+
+    supported() {
+      return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+    },
+
+    init() {
+      if (!this.supported()) {
+        this.updateStatusUI();
+        return;
+      }
+      const load = () => {
+        try {
+          this.voices = window.speechSynthesis.getVoices() || [];
+        } catch (_) {
+          this.voices = [];
+        }
+        this.updateStatusUI();
+      };
+      load();
+      if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+        window.speechSynthesis.onvoiceschanged = load;
+      }
+    },
+
+    unlock() {
+      if (!this.supported() || this.unlocked) return;
+      try {
+        this.voices = window.speechSynthesis.getVoices() || this.voices;
+        window.speechSynthesis.resume();
+        this.unlocked = true;
+      } catch (_) {}
+    },
+
+    stop() {
+      if (!this.supported()) return;
+      try {
+        window.speechSynthesis.cancel();
+      } catch (_) {}
+    },
+
+    hasCyrillic(str) {
+      return /[а-яА-ЯёЁ]/.test(str);
+    },
+
+    hasViAccent(str) {
+      return /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(str);
+    },
+
+    detectScriptLang(text) {
+      if (!text) return 'vi';
+      if (this.hasCyrillic(text)) return 'ru';
+      if (this.hasViAccent(text)) return 'vi';
+      return 'en';
+    },
+
+    extractName(rawName, exId, lang) {
+      const clean = String(rawName || '').replace(/^\d+\/\d+:\s*/, '').trim();
+      if (!clean) return '';
+      const parts = clean.split(/\s*[\/|]\s*/).map((p) => p.trim()).filter(Boolean);
+
+      if (lang === 'ru') {
+        const ruPart = parts.find((p) => this.hasCyrillic(p));
+        return ruPart || parts[parts.length - 1] || clean;
+      }
+
+      if (lang === 'vi') {
+        const viPart = parts.find((p) => this.hasViAccent(p));
+        if (viPart) return viPart;
+        const nonRu = parts.find((p) => !this.hasCyrillic(p));
+        return nonRu || parts[0] || clean;
+      }
+
+      if (lang === 'en') {
+        // Nếu người dùng nhập 3 phần (Việt / Anh / Nga) hoặc tự nhập tên tiếng Anh thuần
+        if (parts.length === 1 && !this.hasCyrillic(clean) && !this.hasViAccent(clean)) {
+          return clean;
+        }
+        if (parts.length >= 3) {
+          const enPart = parts.find((p) => !this.hasCyrillic(p) && !this.hasViAccent(p));
+          if (enPart) return enPart;
+        }
+        const lower = clean.toLowerCase();
+        for (const [kw, enLabel] of EN_PHRASE_MAP) {
+          if (lower.includes(kw)) return enLabel;
+        }
+        if (exId && EN_EXERCISE_MAP[exId]) return EN_EXERCISE_MAP[exId];
+        const plainLatin = parts.find((p) => !this.hasCyrillic(p) && !this.hasViAccent(p));
+        return plainLatin || parts[0] || clean;
+      }
+
+      return parts[0] || clean;
+    },
+
+    pickVoice(langShort) {
+      if (!this.voices.length && this.supported()) {
+        try {
+          this.voices = window.speechSynthesis.getVoices() || [];
+        } catch (_) {}
+      }
+      const prefix = langShort.toLowerCase();
+      const matches = this.voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith(prefix));
+      if (!matches.length) return null;
+      // Ưu tiên giọng offline có sẵn trên máy (localService)
+      return matches.find((v) => v.localService) || matches[0];
+    },
+
+    speakSegments(segments) {
+      if (!this.supported() || !Store.state.meta.voiceEnabled) return;
+      const valid = segments.filter((s) => s && s.text && s.text.trim());
+      if (!valid.length) return;
+      try {
+        window.speechSynthesis.cancel();
+        valid.forEach((seg) => {
+          const utter = new SpeechSynthesisUtterance(seg.text.trim());
+          utter.lang = this.LANG_CODES[seg.lang] || 'vi-VN';
+          const v = this.pickVoice(seg.lang);
+          if (v) utter.voice = v;
+          utter.rate = 1.0;
+          utter.pitch = 1.0;
+          utter.volume = 1.0;
+          window.speechSynthesis.speak(utter);
+        });
+      } catch (_) {}
+    },
+
+    buildPhrase(kind, rawName, exId, lang, roundNum) {
+      const p = this.PHRASES[lang] || this.PHRASES.vi;
+      const name = this.extractName(rawName, exId, lang);
+      if (kind === 'prep') return name ? `${p.prep}. ${name}` : p.prep;
+      if (kind === 'work-new') return name ? `${p.start}. ${name}` : p.work;
+      if (kind === 'work-round') return roundNum ? `${p.work}. ${p.round} ${roundNum}` : p.work;
+      if (kind === 'rest-next') return name ? `${p.rest}. ${p.next}: ${name}` : p.rest;
+      if (kind === 'rest') return p.rest;
+      if (kind === 'done') return p.done;
+      return name;
+    },
+
+    announce(kind, rawName = '', exId = '', roundNum = 0) {
+      if (!Store.state.meta.voiceEnabled || !this.supported()) return;
+      const mode = Store.state.meta.voiceLang || 'vi';
+
+      if (mode === 'vi-ru') {
+        const viText = this.buildPhrase(kind, rawName, exId, 'vi', roundNum);
+        const ruText = this.buildPhrase(kind, rawName, exId, 'ru', roundNum);
+        const segs = [{ lang: 'vi', text: viText }];
+        if (ruText && ruText.toLowerCase() !== viText.toLowerCase()) {
+          segs.push({ lang: 'ru', text: ruText });
+        }
+        this.speakSegments(segs);
+        return;
+      }
+
+      if (mode === 'auto') {
+        const clean = String(rawName || '').trim();
+        const parts = clean.split(/\s*[\/|]\s*/).map((s) => s.trim()).filter(Boolean);
+        // Nếu bài chỉ có 1 ngôn ngữ: tự nhận diện VI / EN / RU
+        if (parts.length <= 1) {
+          const detected = this.detectScriptLang(clean);
+          this.speakSegments([{ lang: detected, text: this.buildPhrase(kind, clean, exId, detected, roundNum) }]);
+        } else {
+          // Nếu tên có nhiều ngôn ngữ cách nhau bởi dấu /: đọc từng phần đúng ngôn ngữ
+          const segs = [];
+          const seenLang = new Set();
+          parts.forEach((part) => {
+            const l = this.detectScriptLang(part);
+            if (!seenLang.has(l)) {
+              seenLang.add(l);
+              segs.push({ lang: l, text: this.buildPhrase(kind, part, exId, l, roundNum) });
+            }
+          });
+          this.speakSegments(segs);
+        }
+        return;
+      }
+
+      this.speakSegments([{ lang: mode, text: this.buildPhrase(kind, rawName, exId, mode, roundNum) }]);
+    },
+
+    test() {
+      this.unlock();
+      if (!this.supported()) {
+        this.updateStatusUI();
+        return;
+      }
+      const mode = Store.state.meta.voiceLang || 'vi';
+      const prevEnabled = Store.state.meta.voiceEnabled;
+      Store.state.meta.voiceEnabled = true;
+      if (mode === 'en') {
+        this.speakSegments([{ lang: 'en', text: 'Next exercise: Push-ups' }]);
+      } else if (mode === 'ru') {
+        this.speakSegments([{ lang: 'ru', text: 'Следующее упражнение: Отжимания' }]);
+      } else if (mode === 'vi-ru') {
+        this.speakSegments([
+          { lang: 'vi', text: 'Tiếp theo: Hít đất' },
+          { lang: 'ru', text: 'Далее: Отжимания' }
+        ]);
+      } else if (mode === 'auto') {
+        this.speakSegments([
+          { lang: 'vi', text: 'Hít đất' },
+          { lang: 'en', text: 'Push-ups' },
+          { lang: 'ru', text: 'Отжимания' }
+        ]);
+      } else {
+        this.speakSegments([{ lang: 'vi', text: 'Tiếp theo: Hít đất' }]);
+      }
+      Store.state.meta.voiceEnabled = prevEnabled;
+    },
+
+    updateClockPill() {
+      const btn = $('clock-voice-btn');
+      if (!btn) return;
+      const enabled = Boolean(Store.state.meta.voiceEnabled);
+      const mode = Store.state.meta.voiceLang || 'vi';
+      btn.textContent = enabled ? (this.PILL_LABELS[mode] || '🔊 VI') : '🔇 Tắt';
+      btn.classList.toggle('is-off', !enabled);
+    },
+
+    updateStatusUI() {
+      const el = $('voice-status');
+      if (!el) return;
+      if (!this.supported()) {
+        el.textContent = '⚠ Trình duyệt này không hỗ trợ Web Speech API / Голосовой движок не поддерживается.';
+        return;
+      }
+      const hasVi = Boolean(this.pickVoice('vi'));
+      const hasEn = Boolean(this.pickVoice('en'));
+      const hasRu = Boolean(this.pickVoice('ru'));
+      const mark = (ok) => (ok ? '✓' : '—');
+      el.textContent = `Giọng trên máy / Голоса: VI ${mark(hasVi)} • EN ${mark(hasEn)} • RU ${mark(hasRu)}`;
     }
   };
 
@@ -624,19 +918,48 @@
       const w = numVal('w', 5);
       const r = numVal('r', 0);
       const n = numVal('n', 1);
-      const q = [{ t: 'prep', s: 5, label: '' }];
+      const singleEx = UI.activeSingleEx || { id: '', name: $('ex').value.trim() };
+      const exName = singleEx.name || '';
+      const exId = singleEx.id || '';
+      const q = [{ t: 'prep', s: 5, label: exName, exName, exId }];
       for (let k = 1; k <= n; k++) {
-        q.push({ t: 'work', s: w, k, n, label: '' });
+        q.push({
+          t: 'work',
+          s: w,
+          k,
+          n,
+          label: exName,
+          exName,
+          exId,
+          isNewExercise: k === 1
+        });
         if (r > 0 && k < n) {
-          q.push({ t: 'rest', s: r, k, n, label: '' });
+          q.push({
+            t: 'rest',
+            s: r,
+            k,
+            n,
+            label: exName ? `Tiếp: ${exName}` : '',
+            exName,
+            exId,
+            isTransitionRest: false
+          });
         }
       }
       return q;
     },
 
     buildRoutineQueue(routine) {
-      const q = [{ t: 'prep', s: 5, label: routine.name }];
+      const firstStep = routine.steps[0] || { name: routine.name, exId: '' };
+      const q = [{
+        t: 'prep',
+        s: 5,
+        label: routine.name,
+        exName: firstStep.name,
+        exId: firstStep.exId || ''
+      }];
       routine.steps.forEach((step, sIdx) => {
+        const nextStep = routine.steps[sIdx + 1] || null;
         for (let k = 1; k <= step.rounds; k++) {
           q.push({
             t: 'work',
@@ -644,17 +967,23 @@
             k,
             n: step.rounds,
             label: `${sIdx + 1}/${routine.steps.length}: ${step.name}`,
-            exId: step.exId
+            exName: step.name,
+            exId: step.exId || '',
+            isNewExercise: k === 1
           });
           const isVeryLast = sIdx === routine.steps.length - 1 && k === step.rounds;
           if (step.rest > 0 && !isVeryLast) {
+            const isSwitchingExercise = k === step.rounds && Boolean(nextStep);
+            const upcoming = isSwitchingExercise ? nextStep : step;
             q.push({
               t: 'rest',
               s: step.rest,
               k,
               n: step.rounds,
-              label: `Tiếp: ${step.name}`,
-              exId: step.exId
+              label: `Tiếp: ${upcoming.name}`,
+              exName: upcoming.name,
+              exId: upcoming.exId || '',
+              isTransitionRest: isSwitchingExercise
             });
           }
         }
@@ -694,6 +1023,7 @@
       clearInterval(this.intervalId);
       this.intervalId = null;
       WakeLockMgr.set(false);
+      Voice.stop();
       $('go').textContent = this.queue.length ? 'Tiếp tục / Дальше' : 'Bắt đầu / Старт';
     },
 
@@ -714,6 +1044,13 @@
       if (q[0].exId) UI.showExerciseVisual(q[0].exId);
       this.run();
       this.draw();
+      if (q[0].t === 'prep') {
+        Voice.announce('prep', q[0].exName || q[0].label, q[0].exId);
+      } else if (q[0].t === 'work') {
+        Voice.announce('work-new', q[0].exName || q[0].label, q[0].exId);
+      } else if (q[0].t === 'rest') {
+        Voice.announce('rest', q[0].exName || '', q[0].exId);
+      }
     },
 
     tick() {
@@ -748,6 +1085,7 @@
         this.lastPhase = 'done';
         Feedback.beep(1046, 0.45);
         Feedback.vibrate([120, 80, 200]);
+        Voice.announce('done');
         $('clock').className = 'clock-card done';
         $('phase').textContent = 'Hoàn thành! Молодец!';
         $('time').textContent = '00:00';
@@ -762,9 +1100,19 @@
       if (nxt.t === 'work') {
         Feedback.beep(980, 0.32);
         Feedback.vibrate([150, 60, 150]);
+        if (nxt.isNewExercise) {
+          Voice.announce('work-new', nxt.exName || nxt.label, nxt.exId);
+        } else {
+          Voice.announce('work-round', nxt.exName || '', nxt.exId, nxt.k);
+        }
       } else {
         Feedback.beep(440, 0.35);
         Feedback.vibrate(220);
+        if (nxt.isTransitionRest) {
+          Voice.announce('rest-next', nxt.exName || '', nxt.exId);
+        } else {
+          Voice.announce('rest');
+        }
       }
       this.draw();
     },
@@ -998,6 +1346,7 @@
   const UI = {
     selectedDow: new Date().getDay(),
     draftRoutineSteps: [],
+    activeSingleEx: null,
 
     switchTab(tabName) {
       document.querySelectorAll('.nav-btn').forEach((btn) => {
@@ -1233,6 +1582,7 @@
             $('w').value = w;
             $('r').value = r;
             $('n').value = n;
+            this.activeSingleEx = { id: '', name: label };
             Timer.reset();
             $('pic').replaceChildren();
             $('info').textContent = label;
@@ -1255,6 +1605,7 @@
             $('r').value = ex.r;
             $('n').value = ex.n;
             $('ex').value = ex.name;
+            this.activeSingleEx = { id: ex.id, name: ex.name };
             Timer.reset();
             this.showExerciseVisual(ex.id);
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1477,6 +1828,9 @@
       $('set-weekly-goal').value = String(Store.state.meta.weeklyGoal || 5);
       $('set-sound').checked = Boolean(Store.state.meta.sound);
       $('set-vibrate').checked = Boolean(Store.state.meta.vibrate);
+      $('set-voice').checked = Boolean(Store.state.meta.voiceEnabled);
+      $('set-voice-lang').value = Store.state.meta.voiceLang || 'vi';
+      Voice.updateClockPill();
       $('set-rem-enabled').checked = Boolean(Store.state.meta.reminderEnabled);
       $('set-rem-time').value = Store.state.meta.reminderTime || '18:00';
 
@@ -1955,6 +2309,40 @@
       await Store.save();
     };
 
+    $('set-voice').onchange = async (e) => {
+      Store.state.meta.voiceEnabled = e.target.checked;
+      if (!e.target.checked) Voice.stop();
+      Voice.updateClockPill();
+      await Store.save();
+    };
+
+    $('set-voice-lang').onchange = async (e) => {
+      Store.state.meta.voiceLang = e.target.value;
+      Voice.updateClockPill();
+      await Store.save();
+    };
+
+    $('btn-test-voice').onclick = () => Voice.test();
+
+    // Nút chuyển nhanh ngôn ngữ giọng đọc ngay trên đồng hồ
+    $('clock-voice-btn').onclick = async () => {
+      Voice.unlock();
+      const modes = ['vi', 'en', 'ru', 'vi-ru', 'auto', 'off'];
+      const cur = Store.state.meta.voiceEnabled ? (Store.state.meta.voiceLang || 'vi') : 'off';
+      const nxt = modes[(modes.indexOf(cur) + 1) % modes.length];
+      if (nxt === 'off') {
+        Store.state.meta.voiceEnabled = false;
+        Voice.stop();
+      } else {
+        Store.state.meta.voiceEnabled = true;
+        Store.state.meta.voiceLang = nxt;
+      }
+      $('set-voice').checked = Boolean(Store.state.meta.voiceEnabled);
+      $('set-voice-lang').value = Store.state.meta.voiceLang || 'vi';
+      Voice.updateClockPill();
+      await Store.save();
+    };
+
     $('set-rem-enabled').onchange = async (e) => {
       Store.state.meta.reminderEnabled = e.target.checked;
       if (e.target.checked) await Notifier.requestPermission();
@@ -2005,6 +2393,7 @@
     await Store.init();
     await Tracker.evaluateBadges();
 
+    Voice.init();
     UI.refreshAll();
     Notifier.updateStatusLabel();
     Store.updateQuotaUI();
