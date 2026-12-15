@@ -1856,6 +1856,8 @@
      ========================================================= */
   const PWA = {
     deferredPrompt: null,
+    registration: null,
+    reloading: false,
 
     init() {
       const updateNet = () => {
@@ -1867,7 +1869,7 @@
 
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       if (isStandalone) {
-        $('pwa-status').textContent = '✓ Đang chạy ở chế độ ứng dụng độc lập (PWA Offline). / Запущено как приложение.';
+        $('pwa-status').textContent = '✓ Đang chạy ở chế độ ứng dụng độc lập (PWA Offline v4). / Запущено как приложение.';
       } else if (window.location.protocol === 'file:') {
         $('pwa-status').textContent = 'Đang mở trực tiếp từ tệp (file://). Để cài PWA, hãy mở qua Live Server hoặc GitHub Pages (https://).';
       } else {
@@ -1875,15 +1877,48 @@
       }
 
       if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
-        navigator.serviceWorker.register('./sw.js')
-          .then(() => {
+        const hadController = Boolean(navigator.serviceWorker.controller);
+
+        // Tự nạp lại trang một lần khi bản Service Worker mới kích hoạt (chỉ khi đồng hồ không đang chạy)
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!hadController || this.reloading) return;
+          if (Timer.intervalId || Timer.swId) {
+            $('pwa-status').textContent = '✓ Đã tải bản cập nhật mới — tải lại trang sau khi tập xong. / Обновление готово.';
+            return;
+          }
+          this.reloading = true;
+          window.location.reload();
+        });
+
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+          .then((reg) => {
+            this.registration = reg;
             if (!isStandalone) {
-              $('pwa-status').textContent = '✓ Đã kích hoạt bộ nhớ đệm offline (Service Worker). / Офлайн-кэш активен.';
+              $('pwa-status').textContent = '✓ Đã kích hoạt offline tự cập nhật (Service Worker v4). / Офлайн-кэш активен.';
             }
+            if (reg.waiting) {
+              reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+            }
+            reg.addEventListener('updatefound', () => {
+              const nw = reg.installing;
+              if (!nw) return;
+              nw.addEventListener('statechange', () => {
+                if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                  nw.postMessage({ type: 'SKIP_WAITING' });
+                }
+              });
+            });
           })
           .catch(() => {
             $('pwa-status').textContent = '⚠ Không thể đăng ký Service Worker trên môi trường này.';
           });
+
+        // Kiểm tra cập nhật mỗi khi mở lại app từ nền
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && navigator.onLine && this.registration) {
+            this.registration.update().catch(() => {});
+          }
+        });
       }
 
       window.addEventListener('beforeinstallprompt', (e) => {
@@ -1901,6 +1936,26 @@
           $('pwa-status').textContent = '✓ Đã cài đặt ứng dụng thành công! / Установлено!';
         }
         this.deferredPrompt = null;
+      };
+
+      $('btn-check-update').onclick = async () => {
+        if (!navigator.onLine) {
+          $('pwa-status').textContent = '⚠ Đang ngoại tuyến — cần có mạng để kiểm tra cập nhật. / Нет сети.';
+          return;
+        }
+        $('pwa-status').textContent = 'Đang kiểm tra bản mới... / Проверка обновлений...';
+        try {
+          if (this.registration) {
+            await this.registration.update();
+          }
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map((k) => caches.delete(k)));
+          }
+          window.location.reload();
+        } catch (_) {
+          $('pwa-status').textContent = '⚠ Không thể kiểm tra cập nhật lúc này / Ошибка проверки.';
+        }
       };
     }
   };
@@ -2320,7 +2375,6 @@
 
     $('btn-test-voice').onclick = () => Voice.test();
 
-    // Nút chuyển nhanh ngôn ngữ giọng đọc ngay trên đồng hồ
     $('clock-voice-btn').onclick = async () => {
       Voice.unlock();
       const modes = ['vi', 'en', 'ru', 'vi-ru', 'auto', 'off'];
