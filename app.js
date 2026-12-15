@@ -647,7 +647,6 @@
       }
 
       if (lang === 'en') {
-        // Nếu người dùng nhập 3 phần (Việt / Anh / Nga) hoặc tự nhập tên tiếng Anh thuần
         if (parts.length === 1 && !this.hasCyrillic(clean) && !this.hasViAccent(clean)) {
           return clean;
         }
@@ -676,7 +675,6 @@
       const prefix = langShort.toLowerCase();
       const matches = this.voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith(prefix));
       if (!matches.length) return null;
-      // Ưu tiên giọng offline có sẵn trên máy (localService)
       return matches.find((v) => v.localService) || matches[0];
     },
 
@@ -729,12 +727,10 @@
       if (mode === 'auto') {
         const clean = String(rawName || '').trim();
         const parts = clean.split(/\s*[\/|]\s*/).map((s) => s.trim()).filter(Boolean);
-        // Nếu bài chỉ có 1 ngôn ngữ: tự nhận diện VI / EN / RU
         if (parts.length <= 1) {
           const detected = this.detectScriptLang(clean);
           this.speakSegments([{ lang: detected, text: this.buildPhrase(kind, clean, exId, detected, roundNum) }]);
         } else {
-          // Nếu tên có nhiều ngôn ngữ cách nhau bởi dấu /: đọc từng phần đúng ngôn ngữ
           const segs = [];
           const seenLang = new Set();
           parts.forEach((part) => {
@@ -882,7 +878,7 @@
 
       if ('Notification' in window && Notification.permission === 'granted') {
         try {
-          new Notification('Hiệp & Nghỉ / Раунд и отдых', { body: msg });
+          new Notification('Sức khoẻ / Здоровье', { body: msg });
         } catch (_) {}
       }
     }
@@ -1913,7 +1909,7 @@
     exportJSON() {
       try {
         const payload = {
-          app: 'HiepNghiPWA',
+          app: 'SucKhoePWA',
           exportedAt: new Date().toISOString(),
           data: Store.state
         };
@@ -1921,12 +1917,12 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `hiepnghi-backup-${dayKey()}.json`;
+        a.download = `suc-khoe-backup-${dayKey()}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1500);
-        setStatus($('backup-msg'), `✓ Đã tải xuống tệp hiepnghi-backup-${dayKey()}.json`);
+        setStatus($('backup-msg'), `✓ Đã tải xuống tệp suc-khoe-backup-${dayKey()}.json`);
       } catch (_) {
         setStatus($('backup-msg'), '⚠ Không thể xuất tệp sao lưu / Ошибка экспорта.', true);
       }
