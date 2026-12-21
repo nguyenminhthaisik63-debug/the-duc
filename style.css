@@ -776,11 +776,13 @@ body {
 }
 
 input[type="text"],
+input[type="search"],
 input[type="number"],
 input[type="time"],
 input[type="file"],
 input:not([type]),
-select {
+select,
+textarea {
   width: 100%;
   min-height: 48px;
   padding: 10px 12px;
@@ -1044,6 +1046,126 @@ input[readonly] {
 /* =========================================================
    BOTTOM THUMB NAVIGATION
    ========================================================= */
+/* =========================================================
+   KNOWLEDGE BASE / БАЗА ЗНАНИЙ
+   ========================================================= */
+textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.kb-chip.active {
+  background: var(--accent-primary);
+  color: var(--accent-primary-ink);
+  border-color: transparent;
+}
+
+.kb-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.kb-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--rad-md);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.kb-card.is-user {
+  border-left: 4px solid var(--status-ok);
+}
+
+.kb-summary {
+  list-style: none;
+  cursor: pointer;
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kb-summary::-webkit-details-marker {
+  display: none;
+}
+
+.kb-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.kb-cat-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--rad-pill);
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+}
+
+.kb-user-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--rad-pill);
+  background: rgba(10, 110, 84, 0.14);
+  color: var(--status-ok);
+}
+
+.kb-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  line-height: 1.25;
+}
+
+.kb-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.kb-tag {
+  font-size: 0.74rem;
+  padding: 2px 8px;
+  border-radius: var(--rad-pill);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+}
+
+.kb-body {
+  padding: 0 var(--sp-4) var(--sp-4);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.kb-content {
+  margin: var(--sp-3) 0 0;
+  white-space: pre-line;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--ink-primary);
+}
+
+.kb-meta-foot {
+  margin-top: var(--sp-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.kb-actions {
+  display: flex;
+  gap: var(--sp-2);
+}
+
 .bottom-nav {
   position: fixed;
   left: 0;
@@ -1055,7 +1177,7 @@ input[readonly] {
   background: var(--bg-surface);
   border-top: 1px solid var(--border-subtle);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
 }
 
 .nav-btn {
@@ -1064,11 +1186,12 @@ input[readonly] {
   align-items: center;
   justify-content: center;
   gap: 2px;
+  padding: 2px;
   border: none;
   background: transparent;
   color: var(--ink-secondary);
   font-family: var(--font-sans);
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
   touch-action: manipulation;
@@ -1076,7 +1199,7 @@ input[readonly] {
 
 .nav-btn small {
   font-weight: 500;
-  font-size: 0.68rem;
+  font-size: 0.62rem;
 }
 
 .nav-btn.active {

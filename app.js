@@ -102,6 +102,185 @@
     ['sambo', 'Sambo']
   ];
 
+  const KB_CATEGORIES = {
+    muscles: '💪 Nhóm cơ / Мышцы',
+    exercises: '🏋️ Bài tập / Техника',
+    recovery: '🛌 Nghỉ ngơi / Отдых',
+    custom: '📝 Ghi chú / Заметка'
+  };
+
+  // Kho kiến thức nền song ngữ Việt–Nga (Nhóm cơ, Kỹ thuật bài tập, Nghỉ ngơi & Phục hồi)
+  const DEFAULT_KNOWLEDGE = [
+    {
+      id: 'kb-muscle-legs',
+      category: 'muscles',
+      title: 'Nhóm cơ chân & mông / Ноги и ягодицы',
+      tags: ['Đùi trước', 'Đùi sau', 'Bắp chân', 'Chạy 5 km', '48–72h'],
+      source: 'Kiến thức nền / База',
+      content:
+        '• Thành phần chính / Основные мышцы: Đùi trước (квадрицепс), đùi sau (бицепс бедра), cơ mông (ягодичные) và bắp chân (икры).
+' +
+        '• Vai trò / Роль: Tạo lực đẩy khi chạy 5 km, bứt tốc đá bóng và giữ trụ thấp vững vàng khi vật Sambo.
+' +
+        '• Bài tập trọng tâm / Упражнения: Squat (Приседания), Chùng chân (Выпады), Romanian Deadlift, Nhón bắp chân.
+' +
+        '• Thời gian phục hồi / Восстановление: 48–72 giờ sau buổi tập chân nặng.'
+    },
+    {
+      id: 'kb-muscle-back',
+      category: 'muscles',
+      title: 'Lưng, xô & lực nắm / Спина, широчайшие и хват',
+      tags: ['Xô', 'Cầu vai', 'Cẳng tay', 'Sambo', 'Xà đơn', '48h'],
+      source: 'Kiến thức nền / База',
+      content:
+        '• Thành phần chính / Основные мышцы: Cơ xô (широчайшие), cơ cầu vai (трапеции), lưng giữa và cơ cẳng tay – lực nắm (предплечья и хват).
+' +
+        '• Vai trò / Роль: Quyết định lực kéo đối thủ, nắm áo (захват) trong Sambo và thành tích hít xà đơn.
+' +
+        '• Bài tập trọng tâm / Упражнения: Hít xà đơn (Подтягивания), Treo xà tăng lực nắm, Kéo tạ đơn / Row.
+' +
+        '• Thời gian phục hồi / Восстановление: 48 giờ; cẳng tay có thể tập bổ trợ nhẹ cách ngày.'
+    },
+    {
+      id: 'kb-muscle-push',
+      category: 'muscles',
+      title: 'Ngực, vai & tay sau / Грудь, плечи и трицепс',
+      tags: ['Ngực', 'Vai', 'Tay sau', 'Hít đất', '48h'],
+      source: 'Kiến thức nền / База',
+      content:
+        '• Thành phần chính / Основные мышцы: Cơ ngực (грудные), cơ vai trước–giữa–sau (дельты) và tay sau (трицепс).
+' +
+        '• Vai trò / Роль: Tạo lực đẩy, giữ khoảng cách khi đối kháng và ổn định khớp vai tránh chấn thương.
+' +
+        '• Bài tập trọng tâm / Упражнения: Hít đất (Отжимания), Xà kép (Брусья), Đẩy vai (Жим стоя).
+' +
+        '• Thời gian phục hồi / Восстановление: 48 giờ. Nên xoay khớp vai kỹ trước mọi buổi tập.'
+    },
+    {
+      id: 'kb-muscle-core',
+      category: 'muscles',
+      title: 'Cơ lõi (Core) & hông / Кор и мышцы таза',
+      tags: ['Bụng', 'Liên sườn', 'Lưng dưới', 'Thăng bằng', '24–36h'],
+      source: 'Kiến thức nền / База',
+      content:
+        '• Thành phần chính / Основные мышцы: Bụng thẳng (прямая мышца), cơ liên sườn (косые), cơ ngang bụng và dựng sống lưng dưới (поясница).
+' +
+        '• Vai trò / Роль: Truyền lực giữa thân trên – thân dưới, chống xoay khi bị quật và bảo vệ cột sống.
+' +
+        '• Bài tập trọng tâm / Упражнения: Plank (Планка), Gập bụng (Скручивания), Treo người nâng gối, Giữ tư thế Hollow Body.
+' +
+        '• Thời gian phục hồi / Восстановление: 24–36 giờ (nhóm cơ hồi phục nhanh, có thể tập 3–4 buổi/tuần).'
+    },
+    {
+      id: 'kb-ex-squat-lunge',
+      category: 'exercises',
+      title: 'Kỹ thuật Squat & Chùng chân / Приседания и выпады',
+      tags: ['Kỹ thuật', 'Chân', 'Khớp gối'],
+      source: 'Kiến thức nền / База',
+      content:
+        '• Tư thế chân / Постановка ног: Rộng ngang vai, mũi chân mở nhẹ 10–15°, đầu gối luôn mở cùng hướng mũi chân (không chụm gối vào trong).
+' +
+        '• Nhịp chuyển động / Темп: Hạ chậm có kiểm soát 2 giây, giữ ngực mở – lưng thẳng, đạp đều cả bàn chân khi đứng lên.
+' +
+        '• Hít thở / Дыхание: Hít vào bằng mũi và gồng bụng trước khi xuống, thở ra mạnh khi vượt qua điểm khó nhất.'
+    },
+    {
+      id: 'kb-ex-pushup-pullup',
+      category: 'exercises',
+      title: 'Kỹ thuật Hít đất & Xà đơn / Отжимания и подтягивания',
+      tags: ['Kỹ thuật', 'Calisthenics', 'Khớp vai'],
+      source: 'Kiến thức nền / База',
+      content:
+        '• Hít đất / Отжимания: Siết bụng và mông tạo đường thẳng từ đầu tới gót; khép khuỷu tay khoảng 45° so với thân (tránh bè ngang 90° dễ đau vai).
+' +
+        '• Xà đơn / Подтягивания: Bắt đầu bằng động tác hạ và ép bả vai xuống, kéo ngực hướng lên thanh xà, hạ xuống hết biên độ kiểm soát (không giật đà).
+' +
+        '• Tăng tiến / Прогрессия: Khi đạt >15 rep chuẩn hãy tăng độ khó (tạm dừng 2 giây ở điểm khó hoặc đeo thêm ba lô tạ nhẹ).'
+    },
+    {
+      id: 'kb-ex-splits',
+      category: 'exercises',
+      title: 'Nguyên tắc giãn cơ hướng tới xoạc / Растяжка на шпагат',
+      tags: ['Xoạc dọc', 'Xoạc ngang', 'PNF', 'An toàn'],
+      source: 'Kiến thức nền / База',
+      content:
+        '• Làm nóng bắt buộc / Разминка: Luôn làm nóng 5–10 phút (chạy bước nhỏ, xoay khớp hông) trước khi ép xoạc sâu.
+' +
+        '• Kỹ thuật giữ / Техника: Giữ tĩnh 45–60 giây mỗi bên, thở ra dài và chậm để hệ thần kinh thả lỏng cơ.
+' +
+        '• Phương pháp PNF: Ở điểm căng vừa phải, chủ động ấn nhẹ chân xuống sàn 5 giây rồi thả lỏng và hạ hông sâu thêm 1–2 cm.
+' +
+        '• Giới hạn an toàn / Безопасность: Cảm giác căng kéo dễ chịu là đúng; đau nhói ở gân kheo hoặc khớp háng phải dừng ngay.'
+    },
+    {
+      id: 'kb-ex-run5k',
+      category: 'exercises',
+      title: 'Chiến thuật chạy bền 5 km / Техника бега на 5 км',
+      tags: ['Chạy 5 km', 'Pace', 'Hô hấp'],
+      source: 'Kiến thức nền / База',
+      content:
+        '• Khởi động / Разминка: 5 phút đi bộ nhanh + xoay cổ chân, gối, hông và nâng cao đùi nhẹ.
+' +
+        '• Phân bổ pace / Распределение темпа: Chạy chậm hơn pace mục tiêu 5–10 giây ở 1–2 km đầu để tránh đuối sớm, giữ đều ở km 3–4 và tăng tốc km cuối.
+' +
+        '• Nhịp bước & thở / Каденс и дыхание: Bước gọn, tiếp đất giữa bàn chân dưới trọng tâm; thở nhịp 2 bước hít – 2 bước thở (hoặc 3–2).
+' +
+        '• Hạ nhiệt / Заминка: Đi bộ thả lỏng 5 phút rồi giãn nhẹ bắp chân và đùi sau.'
+    },
+    {
+      id: 'kb-rec-rest-between',
+      category: 'recovery',
+      title: 'Thời gian nghỉ giữa các hiệp / Отдых между подходами',
+      tags: ['Nghỉ hiệp', '1RM', 'HIIT', 'Sambo'],
+      source: 'Kiến thức nền / База',
+      content:
+        '• Sức mạnh tối đa (1–5 lần nặng): Nghỉ 2–3 phút để hệ thần kinh và ATP hồi phục gần như hoàn toàn.
+' +
+        '• Tăng cơ & sức mạnh (6–12 lần): Nghỉ 60–90 giây — cân bằng giữa tổng khối lượng tạ và áp lực chuyển hóa.
+' +
+        '• Sức bền cơ / HIIT / Tabata: Nghỉ 10–30 giây giữ nhịp tim cao.
+' +
+        '• Mô phỏng hiệp Sambo: 3 phút cường độ cao / 60 giây nghỉ thả lỏng vai và điều hòa nhịp thở.'
+    },
+    {
+      id: 'kb-rec-sleep-muscle',
+      category: 'recovery',
+      title: 'Giấc ngủ & lịch nghỉ hồi cơ / Сон и восстановление',
+      tags: ['Giấc ngủ', 'Hồi phục', 'Lịch tuần'],
+      source: 'Kiến thức nền / База',
+      content:
+        '• Cơ bắp phát triển khi nghỉ, không phải lúc đang tập / Мышцы растут во время отдыха.
+' +
+        '• Giấc ngủ / Сон: Duy trì 7–9 giờ/đêm giúp tối ưu hormone tăng trưởng, giảm cortisol và hạn chế chấn thương khi tập vật.
+' +
+        '• Nguyên tắc sắp lịch / Планирование: Không tập chân nặng sát ngay ngày đá bóng hoặc chạy 5 km tốc độ cao; dành 1 ngày/tuần (Chủ nhật) cho phục hồi chủ động và giãn cơ nhẹ.'
+    },
+    {
+      id: 'kb-rec-nutrition',
+      category: 'recovery',
+      title: 'Dinh dưỡng & bù nước quanh buổi tập / Питание и вода',
+      tags: ['Protein', 'Nước', 'Năng lượng'],
+      source: 'Kiến thức nền / База',
+      content:
+        '• Trước tập 1,5–2 giờ / До тренировки: Nạp tinh bột hấp thu chậm (yến mạch, kiều mạch *гречка*, cơm, bánh mì nguyên cám) + ít đạm.
+' +
+        '• Trong buổi tập / Во время: Uống từng ngụm nhỏ nước lọc mỗi 15–20 phút; nếu tập Sambo/đá bóng ra nhiều mồ hôi có thể bổ sung điện giải.
+' +
+        '• Đạm hằng ngày / Белок: Nhắm khoảng 1,6–2,0 g đạm/kg thể trọng mỗi ngày (thịt nạc, trứng, cá, phô mai tươi *творог*, sữa chua Hy Lạp) để cơ hồi phục nhanh.'
+    },
+    {
+      id: 'kb-rec-overtraining',
+      category: 'recovery',
+      title: 'Dấu hiệu quá tải & Tuần giảm tải / Перетренированность и разгрузка',
+      tags: ['Quá tải', 'Deload', 'Phòng chấn thương'],
+      source: 'Kiến thức nền / База',
+      content:
+        '• Dấu hiệu cảnh báo / Признаки переутомления: Nhịp tim lúc mới ngủ dậy tăng cao bất thường, đau nhức khớp kéo dài >3 ngày, khó ngủ, mệt mỏi và tụt mức tạ/pace liên tiếp.
+' +
+        '• Cách xử lý / Что делать: Thực hiện tuần giảm tải (Deload) sau mỗi 4–6 tuần tập nặng bằng cách giảm 30–50% số hiệp hoặc cường độ nhưng vẫn giữ thói quen vận động nhẹ.'
+    }
+  ];
+
   const DEFAULT_ROUTINES = [
     {
       id: 'rt-mon-legs-run',
@@ -225,7 +404,8 @@
       records: {},
       recordHistory: {}
     },
-    badges: {}
+    badges: {},
+    knowledge: []
   });
 
   /* =========================================================
@@ -373,6 +553,26 @@
       };
     },
 
+    sanitizeKnowledge(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      const validCats = ['muscles', 'exercises', 'recovery', 'custom'];
+      return rawList
+        .filter((item) => item && typeof item.title === 'string' && typeof item.content === 'string')
+        .map((item, idx) => ({
+          id: typeof item.id === 'string' ? item.id.slice(0, 64) : `kb-user-${Date.now()}-${idx}`,
+          category: validCats.includes(item.category) ? item.category : 'custom',
+          title: item.title.trim().slice(0, 100),
+          tags: Array.isArray(item.tags)
+            ? item.tags.filter((t) => typeof t === 'string' && t.trim()).map((t) => t.trim().slice(0, 30)).slice(0, 8)
+            : [],
+          content: item.content.trim().slice(0, 3500),
+          source: typeof item.source === 'string' ? item.source.trim().slice(0, 90) : '',
+          createdAt: typeof item.createdAt === 'string' ? item.createdAt.slice(0, 10) : dayKey(),
+          updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt.slice(0, 10) : dayKey()
+        }))
+        .filter((item) => item.title && item.content);
+    },
+
     mergeSafe(base, incoming) {
       if (!incoming || typeof incoming !== 'object') return base;
       const incMeta = incoming.meta && typeof incoming.meta === 'object' ? incoming.meta : {};
@@ -416,7 +616,8 @@
         routines: this.sanitizeRoutines(incoming.routines),
         customExercises: cleanCustom,
         logs: this.sanitizeLogs(incoming.logs),
-        badges: cleanBadges
+        badges: cleanBadges,
+        knowledge: this.sanitizeKnowledge(incoming.knowledge)
       };
     },
 
@@ -1343,6 +1544,9 @@
     selectedDow: new Date().getDay(),
     draftRoutineSteps: [],
     activeSingleEx: null,
+    kbCategoryFilter: 'all',
+    kbSearchQuery: '',
+    kbEditingId: null,
 
     switchTab(tabName) {
       document.querySelectorAll('.nav-btn').forEach((btn) => {
@@ -1819,6 +2023,169 @@
       );
     },
 
+    resetKnowledgeForm() {
+      this.kbEditingId = null;
+      $('kb-title').value = '';
+      $('kb-category').value = 'muscles';
+      $('kb-tags').value = '';
+      $('kb-content').value = '';
+      $('kb-source').value = '';
+      $('kb-save').textContent = '💾 Lưu kiến thức / Сохранить';
+      $('kb-cancel-edit').hidden = true;
+    },
+
+    startEditKnowledge(item) {
+      this.kbEditingId = item.id;
+      $('kb-title').value = item.title;
+      $('kb-category').value = item.category || 'custom';
+      $('kb-tags').value = (item.tags || []).join(', ');
+      $('kb-content').value = item.content;
+      $('kb-source').value = item.source || '';
+      $('kb-save').textContent = '💾 Cập nhật kiến thức / Обновить';
+      $('kb-cancel-edit').hidden = false;
+      $('kb-form-accordion').open = true;
+      setStatus($('kb-msg'), 'Đang chỉnh sửa ghi chú / Редактирование...');
+      $('kb-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('kb-title').focus();
+    },
+
+    renderKnowledge() {
+      const userNotes = (Store.state.knowledge || []).map((item) => ({ ...item, isUser: true }));
+      const builtIn = DEFAULT_KNOWLEDGE.map((item) => ({ ...item, isUser: false }));
+      // Đặt ghi chú người dùng tự thêm lên trước để dễ xem lại
+      const all = [...userNotes.slice().reverse(), ...builtIn];
+
+      const cat = this.kbCategoryFilter || 'all';
+      const q = (this.kbSearchQuery || '').trim().toLowerCase();
+
+      const filtered = all.filter((item) => {
+        if (cat === 'custom') {
+          if (!item.isUser) return false;
+        } else if (cat !== 'all') {
+          if (item.category !== cat) return false;
+        }
+        if (!q) return true;
+        const hay = [
+          item.title,
+          item.content,
+          item.source || '',
+          ...(item.tags || [])
+        ].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+
+      $('kb-count').textContent = `Hiển thị ${filtered.length} / ${all.length} mục (${userNotes.length} ghi chú của bạn / ваших заметок)`;
+
+      if (!filtered.length) {
+        const empty = document.createElement('section');
+        empty.className = 'card';
+        const p = document.createElement('p');
+        p.className = 'muted';
+        p.textContent = 'Không tìm thấy mục kiến thức phù hợp. Bạn có thể bấm "+ Thêm mới" để lưu kiến thức này! / Ничего не найдено.';
+        empty.append(p);
+        $('kb-list').replaceChildren(empty);
+        return;
+      }
+
+      $('kb-list').replaceChildren(
+        ...filtered.map((item) => {
+          const det = document.createElement('details');
+          det.className = `kb-card${item.isUser ? ' is-user' : ''}`;
+          if (q) det.open = true;
+
+          const sum = document.createElement('summary');
+          sum.className = 'kb-summary';
+
+          const headRow = document.createElement('div');
+          headRow.className = 'kb-head-row';
+          const catBadge = document.createElement('span');
+          catBadge.className = 'kb-cat-badge';
+          catBadge.textContent = KB_CATEGORIES[item.category] || KB_CATEGORIES.custom;
+          headRow.append(catBadge);
+
+          if (item.isUser) {
+            const uBadge = document.createElement('span');
+            uBadge.className = 'kb-user-badge';
+            uBadge.textContent = '★ Của tôi / Моё';
+            headRow.append(uBadge);
+          }
+
+          const titleEl = document.createElement('h3');
+          titleEl.className = 'kb-title';
+          titleEl.textContent = item.title;
+
+          sum.append(headRow, titleEl);
+
+          if (item.tags && item.tags.length) {
+            const tagsBox = document.createElement('div');
+            tagsBox.className = 'kb-tags';
+            item.tags.forEach((t) => {
+              const sp = document.createElement('span');
+              sp.className = 'kb-tag';
+              sp.textContent = `#${t}`;
+              tagsBox.append(sp);
+            });
+            sum.append(tagsBox);
+          }
+
+          const body = document.createElement('div');
+          body.className = 'kb-body';
+          const contentP = document.createElement('p');
+          contentP.className = 'kb-content';
+          contentP.textContent = item.content;
+          body.append(contentP);
+
+          const foot = document.createElement('div');
+          foot.className = 'kb-meta-foot';
+
+          const metaText = document.createElement('span');
+          metaText.className = 'muted small';
+          const parts = [];
+          if (item.source) parts.push(`Nguồn: ${item.source}`);
+          if (item.updatedAt) parts.push(`Cập nhật: ${item.updatedAt}`);
+          metaText.textContent = parts.join(' • ');
+          foot.append(metaText);
+
+          if (item.isUser) {
+            const actions = document.createElement('div');
+            actions.className = 'kb-actions';
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'btn-mini';
+            editBtn.textContent = '✎ Sửa';
+            editBtn.ariaLabel = `Sửa ${item.title}`;
+            editBtn.onclick = () => this.startEditKnowledge(item);
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn-mini del';
+            delBtn.textContent = 'Xóa';
+            delBtn.ariaLabel = `Xóa ${item.title}`;
+            delBtn.onclick = async () => {
+              if (!delBtn.dataset.sure) {
+                delBtn.dataset.sure = '1';
+                delBtn.textContent = 'Chạm lại?';
+                return;
+              }
+              Store.state.knowledge = (Store.state.knowledge || []).filter((k) => k.id !== item.id);
+              if (this.kbEditingId === item.id) this.resetKnowledgeForm();
+              await Store.save();
+              this.renderKnowledge();
+              setStatus($('kb-msg'), '✓ Đã xóa ghi chú / Удалено.');
+            };
+
+            actions.append(editBtn, delBtn);
+            foot.append(actions);
+          }
+
+          body.append(foot);
+          det.append(sum, body);
+          return det;
+        })
+      );
+    },
+
     refreshAll() {
       this.applyTheme(Store.state.meta.theme);
       $('set-weekly-goal').value = String(Store.state.meta.weeklyGoal || 5);
@@ -1837,6 +2204,7 @@
       this.renderPresets();
       this.renderLibrary();
       this.renderScheduleEditor();
+      this.renderKnowledge();
       this.refreshAllProgress();
     },
 
@@ -1869,7 +2237,7 @@
 
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       if (isStandalone) {
-        $('pwa-status').textContent = '✓ Đang chạy ở chế độ ứng dụng độc lập (PWA Offline v4). / Запущено как приложение.';
+        $('pwa-status').textContent = '✓ Đang chạy ở chế độ ứng dụng độc lập (PWA Offline v5). / Запущено как приложение.';
       } else if (window.location.protocol === 'file:') {
         $('pwa-status').textContent = 'Đang mở trực tiếp từ tệp (file://). Để cài PWA, hãy mở qua Live Server hoặc GitHub Pages (https://).';
       } else {
@@ -1879,7 +2247,6 @@
       if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
         const hadController = Boolean(navigator.serviceWorker.controller);
 
-        // Tự nạp lại trang một lần khi bản Service Worker mới kích hoạt (chỉ khi đồng hồ không đang chạy)
         navigator.serviceWorker.addEventListener('controllerchange', () => {
           if (!hadController || this.reloading) return;
           if (Timer.intervalId || Timer.swId) {
@@ -1894,7 +2261,7 @@
           .then((reg) => {
             this.registration = reg;
             if (!isStandalone) {
-              $('pwa-status').textContent = '✓ Đã kích hoạt offline tự cập nhật (Service Worker v4). / Офлайн-кэш активен.';
+              $('pwa-status').textContent = '✓ Đã kích hoạt offline tự cập nhật (Service Worker v5). / Офлайн-кэш активен.';
             }
             if (reg.waiting) {
               reg.waiting.postMessage({ type: 'SKIP_WAITING' });
@@ -1913,7 +2280,6 @@
             $('pwa-status').textContent = '⚠ Không thể đăng ký Service Worker trên môi trường này.';
           });
 
-        // Kiểm tra cập nhật mỗi khi mở lại app từ nền
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible' && navigator.onLine && this.registration) {
             this.registration.update().catch(() => {});
@@ -2391,6 +2757,94 @@
       $('set-voice-lang').value = Store.state.meta.voiceLang || 'vi';
       Voice.updateClockPill();
       await Store.save();
+    };
+
+    // Knowledge Base interactions
+    $('btn-open-kb-form').onclick = () => {
+      UI.resetKnowledgeForm();
+      $('kb-form-accordion').open = true;
+      setStatus($('kb-msg'), '');
+      $('kb-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('kb-title').focus();
+    };
+
+    $('kb-search').oninput = (e) => {
+      UI.kbSearchQuery = e.target.value || '';
+      UI.renderKnowledge();
+    };
+
+    document.querySelectorAll('.kb-chip').forEach((chip) => {
+      chip.onclick = () => {
+        document.querySelectorAll('.kb-chip').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        UI.kbCategoryFilter = chip.dataset.cat || 'all';
+        UI.renderKnowledge();
+      };
+    });
+
+    $('kb-cancel-edit').onclick = () => {
+      UI.resetKnowledgeForm();
+      setStatus($('kb-msg'), 'Đã hủy chỉnh sửa / Отменено.');
+    };
+
+    $('kb-save').onclick = async () => {
+      const title = $('kb-title').value.trim();
+      const content = $('kb-content').value.trim();
+      const category = $('kb-category').value || 'custom';
+      const tags = $('kb-tags').value
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean)
+        .slice(0, 8);
+      const source = $('kb-source').value.trim();
+
+      if (!title) {
+        setStatus($('kb-msg'), 'Hãy nhập tiêu đề kiến thức / Введите заголовок.', true);
+        $('kb-title').focus();
+        return;
+      }
+      if (!content) {
+        setStatus($('kb-msg'), 'Hãy nhập nội dung kiến thức / Введите описание.', true);
+        $('kb-content').focus();
+        return;
+      }
+
+      if (!Array.isArray(Store.state.knowledge)) Store.state.knowledge = [];
+      const today = dayKey();
+
+      if (UI.kbEditingId) {
+        const idx = Store.state.knowledge.findIndex((k) => k.id === UI.kbEditingId);
+        if (idx !== -1) {
+          Store.state.knowledge[idx] = {
+            ...Store.state.knowledge[idx],
+            title,
+            category,
+            tags,
+            content,
+            source,
+            updatedAt: today
+          };
+        }
+        UI.resetKnowledgeForm();
+        const ok = await Store.save();
+        UI.renderKnowledge();
+        setStatus($('kb-msg'), ok ? '✓ Đã cập nhật kiến thức! / Обновлено!' : '⚠ Lưu tạm (bộ nhớ đầy).', !ok);
+      } else {
+        Store.state.knowledge.push({
+          id: `kb-user-${Date.now()}`,
+          title,
+          category,
+          tags,
+          content,
+          source,
+          createdAt: today,
+          updatedAt: today
+        });
+        UI.resetKnowledgeForm();
+        const ok = await Store.save();
+        UI.renderKnowledge();
+        setStatus($('kb-msg'), ok ? '✓ Đã lưu kiến thức mới! / Сохранено!' : '⚠ Lưu tạm (bộ nhớ đầy).', !ok);
+      }
     };
 
     $('set-rem-enabled').onchange = async (e) => {

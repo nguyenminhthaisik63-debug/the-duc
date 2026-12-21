@@ -1,4 +1,4 @@
-const APP_VERSION = 'v4';
+const APP_VERSION = 'v5';
 const CACHE_NAME = `suc-khoe-pwa-${APP_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -10,7 +10,6 @@ const CORE_ASSETS = [
   './icon-512.png'
 ];
 
-// Luôn ưu tiên mạng (bỏ qua HTTP cache) cho manifest và icon để cập nhật tên/icon nhanh nhất
 function isMetadataOrIcon(pathname) {
   return (
     pathname.endsWith('/manifest.json') ||
@@ -19,7 +18,6 @@ function isMetadataOrIcon(pathname) {
   );
 }
 
-// Fetch có giới hạn thời gian để không bị treo khi mạng yếu/chập chờn
 function fetchWithTimeout(request, timeoutMs = 3500) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -65,7 +63,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // 1. manifest.json & icons: Network-First (cache: 'no-store') -> fallback offline cache
   if (isMetadataOrIcon(url.pathname)) {
     event.respondWith(
       fetchWithTimeout(new Request(req.url, { cache: 'no-store' }), 3500)
@@ -81,8 +78,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. HTML / CSS / JS: Network-First (cache: 'no-cache') để luôn nhận bản cập nhật mới khi có mạng,
-  // tự động dùng bản cache ngay lập tức khi mất mạng hoặc mạng treo quá 3.5 giây.
   event.respondWith(
     fetchWithTimeout(new Request(req.url, { cache: 'no-cache' }), 3500)
       .then((networkRes) => {

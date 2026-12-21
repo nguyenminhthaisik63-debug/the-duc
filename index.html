@@ -9,10 +9,10 @@
   <meta name="apple-mobile-web-app-title" content="Sức khoẻ">
   <meta name="description" content="Ứng dụng tập luyện cá nhân song ngữ Việt–Nga: lịch tuần, đồng hồ HIIT/Sambo, routine nối tiếp, theo dõi tiến bộ.">
   <title>Sức khoẻ / Здоровье</title>
-  <link rel="manifest" href="./manifest.json?v=4">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=4">
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=4">
-  <link rel="stylesheet" href="./style.css?v=4">
+  <link rel="manifest" href="./manifest.json?v=5">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=5">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=5">
+  <link rel="stylesheet" href="./style.css?v=5">
 </head>
 <body>
   <div id="storage-alert" class="banner banner-warn" role="alert" hidden></div>
@@ -343,7 +343,77 @@
       </section>
     </section>
 
-    <!-- TAB 4: CÀI ĐẶT & SAO LƯU / НАСТРОЙКИ -->
+    <!-- TAB 4: KIẾN THỨC TẬP LUYỆN / БАЗА ЗНАНИЙ -->
+    <section id="panel-knowledge" class="tab-panel" role="tabpanel" aria-labelledby="tab-knowledge" hidden>
+      <section class="card" aria-labelledby="kb-heading">
+        <div class="section-head">
+          <h2 id="kb-heading" class="section-title">Kiến thức tập luyện / База знаний</h2>
+          <button id="btn-open-kb-form" class="btn-inline" type="button">+ Thêm mới / Добавить</button>
+        </div>
+
+        <label class="field">
+          <span>Tìm nhanh kiến thức / Поиск по базе знаний</span>
+          <input id="kb-search" type="search" maxlength="60" placeholder="VD: chân, lưng, xoạc, nghỉ, Sambo, 1RM...">
+        </label>
+
+        <div id="kb-filters" class="chip-row mt-2" role="group" aria-label="Lọc theo chủ đề kiến thức">
+          <button type="button" class="kb-chip active" data-cat="all">Tất cả / Все</button>
+          <button type="button" class="kb-chip" data-cat="muscles">💪 Nhóm cơ / Мышцы</button>
+          <button type="button" class="kb-chip" data-cat="exercises">🏋️ Bài tập / Техника</button>
+          <button type="button" class="kb-chip" data-cat="recovery">🛌 Nghỉ ngơi / Отдых</button>
+          <button type="button" class="kb-chip" data-cat="custom">📝 Của tôi / Мои</button>
+        </div>
+
+        <p id="kb-count" class="muted small"></p>
+      </section>
+
+      <section class="card" id="kb-form-card" aria-labelledby="kb-form-heading">
+        <details id="kb-form-accordion" class="accordion">
+          <summary id="kb-form-heading" class="accordion-sum">📝 Thêm kiến thức mới / Добавить заметку</summary>
+          <div class="accordion-body">
+            <p class="muted small">Ghi lại kiến thức mới học được về nhóm cơ, kỹ thuật động tác hoặc cách phục hồi. Dữ liệu được sao lưu cùng tệp JSON. / Сохраняйте новые знания о мышцах, технике и восстановлении.</p>
+            <div class="form-stack">
+              <label class="field">
+                <span>Tiêu đề / Заголовок</span>
+                <input id="kb-title" maxlength="90" placeholder="VD: Cách giữ cổ tay khi hít đất / Положение кистей">
+              </label>
+              <div class="form-grid-2">
+                <label class="field">
+                  <span>Chủ đề / Категория</span>
+                  <select id="kb-category">
+                    <option value="muscles">💪 Nhóm cơ / Группы мышц</option>
+                    <option value="exercises">🏋️ Bài tập / Упражнения</option>
+                    <option value="recovery">🛌 Nghỉ ngơi / Отдых и восстановление</option>
+                    <option value="custom">📝 Ghi chú riêng / Личная заметка</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Nhóm cơ / Thẻ (cách bằng dấu phẩy)</span>
+                  <input id="kb-tags" maxlength="80" placeholder="VD: Chân, Sambo, 48h">
+                </label>
+              </div>
+              <label class="field">
+                <span>Nội dung chi tiết / Подробное описание</span>
+                <textarea id="kb-content" rows="5" maxlength="3000" placeholder="- Ý chính 1...&#10;- Lưu ý kỹ thuật / Kỹ thuật thở...&#10;- Thời gian nghỉ khuyến nghị..."></textarea>
+              </label>
+              <label class="field">
+                <span>Nguồn ghi chú (tùy chọn) / Источник</span>
+                <input id="kb-source" maxlength="80" placeholder="VD: HLV Sambo, sách, kinh nghiệm cá nhân...">
+              </label>
+              <div class="row-actions">
+                <button id="kb-save" class="btn btn-primary" type="button">💾 Lưu kiến thức / Сохранить</button>
+                <button id="kb-cancel-edit" class="btn btn-secondary" type="button" hidden>Hủy sửa / Отмена</button>
+              </div>
+              <p id="kb-msg" class="status-text" role="status"></p>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <div id="kb-list" class="kb-list" aria-live="polite"></div>
+    </section>
+
+    <!-- TAB 5: CÀI ĐẶT & SAO LƯU / НАСТРОЙКИ -->
     <section id="panel-settings" class="tab-panel" role="tabpanel" aria-labelledby="tab-settings" hidden>
       <section class="card" aria-labelledby="pwa-heading">
         <div class="section-head">
@@ -482,12 +552,16 @@
       <span class="nav-ico" aria-hidden="true">📈</span>
       <span class="nav-lbl">Tiến độ<br><small>Прогресс</small></span>
     </button>
+    <button id="tab-knowledge" class="nav-btn" role="tab" aria-selected="false" aria-controls="panel-knowledge" data-tab="knowledge" type="button">
+      <span class="nav-ico" aria-hidden="true">📚</span>
+      <span class="nav-lbl">Kiến thức<br><small>Знания</small></span>
+    </button>
     <button id="tab-settings" class="nav-btn" role="tab" aria-selected="false" aria-controls="panel-settings" data-tab="settings" type="button">
       <span class="nav-ico" aria-hidden="true">⚙</span>
       <span class="nav-lbl">Cài đặt<br><small>Настройки</small></span>
     </button>
   </nav>
 
-  <script src="./app.js?v=4"></script>
+  <script src="./app.js?v=5"></script>
 </body>
 </html>
