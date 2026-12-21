@@ -1,4 +1,4 @@
-const APP_VERSION = 'v5';
+const APP_VERSION = 'v7';
 const CACHE_NAME = `suc-khoe-pwa-${APP_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -18,7 +18,10 @@ function isMetadataOrIcon(pathname) {
   );
 }
 
-function fetchWithTimeout(request, timeoutMs = 3500) {
+function fetchWithTimeout(request, timeoutMs = 2500) {
+  if (typeof AbortController === 'undefined') {
+    return fetch(request);
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   return fetch(request, { signal: controller.signal }).finally(() => clearTimeout(timer));
@@ -65,11 +68,11 @@ self.addEventListener('fetch', (event) => {
 
   if (isMetadataOrIcon(url.pathname)) {
     event.respondWith(
-      fetchWithTimeout(new Request(req.url, { cache: 'no-store' }), 3500)
+      fetchWithTimeout(new Request(req.url, { cache: 'no-store' }), 2500)
         .then((networkRes) => {
           if (networkRes && networkRes.ok) {
             const copy = networkRes.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(url.pathname, copy));
+            caches.open(CACHE_NAME).then((cache) => cache.put(url.origin + url.pathname, copy));
           }
           return networkRes;
         })
@@ -79,7 +82,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    fetchWithTimeout(new Request(req.url, { cache: 'no-cache' }), 3500)
+    fetchWithTimeout(new Request(req.url, { cache: 'no-cache' }), 2500)
       .then((networkRes) => {
         if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
           const copy = networkRes.clone();

@@ -3,6 +3,15 @@
 
   const $ = (id) => document.getElementById(id);
 
+  // Hiện rõ lỗi nếu có sự cố bất ngờ thay vì đứng im không báo
+  window.addEventListener('error', (ev) => {
+    const el = $('storage-alert');
+    if (el && ev && ev.message) {
+      el.textContent = `⚠ Lỗi ứng dụng: ${ev.message}`;
+      el.hidden = false;
+    }
+  });
+
   /* =========================================================
      1. UTILITIES & PERSONALIZED DEFAULT DATA
      ========================================================= */
@@ -36,7 +45,7 @@
   };
 
   const numVal = (id, min) => Math.max(min, Math.round(Number($(id).value)) || min);
-  const cloneObj = (obj) => (typeof structuredClone === 'function' ? cloneObj(obj) : JSON.parse(JSON.stringify(obj)));
+  const cloneObj = (obj) => JSON.parse(JSON.stringify(obj));
 
   const setStatus = (el, text, isError = false) => {
     el.textContent = text;
@@ -1681,7 +1690,7 @@
           runBtn.type = 'button';
           runBtn.className = 'btn-mini run';
           runBtn.textContent = '▶ Tập';
-          runBtn.ariaLabel = `Bắt đầu ${rt.name}`;
+          runBtn.setAttribute('aria-label', `Bắt đầu ${rt.name}`);
           runBtn.onclick = () => {
             Feedback.unlock();
             this.switchTab('timer');
@@ -1694,7 +1703,7 @@
             delBtn.type = 'button';
             delBtn.className = 'btn-mini del';
             delBtn.textContent = '✕';
-            delBtn.ariaLabel = `Xóa ${rt.name}`;
+            delBtn.setAttribute('aria-label', `Xóa ${rt.name}`);
             delBtn.onclick = async () => {
               if (!delBtn.dataset.sure) {
                 delBtn.dataset.sure = '1';
@@ -1750,7 +1759,7 @@
           rm.type = 'button';
           rm.className = 'btn-inline';
           rm.textContent = '✕';
-          rm.ariaLabel = `Bỏ bài ${st.name}`;
+          rm.setAttribute('aria-label', `Bỏ bài ${st.name}`);
           rm.onclick = () => {
             this.draftRoutineSteps.splice(idx, 1);
             this.renderDraftSteps();
@@ -2150,14 +2159,14 @@
             editBtn.type = 'button';
             editBtn.className = 'btn-mini';
             editBtn.textContent = '✎ Sửa';
-            editBtn.ariaLabel = `Sửa ${item.title}`;
+            editBtn.setAttribute('aria-label', `Sửa ${item.title}`);
             editBtn.onclick = () => this.startEditKnowledge(item);
 
             const delBtn = document.createElement('button');
             delBtn.type = 'button';
             delBtn.className = 'btn-mini del';
             delBtn.textContent = 'Xóa';
-            delBtn.ariaLabel = `Xóa ${item.title}`;
+            delBtn.setAttribute('aria-label', `Xóa ${item.title}`);
             delBtn.onclick = async () => {
               if (!delBtn.dataset.sure) {
                 delBtn.dataset.sure = '1';
@@ -2233,7 +2242,7 @@
 
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       if (isStandalone) {
-        $('pwa-status').textContent = '✓ Đang chạy ở chế độ ứng dụng độc lập (PWA Offline v6). / Запущено как приложение.';
+        $('pwa-status').textContent = '✓ Đang chạy ở chế độ ứng dụng độc lập (PWA Offline v7). / Запущено как приложение.';
       } else if (window.location.protocol === 'file:') {
         $('pwa-status').textContent = 'Đang mở trực tiếp từ tệp (file://). Để cài PWA, hãy mở qua Live Server hoặc GitHub Pages (https://).';
       } else {
@@ -2257,7 +2266,7 @@
           .then((reg) => {
             this.registration = reg;
             if (!isStandalone) {
-              $('pwa-status').textContent = '✓ Đã kích hoạt offline tự cập nhật (Service Worker v6). / Офлайн-кэш активен.';
+              $('pwa-status').textContent = '✓ Đã kích hoạt offline tự cập nhật (Service Worker v7). / Офлайн-кэш активен.';
             }
             if (reg.waiting) {
               reg.waiting.postMessage({ type: 'SKIP_WAITING' });
@@ -2914,7 +2923,7 @@
       Timer.draw();
     } catch (err) {
       console.error('Lỗi hiển thị giao diện:', err);
-      Store.showBanner('⚠ Lỗi khởi tạo giao diện — hãy thử kiểm tra cập nhật hoặc đặt lại dữ liệu.');
+      Store.showBanner('⚠ Lỗi khởi tạo giao diện: ' + (err && err.message ? err.message : err));
     }
 
     try {
