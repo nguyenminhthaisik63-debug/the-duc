@@ -1,103 +1,56 @@
-const APP_VERSION = 'v9';
-const CACHE_NAME = `suc-khoe-pwa-${APP_VERSION}`;
-const CORE_ASSETS = [
-  './',
-  './index.html',
-  './style.css',
-  './app.js',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
+/* Service Worker cho Bếp Kiên Trì PWA/APK v3.2.0 - chạy 100% offline */
+const CACHE_NAME = "bep-kien-tri-v3.2.0";
+const ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/icon-maskable-512.png"
 ];
 
-function isMetadataOrIcon(pathname) {
-  return (
-    pathname.endsWith('/manifest.json') ||
-    pathname.endsWith('/icon-192.png') ||
-    pathname.endsWith('/icon-512.png')
-  );
-}
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
+  self.skipWaiting();
+});
 
-function fetchWithTimeout(request, timeoutMs = 2500) {
-  if (typeof AbortController === 'undefined') {
-    return fetch(request);
-  }
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  return fetch(request, { signal: controller.signal }).finally(() => clearTimeout(timer));
-}
-
-self.addEventListener('install', (event) => {
+self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) =>
-        Promise.all(
-          CORE_ASSETS.map((assetUrl) =>
-            fetch(new Request(assetUrl, { cache: 'reload' }))
-              .then((res) => (res.ok ? cache.put(assetUrl, res) : null))
-              .catch(() => null)
-          )
-        )
-      )
-      .then(() => self.skipWaiting())
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
   );
+  self.clients.claim();
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) =>
-        Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-      )
-      .then(() => self.clients.claim())
-  );
-});
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+  const reqUrl = new URL(event.request.url);
+  if (reqUrl.origin !== self.location.origin) return;
 
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
-});
-
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-
-  if (isMetadataOrIcon(url.pathname)) {
+  if (event.request.mode === "navigate") {
     event.respondWith(
-      fetchWithTimeout(new Request(req.url, { cache: 'no-store' }), 2500)
-        .then((networkRes) => {
-          if (networkRes && networkRes.ok) {
-            const copy = networkRes.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(url.origin + url.pathname, copy));
-          }
-          return networkRes;
+      fetch(event.request)
+        .then((res) => {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", clone));
+          return res;
         })
-        .catch(() => caches.match(req, { ignoreSearch: true }))
+        .catch(() => caches.match("./index.html"))
     );
     return;
   }
 
   event.respondWith(
-    fetchWithTimeout(new Request(req.url, { cache: 'no-cache' }), 2500)
-      .then((networkRes) => {
-        if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
-          const copy = networkRes.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request).then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
-        return networkRes;
-      })
-      .catch(() =>
-        caches.match(req, { ignoreSearch: true }).then((cached) => {
-          if (cached) return cached;
-          if (req.mode === 'navigate') {
-            return caches.match('./index.html', { ignoreSearch: true });
-          }
-          return new Response('Offline', { status: 503, statusText: 'Offline' });
-        })
-      )
+        return res;
+      });
+    })
   );
 });
