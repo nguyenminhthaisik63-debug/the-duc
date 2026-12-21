@@ -36,6 +36,7 @@
   };
 
   const numVal = (id, min) => Math.max(min, Math.round(Number($(id).value)) || min);
+  const cloneObj = (obj) => (typeof structuredClone === 'function' ? cloneObj(obj) : JSON.parse(JSON.stringify(obj)));
 
   const setStatus = (el, text, isError = false) => {
     el.textContent = text;
@@ -118,12 +119,9 @@
       tags: ['Đùi trước', 'Đùi sau', 'Bắp chân', 'Chạy 5 km', '48–72h'],
       source: 'Kiến thức nền / База',
       content:
-        '• Thành phần chính / Основные мышцы: Đùi trước (квадрицепс), đùi sau (бицепс бедра), cơ mông (ягодичные) và bắp chân (икры).
-' +
-        '• Vai trò / Роль: Tạo lực đẩy khi chạy 5 km, bứt tốc đá bóng và giữ trụ thấp vững vàng khi vật Sambo.
-' +
-        '• Bài tập trọng tâm / Упражнения: Squat (Приседания), Chùng chân (Выпады), Romanian Deadlift, Nhón bắp chân.
-' +
+        '• Thành phần chính / Основные мышцы: Đùi trước (квадрицепс), đùi sau (бицепс бедра), cơ mông (ягодичные) và bắp chân (икры).\n' +
+        '• Vai trò / Роль: Tạo lực đẩy khi chạy 5 km, bứt tốc đá bóng và giữ trụ thấp vững vàng khi vật Sambo.\n' +
+        '• Bài tập trọng tâm / Упражнения: Squat (Приседания), Chùng chân (Выпады), Romanian Deadlift, Nhón bắp chân.\n' +
         '• Thời gian phục hồi / Восстановление: 48–72 giờ sau buổi tập chân nặng.'
     },
     {
@@ -133,12 +131,9 @@
       tags: ['Xô', 'Cầu vai', 'Cẳng tay', 'Sambo', 'Xà đơn', '48h'],
       source: 'Kiến thức nền / База',
       content:
-        '• Thành phần chính / Основные мышцы: Cơ xô (широчайшие), cơ cầu vai (трапеции), lưng giữa và cơ cẳng tay – lực nắm (предплечья и хват).
-' +
-        '• Vai trò / Роль: Quyết định lực kéo đối thủ, nắm áo (захват) trong Sambo và thành tích hít xà đơn.
-' +
-        '• Bài tập trọng tâm / Упражнения: Hít xà đơn (Подтягивания), Treo xà tăng lực nắm, Kéo tạ đơn / Row.
-' +
+        '• Thành phần chính / Основные мышцы: Cơ xô (широчайшие), cơ cầu vai (трапеции), lưng giữa và cơ cẳng tay – lực nắm (предплечья и хват).\n' +
+        '• Vai trò / Роль: Quyết định lực kéo đối thủ, nắm áo (захват) trong Sambo và thành tích hít xà đơn.\n' +
+        '• Bài tập trọng tâm / Упражнения: Hít xà đơn (Подтягивания), Treo xà tăng lực nắm, Kéo tạ đơn / Row.\n' +
         '• Thời gian phục hồi / Восстановление: 48 giờ; cẳng tay có thể tập bổ trợ nhẹ cách ngày.'
     },
     {
@@ -148,12 +143,9 @@
       tags: ['Ngực', 'Vai', 'Tay sau', 'Hít đất', '48h'],
       source: 'Kiến thức nền / База',
       content:
-        '• Thành phần chính / Основные мышцы: Cơ ngực (грудные), cơ vai trước–giữa–sau (дельты) và tay sau (трицепс).
-' +
-        '• Vai trò / Роль: Tạo lực đẩy, giữ khoảng cách khi đối kháng và ổn định khớp vai tránh chấn thương.
-' +
-        '• Bài tập trọng tâm / Упражнения: Hít đất (Отжимания), Xà kép (Брусья), Đẩy vai (Жим стоя).
-' +
+        '• Thành phần chính / Основные мышцы: Cơ ngực (грудные), cơ vai trước–giữa–sau (дельты) và tay sau (трицепс).\n' +
+        '• Vai trò / Роль: Tạo lực đẩy, giữ khoảng cách khi đối kháng và ổn định khớp vai tránh chấn thương.\n' +
+        '• Bài tập trọng tâm / Упражнения: Hít đất (Отжимания), Xà kép (Брусья), Đẩy vai (Жим стоя).\n' +
         '• Thời gian phục hồi / Восстановление: 48 giờ. Nên xoay khớp vai kỹ trước mọi buổi tập.'
     },
     {
@@ -163,12 +155,9 @@
       tags: ['Bụng', 'Liên sườn', 'Lưng dưới', 'Thăng bằng', '24–36h'],
       source: 'Kiến thức nền / База',
       content:
-        '• Thành phần chính / Основные мышцы: Bụng thẳng (прямая мышца), cơ liên sườn (косые), cơ ngang bụng và dựng sống lưng dưới (поясница).
-' +
-        '• Vai trò / Роль: Truyền lực giữa thân trên – thân dưới, chống xoay khi bị quật và bảo vệ cột sống.
-' +
-        '• Bài tập trọng tâm / Упражнения: Plank (Планка), Gập bụng (Скручивания), Treo người nâng gối, Giữ tư thế Hollow Body.
-' +
+        '• Thành phần chính / Основные мышцы: Bụng thẳng (прямая мышца), cơ liên sườn (косые), cơ ngang bụng và dựng sống lưng dưới (поясница).\n' +
+        '• Vai trò / Роль: Truyền lực giữa thân trên – thân dưới, chống xoay khi bị quật và bảo vệ cột sống.\n' +
+        '• Bài tập trọng tâm / Упражнения: Plank (Планка), Gập bụng (Скручивания), Treo người nâng gối, Giữ tư thế Hollow Body.\n' +
         '• Thời gian phục hồi / Восстановление: 24–36 giờ (nhóm cơ hồi phục nhanh, có thể tập 3–4 buổi/tuần).'
     },
     {
@@ -178,10 +167,8 @@
       tags: ['Kỹ thuật', 'Chân', 'Khớp gối'],
       source: 'Kiến thức nền / База',
       content:
-        '• Tư thế chân / Постановка ног: Rộng ngang vai, mũi chân mở nhẹ 10–15°, đầu gối luôn mở cùng hướng mũi chân (không chụm gối vào trong).
-' +
-        '• Nhịp chuyển động / Темп: Hạ chậm có kiểm soát 2 giây, giữ ngực mở – lưng thẳng, đạp đều cả bàn chân khi đứng lên.
-' +
+        '• Tư thế chân / Постановка ног: Rộng ngang vai, mũi chân mở nhẹ 10–15°, đầu gối luôn mở cùng hướng mũi chân (không chụm gối vào trong).\n' +
+        '• Nhịp chuyển động / Темп: Hạ chậm có kiểm soát 2 giây, giữ ngực mở – lưng thẳng, đạp đều cả bàn chân khi đứng lên.\n' +
         '• Hít thở / Дыхание: Hít vào bằng mũi và gồng bụng trước khi xuống, thở ra mạnh khi vượt qua điểm khó nhất.'
     },
     {
@@ -191,10 +178,8 @@
       tags: ['Kỹ thuật', 'Calisthenics', 'Khớp vai'],
       source: 'Kiến thức nền / База',
       content:
-        '• Hít đất / Отжимания: Siết bụng và mông tạo đường thẳng từ đầu tới gót; khép khuỷu tay khoảng 45° so với thân (tránh bè ngang 90° dễ đau vai).
-' +
-        '• Xà đơn / Подтягивания: Bắt đầu bằng động tác hạ và ép bả vai xuống, kéo ngực hướng lên thanh xà, hạ xuống hết biên độ kiểm soát (không giật đà).
-' +
+        '• Hít đất / Отжимания: Siết bụng và mông tạo đường thẳng từ đầu tới gót; khép khuỷu tay khoảng 45° so với thân (tránh bè ngang 90° dễ đau vai).\n' +
+        '• Xà đơn / Подтягивания: Bắt đầu bằng động tác hạ và ép bả vai xuống, kéo ngực hướng lên thanh xà, hạ xuống hết biên độ kiểm soát (không giật đà).\n' +
         '• Tăng tiến / Прогрессия: Khi đạt >15 rep chuẩn hãy tăng độ khó (tạm dừng 2 giây ở điểm khó hoặc đeo thêm ba lô tạ nhẹ).'
     },
     {
@@ -204,12 +189,9 @@
       tags: ['Xoạc dọc', 'Xoạc ngang', 'PNF', 'An toàn'],
       source: 'Kiến thức nền / База',
       content:
-        '• Làm nóng bắt buộc / Разминка: Luôn làm nóng 5–10 phút (chạy bước nhỏ, xoay khớp hông) trước khi ép xoạc sâu.
-' +
-        '• Kỹ thuật giữ / Техника: Giữ tĩnh 45–60 giây mỗi bên, thở ra dài và chậm để hệ thần kinh thả lỏng cơ.
-' +
-        '• Phương pháp PNF: Ở điểm căng vừa phải, chủ động ấn nhẹ chân xuống sàn 5 giây rồi thả lỏng và hạ hông sâu thêm 1–2 cm.
-' +
+        '• Làm nóng bắt buộc / Разминка: Luôn làm nóng 5–10 phút (chạy bước nhỏ, xoay khớp hông) trước khi ép xoạc sâu.\n' +
+        '• Kỹ thuật giữ / Техника: Giữ tĩnh 45–60 giây mỗi bên, thở ra dài và chậm để hệ thần kinh thả lỏng cơ.\n' +
+        '• Phương pháp PNF: Ở điểm căng vừa phải, chủ động ấn nhẹ chân xuống sàn 5 giây rồi thả lỏng và hạ hông sâu thêm 1–2 cm.\n' +
         '• Giới hạn an toàn / Безопасность: Cảm giác căng kéo dễ chịu là đúng; đau nhói ở gân kheo hoặc khớp háng phải dừng ngay.'
     },
     {
@@ -219,12 +201,9 @@
       tags: ['Chạy 5 km', 'Pace', 'Hô hấp'],
       source: 'Kiến thức nền / База',
       content:
-        '• Khởi động / Разминка: 5 phút đi bộ nhanh + xoay cổ chân, gối, hông và nâng cao đùi nhẹ.
-' +
-        '• Phân bổ pace / Распределение темпа: Chạy chậm hơn pace mục tiêu 5–10 giây ở 1–2 km đầu để tránh đuối sớm, giữ đều ở km 3–4 và tăng tốc km cuối.
-' +
-        '• Nhịp bước & thở / Каденс и дыхание: Bước gọn, tiếp đất giữa bàn chân dưới trọng tâm; thở nhịp 2 bước hít – 2 bước thở (hoặc 3–2).
-' +
+        '• Khởi động / Разминка: 5 phút đi bộ nhanh + xoay cổ chân, gối, hông và nâng cao đùi nhẹ.\n' +
+        '• Phân bổ pace / Распределение темпа: Chạy chậm hơn pace mục tiêu 5–10 giây ở 1–2 km đầu để tránh đuối sớm, giữ đều ở km 3–4 và tăng tốc km cuối.\n' +
+        '• Nhịp bước & thở / Каденс и дыхание: Bước gọn, tiếp đất giữa bàn chân dưới trọng tâm; thở nhịp 2 bước hít – 2 bước thở (hoặc 3–2).\n' +
         '• Hạ nhiệt / Заминка: Đi bộ thả lỏng 5 phút rồi giãn nhẹ bắp chân và đùi sau.'
     },
     {
@@ -234,12 +213,9 @@
       tags: ['Nghỉ hiệp', '1RM', 'HIIT', 'Sambo'],
       source: 'Kiến thức nền / База',
       content:
-        '• Sức mạnh tối đa (1–5 lần nặng): Nghỉ 2–3 phút để hệ thần kinh và ATP hồi phục gần như hoàn toàn.
-' +
-        '• Tăng cơ & sức mạnh (6–12 lần): Nghỉ 60–90 giây — cân bằng giữa tổng khối lượng tạ và áp lực chuyển hóa.
-' +
-        '• Sức bền cơ / HIIT / Tabata: Nghỉ 10–30 giây giữ nhịp tim cao.
-' +
+        '• Sức mạnh tối đa (1–5 lần nặng): Nghỉ 2–3 phút để hệ thần kinh và ATP hồi phục gần như hoàn toàn.\n' +
+        '• Tăng cơ & sức mạnh (6–12 lần): Nghỉ 60–90 giây — cân bằng giữa tổng khối lượng tạ và áp lực chuyển hóa.\n' +
+        '• Sức bền cơ / HIIT / Tabata: Nghỉ 10–30 giây giữ nhịp tim cao.\n' +
         '• Mô phỏng hiệp Sambo: 3 phút cường độ cao / 60 giây nghỉ thả lỏng vai và điều hòa nhịp thở.'
     },
     {
@@ -249,10 +225,8 @@
       tags: ['Giấc ngủ', 'Hồi phục', 'Lịch tuần'],
       source: 'Kiến thức nền / База',
       content:
-        '• Cơ bắp phát triển khi nghỉ, không phải lúc đang tập / Мышцы растут во время отдыха.
-' +
-        '• Giấc ngủ / Сон: Duy trì 7–9 giờ/đêm giúp tối ưu hormone tăng trưởng, giảm cortisol và hạn chế chấn thương khi tập vật.
-' +
+        '• Cơ bắp phát triển khi nghỉ, không phải lúc đang tập / Мышцы растут во время отдыха.\n' +
+        '• Giấc ngủ / Сон: Duy trì 7–9 giờ/đêm giúp tối ưu hormone tăng trưởng, giảm cortisol và hạn chế chấn thương khi tập vật.\n' +
         '• Nguyên tắc sắp lịch / Планирование: Không tập chân nặng sát ngay ngày đá bóng hoặc chạy 5 km tốc độ cao; dành 1 ngày/tuần (Chủ nhật) cho phục hồi chủ động và giãn cơ nhẹ.'
     },
     {
@@ -262,11 +236,9 @@
       tags: ['Protein', 'Nước', 'Năng lượng'],
       source: 'Kiến thức nền / База',
       content:
-        '• Trước tập 1,5–2 giờ / До тренировки: Nạp tinh bột hấp thu chậm (yến mạch, kiều mạch *гречка*, cơm, bánh mì nguyên cám) + ít đạm.
-' +
-        '• Trong buổi tập / Во время: Uống từng ngụm nhỏ nước lọc mỗi 15–20 phút; nếu tập Sambo/đá bóng ra nhiều mồ hôi có thể bổ sung điện giải.
-' +
-        '• Đạm hằng ngày / Белок: Nhắm khoảng 1,6–2,0 g đạm/kg thể trọng mỗi ngày (thịt nạc, trứng, cá, phô mai tươi *творог*, sữa chua Hy Lạp) để cơ hồi phục nhanh.'
+        '• Trước tập 1,5–2 giờ / До тренировки: Nạp tinh bột hấp thu chậm (yến mạch, kiều mạch гречка, cơm, bánh mì nguyên cám) + ít đạm.\n' +
+        '• Trong buổi tập / Во время: Uống từng ngụm nhỏ nước lọc mỗi 15–20 phút; nếu tập Sambo/đá bóng ra nhiều mồ hôi có thể bổ sung điện giải.\n' +
+        '• Đạm hằng ngày / Белок: Nhắm khoảng 1,6–2,0 g đạm/kg thể trọng mỗi ngày (thịt nạc, trứng, cá, phô mai tươi творог, sữa chua Hy Lạp) để cơ hồi phục nhanh.'
     },
     {
       id: 'kb-rec-overtraining',
@@ -275,8 +247,7 @@
       tags: ['Quá tải', 'Deload', 'Phòng chấn thương'],
       source: 'Kiến thức nền / База',
       content:
-        '• Dấu hiệu cảnh báo / Признаки переутомления: Nhịp tim lúc mới ngủ dậy tăng cao bất thường, đau nhức khớp kéo dài >3 ngày, khó ngủ, mệt mỏi và tụt mức tạ/pace liên tiếp.
-' +
+        '• Dấu hiệu cảnh báo / Признаки переутомления: Nhịp tim lúc mới ngủ dậy tăng cao bất thường, đau nhức khớp kéo dài >3 ngày, khó ngủ, mệt mỏi và tụt mức tạ/pace liên tiếp.\n' +
         '• Cách xử lý / Что делать: Thực hiện tuần giảm tải (Deload) sau mỗi 4–6 tuần tập nặng bằng cách giảm 30–50% số hiệp hoặc cường độ nhưng vẫn giữ thói quen vận động nhẹ.'
     }
   ];
@@ -394,7 +365,7 @@
       lastRemindedDate: ''
     },
     schedule: { ...DEFAULT_SCHEDULE },
-    routines: structuredClone(DEFAULT_ROUTINES),
+    routines: cloneObj(DEFAULT_ROUTINES),
     customExercises: [],
     logs: {
       days: {},
@@ -430,6 +401,13 @@
           reject(new Error('IndexedDB không được hỗ trợ'));
           return;
         }
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            reject(new Error('IndexedDB timeout'));
+          }
+        }, 3000);
         const req = indexedDB.open(this.DB_NAME, 1);
         req.onupgradeneeded = () => {
           const db = req.result;
@@ -437,8 +415,27 @@
             db.createObjectStore(this.STORE_NAME);
           }
         };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+        req.onblocked = () => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            reject(new Error('IndexedDB blocked'));
+          }
+        };
+        req.onsuccess = () => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            resolve(req.result);
+          }
+        };
+        req.onerror = () => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            reject(req.error);
+          }
+        };
       });
     },
 
@@ -454,7 +451,7 @@
     },
 
     sanitizeRoutines(rawList) {
-      if (!Array.isArray(rawList) || !rawList.length) return structuredClone(DEFAULT_ROUTINES);
+      if (!Array.isArray(rawList) || !rawList.length) return cloneObj(DEFAULT_ROUTINES);
       const valid = rawList
         .filter((r) => r && typeof r.id === 'string' && typeof r.name === 'string' && Array.isArray(r.steps) && r.steps.length > 0)
         .map((r) => ({
@@ -475,7 +472,7 @@
             }))
         }))
         .filter((r) => r.steps.length > 0);
-      return valid.length ? valid : structuredClone(DEFAULT_ROUTINES);
+      return valid.length ? valid : cloneObj(DEFAULT_ROUTINES);
     },
 
     sanitizeLogs(rawLogs) {
@@ -1388,7 +1385,7 @@
     getStreaks() {
       let current = 0;
       let back = this.hasWorkoutOnDate(dayKey(0)) ? 0 : 1;
-      while (this.hasWorkoutOnDate(dayKey(back))) {
+      while (back < 3660 && this.hasWorkoutOnDate(dayKey(back))) {
         current++;
         back++;
       }
@@ -2052,7 +2049,6 @@
     renderKnowledge() {
       const userNotes = (Store.state.knowledge || []).map((item) => ({ ...item, isUser: true }));
       const builtIn = DEFAULT_KNOWLEDGE.map((item) => ({ ...item, isUser: false }));
-      // Đặt ghi chú người dùng tự thêm lên trước để dễ xem lại
       const all = [...userNotes.slice().reverse(), ...builtIn];
 
       const cat = this.kbCategoryFilter || 'all';
@@ -2237,7 +2233,7 @@
 
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       if (isStandalone) {
-        $('pwa-status').textContent = '✓ Đang chạy ở chế độ ứng dụng độc lập (PWA Offline v5). / Запущено как приложение.';
+        $('pwa-status').textContent = '✓ Đang chạy ở chế độ ứng dụng độc lập (PWA Offline v6). / Запущено как приложение.';
       } else if (window.location.protocol === 'file:') {
         $('pwa-status').textContent = 'Đang mở trực tiếp từ tệp (file://). Để cài PWA, hãy mở qua Live Server hoặc GitHub Pages (https://).';
       } else {
@@ -2261,7 +2257,7 @@
           .then((reg) => {
             this.registration = reg;
             if (!isStandalone) {
-              $('pwa-status').textContent = '✓ Đã kích hoạt offline tự cập nhật (Service Worker v5). / Офлайн-кэш активен.';
+              $('pwa-status').textContent = '✓ Đã kích hoạt offline tự cập nhật (Service Worker v6). / Офлайн-кэш активен.';
             }
             if (reg.waiting) {
               reg.waiting.postMessage({ type: 'SKIP_WAITING' });
@@ -2520,7 +2516,7 @@
         estMin: Math.max(1, Math.round(totalSec / 60)),
         outdoorSec: Math.max(300, totalSec),
         isDefault: false,
-        steps: structuredClone(UI.draftRoutineSteps)
+        steps: cloneObj(UI.draftRoutineSteps)
       };
 
       Store.state.routines.push(newRoutine);
@@ -2894,22 +2890,40 @@
      9. BOOTSTRAP
      ========================================================= */
   async function boot() {
-    await Store.init();
-    await Tracker.evaluateBadges();
+    try {
+      bindEvents();
+    } catch (err) {
+      console.error('Lỗi gắn sự kiện:', err);
+    }
 
-    Voice.init();
-    UI.refreshAll();
-    Notifier.updateStatusLabel();
-    Store.updateQuotaUI();
+    try {
+      await Store.init();
+    } catch (err) {
+      console.error('Lỗi tải dữ liệu:', err);
+      Store.showBanner('⚠ Không tải được bộ nhớ cục bộ, đang dùng cấu hình mặc định. / Ошибка памяти.');
+    }
 
-    updateLive1RM();
-    updateRunPacePreview();
-    Timer.draw();
-    bindEvents();
-    PWA.init();
+    try {
+      await Tracker.evaluateBadges();
+      Voice.init();
+      UI.refreshAll();
+      Notifier.updateStatusLabel();
+      Store.updateQuotaUI();
+      updateLive1RM();
+      updateRunPacePreview();
+      Timer.draw();
+    } catch (err) {
+      console.error('Lỗi hiển thị giao diện:', err);
+      Store.showBanner('⚠ Lỗi khởi tạo giao diện — hãy thử kiểm tra cập nhật hoặc đặt lại dữ liệu.');
+    }
 
-    Notifier.checkDue();
-    setInterval(() => Notifier.checkDue(), 30000);
+    try {
+      PWA.init();
+      Notifier.checkDue();
+      setInterval(() => Notifier.checkDue(), 30000);
+    } catch (err) {
+      console.error('Lỗi khởi tạo PWA/Thông báo:', err);
+    }
   }
 
   boot();
