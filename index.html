@@ -9,16 +9,23 @@
   <meta name="apple-mobile-web-app-title" content="Sức khoẻ">
   <meta name="description" content="Ứng dụng tập luyện cá nhân song ngữ Việt–Nga: lịch tuần, đồng hồ HIIT/Sambo, routine nối tiếp, theo dõi tiến bộ.">
   <title>Sức khoẻ / Здоровье</title>
-  <link rel="manifest" href="./manifest.json?v=7">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=7">
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=7">
-  <link rel="stylesheet" href="./style.css?v=7">
+  <link rel="manifest" href="./manifest.json?v=9">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=9">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=9">
+  <link rel="stylesheet" href="./style.css?v=9">
 </head>
 <body>
   <div id="storage-alert" class="banner banner-warn" role="alert" hidden></div>
   <div id="reminder-banner" class="banner banner-info" role="status" hidden>
     <span id="reminder-banner-text"></span>
     <button id="reminder-dismiss" class="btn-inline" type="button">OK</button>
+  </div>
+  <div id="gist-update-banner" class="banner banner-sync" role="status" aria-live="polite" hidden>
+    <span id="gist-update-text"></span>
+    <div class="banner-actions">
+      <button id="btn-banner-gist-pull" class="btn-inline btn-sync-pull" type="button">⬇ Kéo về / Загрузить</button>
+      <button id="btn-banner-gist-dismiss" class="btn-inline" type="button">Để sau / Позже</button>
+    </div>
   </div>
 
   <header class="topbar">
@@ -117,6 +124,19 @@
         </div>
       </section>
 
+      <!-- HƯỚNG DẪN CÁCH THỰC HIỆN ĐỘNG TÁC ĐANG CHỌN -->
+      <section id="clock-guide-card" class="card guide-card" aria-labelledby="clock-guide-title" hidden>
+        <details id="clock-guide-acc" class="accordion" open>
+          <summary id="clock-guide-title" class="accordion-sum">📖 Cách thực hiện / Техника выполнения</summary>
+          <div class="accordion-body">
+            <p id="clock-guide-text" class="guide-text"></p>
+            <div class="row-actions">
+              <button id="clock-guide-edit" class="btn-inline" type="button">✎ Sửa hướng dẫn / Изменить</button>
+            </div>
+          </div>
+        </details>
+      </section>
+
       <section class="card" id="routine-builder-card" aria-labelledby="builder-heading">
         <details id="builder-accordion" class="accordion">
           <summary id="builder-heading" class="accordion-sum">🧩 Tạo buổi tập nối tiếp / Конструктор программы</summary>
@@ -187,29 +207,54 @@
         </div>
       </section>
 
-      <section class="card" aria-labelledby="lib-heading">
+      <section class="card" id="lib-card" aria-labelledby="lib-heading">
         <div class="section-head">
           <h2 id="lib-heading" class="section-title">Thư viện bài tập / Упражнения</h2>
+          <button id="btn-open-ex-form" class="btn-inline" type="button">+ Thêm bài / Добавить</button>
         </div>
         <div id="lib" class="exercise-grid"></div>
 
-        <details class="accordion">
-          <summary class="accordion-sum">+ Thêm bài tập mới / Добавить упражнение</summary>
+        <details id="ex-form-accordion" class="accordion">
+          <summary id="ex-form-summary" class="accordion-sum">+ Thêm / Sửa bài tập / Добавить или изменить</summary>
           <div class="accordion-body">
-            <p class="muted small">Thời gian tập, nghỉ và số hiệp lấy theo 3 ô phía trên. / Время и раунды берутся из полей выше.</p>
+            <p class="muted small">Nhập tên, thời gian mặc định và cách thực hiện động tác. Bạn cũng có thể bấm nút ✎ Sửa ở bất kỳ bài tập nào trong thư viện. / Введите название, время и технику выполнения.</p>
             <div class="form-stack">
               <label class="field">
                 <span>Tên bài tập / Название</span>
-                <input id="nm" maxlength="48" placeholder="VD: Hít xà đơn / Подтягивания">
+                <input id="nm" maxlength="60" placeholder="VD: Hít xà đơn / Подтягивания">
+              </label>
+              <div class="form-grid-3">
+                <label class="field">
+                  <span>Tập / Работа (s)</span>
+                  <input id="ex-w" type="number" min="5" max="3600" value="30" inputmode="numeric">
+                </label>
+                <label class="field">
+                  <span>Nghỉ / Отдых (s)</span>
+                  <input id="ex-r" type="number" min="0" max="1800" value="15" inputmode="numeric">
+                </label>
+                <label class="field">
+                  <span>Hiệp / Раунды</span>
+                  <input id="ex-n" type="number" min="1" max="99" value="4" inputmode="numeric">
+                </label>
+              </div>
+              <label class="field">
+                <span>Cách thực hiện động tác / Техника выполнения</span>
+                <textarea id="ex-guide" rows="4" maxlength="2000" placeholder="- Tư thế chuẩn bị...&#10;- Các bước thực hiện và nhịp thở...&#10;- Lỗi thường gặp cần tránh..."></textarea>
               </label>
               <label class="field">
-                <span>Ảnh minh họa / Фото (tùy chọn)</span>
+                <span>Ảnh minh họa / Фото (tùy chọn — để trống để giữ ảnh cũ khi sửa)</span>
                 <input id="img" type="file" accept="image/*">
               </label>
+              <label id="ex-clear-img-wrap" class="toggle-row" hidden>
+                <input id="ex-clear-img" type="checkbox">
+                <span>Xóa ảnh hiện tại (dùng lại hình người que) / Удалить фото</span>
+              </label>
               <div class="row-actions">
-                <button id="new" class="btn btn-primary" type="button">Lưu bài tập / Сохранить</button>
-                <span id="nmsg" class="status-text" role="status"></span>
+                <button id="new" class="btn btn-primary" type="button">💾 Lưu bài tập / Сохранить</button>
+                <button id="ex-cancel-edit" class="btn btn-secondary" type="button" hidden>Hủy sửa / Отмена</button>
+                <button id="ex-reset-default" class="btn btn-secondary" type="button" hidden>↺ Về mặc định / Сброс</button>
               </div>
+              <p id="nmsg" class="status-text" role="status"></p>
             </div>
           </div>
         </details>
@@ -371,7 +416,7 @@
         <details id="kb-form-accordion" class="accordion">
           <summary id="kb-form-heading" class="accordion-sum">📝 Thêm kiến thức mới / Добавить заметку</summary>
           <div class="accordion-body">
-            <p class="muted small">Ghi lại kiến thức mới học được về nhóm cơ, kỹ thuật động tác hoặc cách phục hồi. Dữ liệu được sao lưu cùng tệp JSON. / Сохраняйте новые знания о мышцах, технике и восстановлении.</p>
+            <p class="muted small">Ghi lại kiến thức mới học được về nhóm cơ, kỹ thuật động tác hoặc cách phục hồi. Dữ liệu được sao lưu cùng JSON và GitHub Gist. / Сохраняйте новые знания о мышцах, технике и восстановлении.</p>
             <div class="form-stack">
               <label class="field">
                 <span>Tiêu đề / Заголовок</span>
@@ -504,6 +549,45 @@
         <div id="schedule-editor" class="form-stack"></div>
       </section>
 
+      <!-- ĐỒNG BỘ GITHUB GIST / СИНХРОНИЗАЦИЯ GITHUB GIST -->
+      <section class="card" aria-labelledby="gist-heading">
+        <div class="section-head">
+          <h2 id="gist-heading" class="section-title">☁ Đồng bộ GitHub Gist / Синхронизация Gist</h2>
+          <span id="gist-last-sync" class="badge badge-accent">Chưa đồng bộ</span>
+        </div>
+        <p class="muted small">Đồng bộ dữ liệu giữa điện thoại, tablet và máy tính qua tệp riêng <code>suc-khoe-backup.json</code> trên GitHub Gist (không xung đột với app khác). Token chỉ lưu cục bộ trên máy này. / Синхронизация через файл <code>suc-khoe-backup.json</code>.</p>
+
+        <div class="form-stack mt-2">
+          <label class="field">
+            <span>GitHub Token (quyền <code>gist</code>) / Токен GitHub</span>
+            <div class="input-with-btn">
+              <input id="gist-token" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+              <button id="gist-toggle-token" class="btn-inline" type="button" aria-label="Hiện hoặc ẩn token">👁</button>
+            </div>
+          </label>
+          <label class="field">
+            <span>Gist ID (để trống nếu muốn tự tạo Gist bí mật mới)</span>
+            <input id="gist-id" type="text" autocomplete="off" spellcheck="false" placeholder="VD: a1b2c3d4e5f6... (tự điền sau khi Đẩy lần đầu)">
+          </label>
+
+          <label class="toggle-row">
+            <input id="gist-auto-check" type="checkbox" checked>
+            <span>Tự kiểm tra bản mới trên Gist khi mở app / Автопроверка при запуске</span>
+          </label>
+          <label class="toggle-row">
+            <input id="gist-auto-sync" type="checkbox">
+            <span>Tự động đẩy lên Gist sau khi lưu thay đổi / Автовыгрузка</span>
+          </label>
+
+          <div class="form-grid-2">
+            <button id="btn-gist-push" class="btn btn-primary" type="button">⬆ Đẩy lên Gist / Выгрузить</button>
+            <button id="btn-gist-pull" class="btn btn-secondary" type="button">⬇ Kéo từ Gist / Загрузить</button>
+          </div>
+          <button id="btn-gist-test" class="btn btn-secondary" type="button">🔍 Kiểm tra kết nối / Проверить связь</button>
+          <p id="gist-status" class="status-text" role="status"></p>
+        </div>
+      </section>
+
       <section class="card" aria-labelledby="backup-heading">
         <div class="section-head">
           <h2 id="backup-heading" class="section-title">Sao lưu &amp; Bộ nhớ / Резервная копия</h2>
@@ -562,6 +646,6 @@
     </button>
   </nav>
 
-  <script src="./app.js?v=7"></script>
+  <script src="./app.js?v=9"></script>
 </body>
 </html>

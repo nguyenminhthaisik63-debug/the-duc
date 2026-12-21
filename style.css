@@ -160,6 +160,25 @@ body {
   color: var(--status-info-ink);
 }
 
+.banner-sync {
+  background: var(--status-info-bg);
+  color: var(--status-info-ink);
+  flex-wrap: wrap;
+}
+
+.banner-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.btn-sync-pull {
+  background: var(--accent-primary);
+  color: var(--accent-primary-ink);
+  border-color: transparent;
+}
+
 .topbar {
   position: sticky;
   top: 0;
@@ -776,6 +795,7 @@ body {
 }
 
 input[type="text"],
+input[type="password"],
 input[type="search"],
 input[type="number"],
 input[type="time"],
@@ -1044,11 +1064,66 @@ input[readonly] {
 }
 
 /* =========================================================
-   KNOWLEDGE BASE / БАЗА ЗНАНИЙ
+   EXERCISE GUIDE, GIST SYNC & KNOWLEDGE BASE
    ========================================================= */
 textarea {
   resize: vertical;
   line-height: 1.5;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  background: var(--bg-surface-alt);
+  padding: 1px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--border-subtle);
+}
+
+.input-with-btn {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.input-with-btn input {
+  flex: 1;
+  min-width: 0;
+}
+
+.guide-card {
+  padding: var(--sp-3);
+}
+
+.guide-text {
+  margin: var(--sp-2) 0 0;
+  white-space: pre-line;
+  font-size: 0.93rem;
+  line-height: 1.55;
+  color: var(--ink-primary);
+}
+
+.ex-card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.ex-card-actions.single {
+  grid-template-columns: 1fr;
+}
+
+.ex-card-actions button {
+  min-height: 36px;
+  font-size: 0.78rem;
+  padding: 4px 6px;
+}
+
+.ex-guide-badge {
+  font-size: 0.72rem;
+  color: var(--accent-primary);
+  font-weight: 700;
+  text-align: center;
 }
 
 .kb-chip.active {

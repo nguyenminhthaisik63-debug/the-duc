@@ -3,7 +3,6 @@
 
   const $ = (id) => document.getElementById(id);
 
-  // Hiện rõ lỗi nếu có sự cố bất ngờ thay vì đứng im không báo
   window.addEventListener('error', (ev) => {
     const el = $('storage-alert');
     if (el && ev && ev.message) {
@@ -69,14 +68,86 @@
   };
 
   const BASE_EXERCISES = [
-    { id: 'ex-squat', name: 'Squat / Приседания', x: 62, y: 16, path: 'M58 24L46 48L70 52L62 74M56 30H88', w: 40, r: 20, n: 5 },
-    { id: 'ex-pushup', name: 'Hít đất / Отжимания', x: 95, y: 36, path: 'M87 41L20 68M80 45V74', w: 30, r: 30, n: 4 },
-    { id: 'ex-plank', name: 'Plank / Планка', x: 98, y: 48, path: 'M90 53L20 68M80 55V72H98', w: 45, r: 15, n: 4 },
-    { id: 'ex-lunge', name: 'Chùng chân / Выпады', x: 60, y: 12, path: 'M60 20V46L84 50V74M60 46L44 66L22 72', w: 40, r: 20, n: 4 },
-    { id: 'ex-crunch', name: 'Gập bụng / Скручивания', x: 40, y: 34, path: 'M45 41L66 70L86 46L100 74M50 47L76 52', w: 30, r: 15, n: 5 },
-    { id: 'ex-jack', name: 'Bật dang tay chân / Джампинг джек', x: 60, y: 14, path: 'M60 22V48L40 74M60 48L80 74M36 10L60 28L84 10', w: 30, r: 15, n: 6 },
-    { id: 'ex-split', name: 'Xoạc ngang / Поперечный шпагат', x: 60, y: 24, path: 'M60 32V64L12 74M60 64L108 74M42 70L60 40L78 70', w: 60, r: 15, n: 4 },
-    { id: 'ex-run', name: 'Chạy tại chỗ / Бег на месте', x: 68, y: 14, path: 'M64 22L54 46L74 56L70 74M54 46L40 62L20 62M90 28L80 40L62 28L44 30L36 44', w: 60, r: 30, n: 5 }
+    {
+      id: 'ex-squat',
+      name: 'Squat / Приседания',
+      x: 62, y: 16, path: 'M58 24L46 48L70 52L62 74M56 30H88',
+      w: 40, r: 20, n: 5,
+      guide:
+        '• Tư thế: Chân rộng ngang vai, mũi chân mở nhẹ 10–15°, lưng thẳng, ngực mở.\n' +
+        '• Thực hiện: Hít vào, đẩy hông ra sau và hạ người đến khi đùi song song sàn; đầu gối mở theo hướng mũi chân.\n' +
+        '• Đứng lên: Đạp đều cả bàn chân, thở ra mạnh khi lên. / Спина прямая, колени по носкам.'
+    },
+    {
+      id: 'ex-pushup',
+      name: 'Hít đất / Отжимания',
+      x: 95, y: 36, path: 'M87 41L20 68M80 45V74',
+      w: 30, r: 30, n: 4,
+      guide:
+        '• Tư thế: Tay đặt rộng hơn vai chút, siết chặt bụng và mông tạo đường thẳng từ đầu tới gót.\n' +
+        '• Thực hiện: Hít vào, hạ ngực gần chạm sàn, khuỷu tay khép góc ~45° so với thân.\n' +
+        '• Đẩy lên: Thở ra, đẩy thẳng tay nhưng không võng lưng. / Тело прямое, локти под 45°.'
+    },
+    {
+      id: 'ex-plank',
+      name: 'Plank / Планка',
+      x: 98, y: 48, path: 'M90 53L20 68M80 55V72H98',
+      w: 45, r: 15, n: 4,
+      guide:
+        '• Tư thế: Chống khuỷu tay ngay dưới vai, cẳng tay song song, mắt nhìn xuống sàn.\n' +
+        '• Giữ form: Siết cơ bụng, mông và đùi; tuyệt đối không võng thắt lưng hay nhô mông quá cao.\n' +
+        '• Hô hấp: Thở đều và sâu, không nín thở. / Держите корпус ровно, дышите спокойно.'
+    },
+    {
+      id: 'ex-lunge',
+      name: 'Chùng chân / Выпады',
+      x: 60, y: 12, path: 'M60 20V46L84 50V74M60 46L44 66L22 72',
+      w: 40, r: 20, n: 4,
+      guide:
+        '• Tư thế: Đứng thẳng, bước một chân lên trước dài vừa phải, giữ thân trên thẳng.\n' +
+        '• Thực hiện: Hít vào, hạ thẳng hông xuống đến khi hai gối tạo góc ~90°, gối sau gần chạm sàn.\n' +
+        '• Trở về: Đạp gót chân trước đứng lên, thở ra và đổi bên. / Опускайтесь вертикально, углы ~90°.'
+    },
+    {
+      id: 'ex-crunch',
+      name: 'Gập bụng / Скручивания',
+      x: 40, y: 34, path: 'M45 41L66 70L86 46L100 74M50 47L76 52',
+      w: 30, r: 15, n: 5,
+      guide:
+        '• Tư thế: Nằm ngửa, co gối bàn chân đặt trên sàn, tay đặt nhẹ sau tai (không kéo cổ).\n' +
+        '• Thực hiện: Thở ra, cuộn vai và lưng trên rời sàn bằng cơ bụng, giữ cằm tách nhẹ ngực.\n' +
+        '• Hạ xuống: Hít vào và hạ chậm có kiểm soát. / Не тяните шею руками, скручивайте корпус.'
+    },
+    {
+      id: 'ex-jack',
+      name: 'Bật dang tay chân / Джампинг джек',
+      x: 60, y: 14, path: 'M60 22V48L40 74M60 48L80 74M36 10L60 28L84 10',
+      w: 30, r: 15, n: 6,
+      guide:
+        '• Tư thế: Đứng thẳng, hai chân khép, tay xuôi theo thân.\n' +
+        '• Thực hiện: Bật nhẹ tách hai chân rộng hơn vai đồng thời vung hai tay qua đầu; bật thu về nhịp đều.\n' +
+        '• Lưu ý: Tiếp đất êm bằng mũi bàn chân, hơi chùng gối giảm chấn. / Приземляйтесь мягко на носки.'
+    },
+    {
+      id: 'ex-split',
+      name: 'Xoạc ngang / Поперечный шпагат',
+      x: 60, y: 24, path: 'M60 32V64L12 74M60 64L108 74M42 70L60 40L78 70',
+      w: 60, r: 15, n: 4,
+      guide:
+        '• Làm nóng: Luôn xoay hông và làm nóng 5 phút trước khi ép.\n' +
+        '• Thực hiện: Trượt đều hai chân sang ngang, chống tay phía trước đỡ trọng lượng, giữ hông ngang hàng hai gót.\n' +
+        '• Hô hấp: Thở ra dài để thả lỏng cơ đùi trong; dừng ngay nếu đau nhói khớp. / Дышите глубоко, без резкой боли.'
+    },
+    {
+      id: 'ex-run',
+      name: 'Chạy tại chỗ / Бег на месте',
+      x: 68, y: 14, path: 'M64 22L54 46L74 56L70 74M54 46L40 62L20 62M90 28L80 40L62 28L44 30L36 44',
+      w: 60, r: 30, n: 5,
+      guide:
+        '• Tư thế: Thân hơi đổ nhẹ về trước, vai thả lỏng, khuỷu tay gập 90° đánh nhịp tự nhiên.\n' +
+        '• Thực hiện: Nhấc gối nhịp nhanh, tiếp đất nhẹ nhàng bằng phần giữa/trước bàn chân.\n' +
+        '• Hô hấp: Giữ nhịp thở đều 2 nhịp hít – 2 nhịp thở. / Лёгкий шаг, активная работа рук.'
+    }
   ];
 
   // Từ điển tên tiếng Anh cho bài tập & chương trình mặc định (hỗ trợ đọc TTS)
@@ -371,7 +442,8 @@
       weeklyGoal: 5,
       reminderEnabled: false,
       reminderTime: '18:00',
-      lastRemindedDate: ''
+      lastRemindedDate: '',
+      updatedAt: ''
     },
     schedule: { ...DEFAULT_SCHEDULE },
     routines: cloneObj(DEFAULT_ROUTINES),
@@ -385,6 +457,7 @@
       recordHistory: {}
     },
     badges: {},
+    exerciseOverrides: {},
     knowledge: []
   });
 
@@ -559,6 +632,24 @@
       };
     },
 
+    sanitizeExerciseOverrides(rawMap) {
+      const out = {};
+      if (!rawMap || typeof rawMap !== 'object') return out;
+      const allowedIds = new Set(BASE_EXERCISES.map((b) => b.id));
+      Object.entries(rawMap).forEach(([id, ov]) => {
+        if (!allowedIds.has(id) || !ov || typeof ov !== 'object') return;
+        const clean = {};
+        if (typeof ov.name === 'string' && ov.name.trim()) clean.name = ov.name.trim().slice(0, 60);
+        if (ov.w !== undefined) clean.w = Math.max(5, Math.min(3600, Math.round(Number(ov.w)) || 30));
+        if (ov.r !== undefined) clean.r = Math.max(0, Math.min(1800, Math.round(Number(ov.r)) || 15));
+        if (ov.n !== undefined) clean.n = Math.max(1, Math.min(99, Math.round(Number(ov.n)) || 4));
+        if (typeof ov.guide === 'string') clean.guide = ov.guide.trim().slice(0, 2000);
+        if (typeof ov.img === 'string' && ov.img.startsWith('data:image/')) clean.img = ov.img;
+        out[id] = clean;
+      });
+      return out;
+    },
+
     sanitizeKnowledge(rawList) {
       if (!Array.isArray(rawList)) return [];
       const validCats = ['muscles', 'exercises', 'recovery', 'custom'];
@@ -591,6 +682,7 @@
               w: Math.max(5, Math.min(3600, Math.round(Number(c.w)) || 30)),
               r: Math.max(0, Math.min(1800, Math.round(Number(c.r)) || 15)),
               n: Math.max(1, Math.min(99, Math.round(Number(c.n)) || 4)),
+              guide: typeof c.guide === 'string' ? c.guide.trim().slice(0, 2000) : '',
               img: typeof c.img === 'string' && c.img.startsWith('data:image/') ? c.img : ''
             }))
         : [];
@@ -616,13 +708,15 @@
           weeklyGoal: Math.max(1, Math.min(7, Math.round(Number(incMeta.weeklyGoal)) || 5)),
           reminderEnabled: Boolean(incMeta.reminderEnabled),
           reminderTime: /^\d{2}:\d{2}$/.test(String(incMeta.reminderTime)) ? incMeta.reminderTime : '18:00',
-          lastRemindedDate: typeof incMeta.lastRemindedDate === 'string' ? incMeta.lastRemindedDate.slice(0, 10) : ''
+          lastRemindedDate: typeof incMeta.lastRemindedDate === 'string' ? incMeta.lastRemindedDate.slice(0, 10) : '',
+          updatedAt: typeof incMeta.updatedAt === 'string' ? incMeta.updatedAt.slice(0, 40) : ''
         },
         schedule: this.sanitizeSchedule(incoming.schedule),
         routines: this.sanitizeRoutines(incoming.routines),
         customExercises: cleanCustom,
         logs: this.sanitizeLogs(incoming.logs),
         badges: cleanBadges,
+        exerciseOverrides: this.sanitizeExerciseOverrides(incoming.exerciseOverrides),
         knowledge: this.sanitizeKnowledge(incoming.knowledge)
       };
     },
@@ -686,7 +780,10 @@
       });
     },
 
-    save() {
+    save(opts = {}) {
+      if (!opts.preserveTimestamp && this.state && this.state.meta) {
+        this.state.meta.updatedAt = new Date().toISOString();
+      }
       if (!this.db) return Promise.resolve(false);
       return new Promise((resolve) => {
         try {
@@ -694,6 +791,9 @@
           tx.objectStore(this.STORE_NAME).put(this.state, this.KEY);
           tx.oncomplete = () => {
             this.updateQuotaUI();
+            if (!opts.skipAutoSync && typeof GistSync !== 'undefined') {
+              GistSync.scheduleAutoPush();
+            }
             resolve(true);
           };
           tx.onerror = () => {
@@ -1245,6 +1345,7 @@
       this.leftMs = q[0].s * 1000;
       this.lastPhase = '';
       if (q[0].exId) UI.showExerciseVisual(q[0].exId);
+      else UI.showExerciseGuide(null);
       this.run();
       this.draw();
       if (q[0].t === 'prep') {
@@ -1298,6 +1399,7 @@
       }
       const nxt = this.queue[this.idx];
       if (nxt.exId) UI.showExerciseVisual(nxt.exId);
+      else UI.showExerciseGuide(null);
       this.leftMs = nxt.s * 1000;
       this.endTs = Date.now() + this.leftMs;
       if (nxt.t === 'work') {
@@ -1550,6 +1652,8 @@
     selectedDow: new Date().getDay(),
     draftRoutineSteps: [],
     activeSingleEx: null,
+    activeVisualExId: null,
+    exEditingId: null,
     kbCategoryFilter: 'all',
     kbSearchQuery: '',
     kbEditingId: null,
@@ -1579,7 +1683,13 @@
     },
 
     getAllExercises() {
-      return [...BASE_EXERCISES, ...Store.state.customExercises];
+      const overrides = Store.state.exerciseOverrides || {};
+      const mergedBase = BASE_EXERCISES.map((b) => {
+        const ov = overrides[b.id];
+        return ov ? { ...b, ...ov, isBase: true, isOverridden: true } : { ...b, isBase: true, isOverridden: false };
+      });
+      const customs = (Store.state.customExercises || []).map((c) => ({ ...c, isBase: false, isOverridden: false }));
+      return [...mergedBase, ...customs];
     },
 
     renderArtwork(ex) {
@@ -1596,12 +1706,67 @@
       return wrap.firstChild;
     },
 
+    showExerciseGuide(ex) {
+      const card = $('clock-guide-card');
+      if (!card) return;
+      if (!ex) {
+        card.hidden = true;
+        this.activeVisualExId = null;
+        return;
+      }
+      this.activeVisualExId = ex.id;
+      const guideText = (ex.guide || '').trim();
+      $('clock-guide-title').textContent = `📖 Cách thực hiện / Техника: ${ex.name}`;
+      $('clock-guide-text').textContent = guideText || 'Chưa có hướng dẫn chi tiết. Bấm "✎ Sửa hướng dẫn" để thêm cách thực hiện động tác. / Пока нет инструкции.';
+      card.hidden = false;
+    },
+
     showExerciseVisual(exId) {
       const ex = this.getAllExercises().find((item) => item.id === exId);
-      if (!ex) return;
+      if (!ex) {
+        this.showExerciseGuide(null);
+        return;
+      }
       const cap = document.createElement('figcaption');
       cap.textContent = ex.name;
       $('pic').replaceChildren(this.renderArtwork(ex), cap);
+      this.showExerciseGuide(ex);
+    },
+
+    resetExerciseForm() {
+      this.exEditingId = null;
+      $('nm').value = '';
+      $('ex-w').value = $('w').value || '30';
+      $('ex-r').value = $('r').value || '15';
+      $('ex-n').value = $('n').value || '4';
+      $('ex-guide').value = '';
+      $('img').value = '';
+      $('ex-clear-img').checked = false;
+      $('ex-clear-img-wrap').hidden = true;
+      $('ex-form-summary').textContent = '+ Thêm / Sửa bài tập / Добавить или изменить';
+      $('new').textContent = '💾 Lưu bài tập / Сохранить';
+      $('ex-cancel-edit').hidden = true;
+      $('ex-reset-default').hidden = true;
+    },
+
+    startEditExercise(ex) {
+      this.exEditingId = ex.id;
+      $('nm').value = ex.name;
+      $('ex-w').value = String(ex.w || 30);
+      $('ex-r').value = String(ex.r !== undefined ? ex.r : 15);
+      $('ex-n').value = String(ex.n || 4);
+      $('ex-guide').value = ex.guide || '';
+      $('img').value = '';
+      $('ex-clear-img').checked = false;
+      $('ex-clear-img-wrap').hidden = !ex.img;
+      $('ex-form-summary').textContent = `✎ Đang sửa: ${ex.name}`;
+      $('new').textContent = '💾 Cập nhật bài tập / Обновить';
+      $('ex-cancel-edit').hidden = false;
+      $('ex-reset-default').hidden = !(ex.isBase && ex.isOverridden);
+      $('ex-form-accordion').open = true;
+      setStatus($('nmsg'), 'Đang chỉnh sửa bài tập / Редактирование упражнения...');
+      $('ex-form-accordion').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('ex-guide').focus();
     },
 
     renderTodayAndWeek() {
@@ -1791,6 +1956,7 @@
             this.activeSingleEx = { id: '', name: label };
             Timer.reset();
             $('pic').replaceChildren();
+            this.showExerciseGuide(null);
             $('info').textContent = label;
           };
           return b;
@@ -1816,26 +1982,49 @@
             this.showExerciseVisual(ex.id);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           };
+
           fig.append(this.renderArtwork(ex), chooseBtn);
 
-          if (Store.state.customExercises.some((c) => c.id === ex.id)) {
+          if (ex.guide && ex.guide.trim()) {
+            const gb = document.createElement('span');
+            gb.className = 'ex-guide-badge';
+            gb.textContent = '📖 Có hướng dẫn';
+            fig.append(gb);
+          }
+
+          const actWrap = document.createElement('div');
+          actWrap.className = ex.isBase ? 'ex-card-actions single' : 'ex-card-actions';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.textContent = '✎ Sửa / Изм.';
+          editBtn.setAttribute('aria-label', `Sửa bài tập ${ex.name}`);
+          editBtn.onclick = () => this.startEditExercise(ex);
+          actWrap.append(editBtn);
+
+          if (!ex.isBase) {
             const del = document.createElement('button');
             del.type = 'button';
             del.className = 'btn-del';
-            del.textContent = 'Xóa / Удалить';
+            del.textContent = 'Xóa';
+            del.setAttribute('aria-label', `Xóa bài tập ${ex.name}`);
             del.onclick = async () => {
               if (del.dataset.sure) {
                 Store.state.customExercises = Store.state.customExercises.filter((c) => c.id !== ex.id);
+                if (this.exEditingId === ex.id) this.resetExerciseForm();
+                if (this.activeVisualExId === ex.id) this.showExerciseGuide(null);
                 await Store.save();
                 this.renderLibrary();
                 this.renderBuilderSelects();
               } else {
                 del.dataset.sure = '1';
-                del.textContent = 'Chạm lại để xóa / Подтвердить';
+                del.textContent = 'Xóa?';
               }
             };
-            fig.append(del);
+            actWrap.append(del);
           }
+
+          fig.append(actWrap);
           return fig;
         })
       );
@@ -2211,6 +2400,9 @@
       this.renderScheduleEditor();
       this.renderKnowledge();
       this.refreshAllProgress();
+      if (this.activeVisualExId) {
+        this.showExerciseVisual(this.activeVisualExId);
+      }
     },
 
     refreshAllProgress() {
@@ -2236,13 +2428,16 @@
       const updateNet = () => {
         $('net-badge').hidden = navigator.onLine;
       };
-      window.addEventListener('online', updateNet);
+      window.addEventListener('online', () => {
+        updateNet();
+        GistSync.checkRemoteUpdate(true);
+      });
       window.addEventListener('offline', updateNet);
       updateNet();
 
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       if (isStandalone) {
-        $('pwa-status').textContent = '✓ Đang chạy ở chế độ ứng dụng độc lập (PWA Offline v7). / Запущено как приложение.';
+        $('pwa-status').textContent = '✓ Đang chạy ở chế độ ứng dụng độc lập (PWA Offline v9). / Запущено как приложение.';
       } else if (window.location.protocol === 'file:') {
         $('pwa-status').textContent = 'Đang mở trực tiếp từ tệp (file://). Để cài PWA, hãy mở qua Live Server hoặc GitHub Pages (https://).';
       } else {
@@ -2266,7 +2461,7 @@
           .then((reg) => {
             this.registration = reg;
             if (!isStandalone) {
-              $('pwa-status').textContent = '✓ Đã kích hoạt offline tự cập nhật (Service Worker v7). / Офлайн-кэш активен.';
+              $('pwa-status').textContent = '✓ Đã kích hoạt offline tự cập nhật (Service Worker v9). / Офлайн-кэш активен.';
             }
             if (reg.waiting) {
               reg.waiting.postMessage({ type: 'SKIP_WAITING' });
@@ -2286,8 +2481,9 @@
           });
 
         document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible' && navigator.onLine && this.registration) {
-            this.registration.update().catch(() => {});
+          if (document.visibilityState === 'visible' && navigator.onLine) {
+            if (this.registration) this.registration.update().catch(() => {});
+            GistSync.checkRemoteUpdate(true);
           }
         });
       }
@@ -2328,6 +2524,438 @@
           $('pwa-status').textContent = '⚠ Không thể kiểm tra cập nhật lúc này / Ошибка проверки.';
         }
       };
+    }
+  };
+
+  /* Đồng bộ GitHub Gist + Tự kiểm tra bản mới hơn khi mở app online */
+  const GistSync = {
+    CFG_KEY: 'suckhoe_gist_cfg',
+    FILE_NAME: 'suc-khoe-backup.json',
+    cfg: {
+      token: '',
+      gistId: '',
+      autoSync: false,
+      autoCheck: true,
+      lastSyncAt: '',
+      lastRemoteIso: '',
+      dismissedRemoteIso: ''
+    },
+    pendingRemoteIso: '',
+    lastCheckMs: 0,
+    autoTimer: null,
+    busy: false,
+
+    loadCfg() {
+      try {
+        const raw = localStorage.getItem(this.CFG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            this.cfg = {
+              token: typeof parsed.token === 'string' ? parsed.token.trim() : '',
+              gistId: typeof parsed.gistId === 'string' ? parsed.gistId.trim() : '',
+              autoSync: Boolean(parsed.autoSync),
+              autoCheck: parsed.autoCheck !== undefined ? Boolean(parsed.autoCheck) : true,
+              lastSyncAt: typeof parsed.lastSyncAt === 'string' ? parsed.lastSyncAt : '',
+              lastRemoteIso: typeof parsed.lastRemoteIso === 'string' ? parsed.lastRemoteIso : '',
+              dismissedRemoteIso: typeof parsed.dismissedRemoteIso === 'string' ? parsed.dismissedRemoteIso : ''
+            };
+          }
+        }
+      } catch (_) {}
+      this.syncInputsFromCfg();
+    },
+
+    saveCfg() {
+      try {
+        localStorage.setItem(this.CFG_KEY, JSON.stringify(this.cfg));
+      } catch (_) {}
+      this.updateBadge();
+    },
+
+    syncInputsFromCfg() {
+      if ($('gist-token')) $('gist-token').value = this.cfg.token;
+      if ($('gist-id')) $('gist-id').value = this.cfg.gistId;
+      if ($('gist-auto-sync')) $('gist-auto-sync').checked = this.cfg.autoSync;
+      if ($('gist-auto-check')) $('gist-auto-check').checked = this.cfg.autoCheck;
+      this.updateBadge();
+    },
+
+    readInputsToCfg() {
+      this.cfg.token = ($('gist-token').value || '').trim();
+      this.cfg.gistId = this.cleanGistId($('gist-id').value || '');
+      $('gist-id').value = this.cfg.gistId;
+      this.cfg.autoSync = Boolean($('gist-auto-sync').checked);
+      this.cfg.autoCheck = Boolean($('gist-auto-check').checked);
+      this.saveCfg();
+    },
+
+    cleanGistId(val) {
+      const s = String(val || '').trim();
+      if (!s) return '';
+      const m = s.match(/([a-f0-9]{20,40})(?:\/?$|[?#])/i);
+      return m ? m[1] : s.replace(/[^a-zA-Z0-9_-]/g, '');
+    },
+
+    updateBadge() {
+      const el = $('gist-last-sync');
+      if (!el) return;
+      if (!this.cfg.lastSyncAt) {
+        el.textContent = this.cfg.gistId ? 'Đã gắn Gist' : 'Chưa đồng bộ';
+      } else {
+        el.textContent = `✓ ${this.cfg.lastSyncAt}`;
+      }
+    },
+
+    headers(withJson = false) {
+      const h = {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${this.cfg.token}`,
+        'X-GitHub-Api-Version': '2022-11-28'
+      };
+      if (withJson) h['Content-Type'] = 'application/json';
+      return h;
+    },
+
+    formatIsoShort(isoStr) {
+      const ms = Date.parse(isoStr);
+      if (Number.isNaN(ms)) return this.nowStamp();
+      const d = new Date(ms);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+    },
+
+    nowStamp() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+    },
+
+    findBackupFile(gist) {
+      const filesMap = (gist && gist.files) || {};
+      if (filesMap[this.FILE_NAME]) return filesMap[this.FILE_NAME];
+      const jsonKeys = Object.keys(filesMap).filter((k) => k.toLowerCase().endsWith('.json'));
+      for (const k of jsonKeys) {
+        const f = filesMap[k];
+        if (f && f.content && (f.content.includes('"SucKhoePWA"') || f.content.includes('"HiepNghiPWA"'))) {
+          return f;
+        }
+      }
+      return null;
+    },
+
+    extractRemoteTimestamp(gist, fileObj) {
+      // Ưu tiên mốc syncedAt bên trong chính tệp suc-khoe-backup.json để không báo nhầm nếu Gist có tệp của app khác
+      if (fileObj && !fileObj.truncated && typeof fileObj.content === 'string') {
+        try {
+          const parsed = JSON.parse(fileObj.content);
+          if (parsed && typeof parsed === 'object') {
+            if (typeof parsed.syncedAt === 'string' && parsed.syncedAt) return parsed.syncedAt;
+            if (typeof parsed.exportedAt === 'string' && parsed.exportedAt) return parsed.exportedAt;
+            if (parsed.data && parsed.data.meta && typeof parsed.data.meta.updatedAt === 'string' && parsed.data.meta.updatedAt) {
+              return parsed.data.meta.updatedAt;
+            }
+          }
+        } catch (_) {}
+      }
+      return (gist && typeof gist.updated_at === 'string') ? gist.updated_at : '';
+    },
+
+    isRemoteNewer(remoteIso) {
+      const remoteMs = Date.parse(remoteIso || '') || 0;
+      if (!remoteMs) return false;
+      const lastKnownMs = Date.parse(this.cfg.lastRemoteIso || '') || 0;
+      const dismissedMs = Date.parse(this.cfg.dismissedRemoteIso || '') || 0;
+      const thresholdMs = Math.max(lastKnownMs, dismissedMs);
+      return remoteMs > thresholdMs + 2000;
+    },
+
+    showUpdateBanner(remoteIso) {
+      const banner = $('gist-update-banner');
+      if (!banner) return;
+      this.pendingRemoteIso = remoteIso;
+      const remoteStamp = this.formatIsoShort(remoteIso);
+      const localMs = Date.parse((Store.state.meta && Store.state.meta.updatedAt) || '') || 0;
+      const lastSyncMs = Date.parse(this.cfg.lastRemoteIso || '') || 0;
+      const hasLocalEdits = localMs > lastSyncMs + 2000 && lastSyncMs > 0;
+      $('gist-update-text').textContent = hasLocalEdits
+        ? `☁ Có bản Gist mới (${remoteStamp}) — máy cũng có thay đổi chưa đẩy. Kéo bản trên Gist về?`
+        : `☁ Có dữ liệu mới hơn trên GitHub Gist (${remoteStamp}). Kéo về máy ngay? / Есть новые данные в Gist.`;
+      banner.hidden = false;
+    },
+
+    hideUpdateBanner() {
+      const banner = $('gist-update-banner');
+      if (banner) banner.hidden = true;
+      this.pendingRemoteIso = '';
+    },
+
+    dismissUpdateBanner() {
+      if (this.pendingRemoteIso) {
+        this.cfg.dismissedRemoteIso = this.pendingRemoteIso;
+        this.saveCfg();
+      }
+      this.hideUpdateBanner();
+    },
+
+    async checkRemoteUpdate(throttle = true) {
+      if (!this.cfg.autoCheck || !this.cfg.token || !this.cfg.gistId) return false;
+      if (!navigator.onLine || this.busy) return false;
+      if (Timer.intervalId || Timer.swId) return false;
+      const now = Date.now();
+      if (throttle && now - this.lastCheckMs < 180000) return false;
+      this.lastCheckMs = now;
+
+      try {
+        let controller = null;
+        let timer = null;
+        const opts = { headers: this.headers(false), cache: 'no-store' };
+        if (typeof AbortController !== 'undefined') {
+          controller = new AbortController();
+          opts.signal = controller.signal;
+          timer = setTimeout(() => controller.abort(), 4000);
+        }
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(this.cfg.gistId)}`, opts)
+          .finally(() => { if (timer) clearTimeout(timer); });
+        if (!res.ok) return false;
+        const gist = await res.json();
+        const fileObj = this.findBackupFile(gist);
+        if (!fileObj) return false;
+        const remoteIso = this.extractRemoteTimestamp(gist, fileObj);
+        if (this.isRemoteNewer(remoteIso)) {
+          this.showUpdateBanner(remoteIso);
+          return true;
+        }
+        return false;
+      } catch (_) {
+        return false;
+      }
+    },
+
+    async testConnection() {
+      this.readInputsToCfg();
+      if (!navigator.onLine) {
+        setStatus($('gist-status'), '⚠ Đang ngoại tuyến — cần có mạng để kiểm tra GitHub. / Нет сети.', true);
+        return;
+      }
+      if (!this.cfg.token) {
+        setStatus($('gist-status'), 'Hãy nhập GitHub Token có quyền gist / Введите токен GitHub.', true);
+        $('gist-token').focus();
+        return;
+      }
+      setStatus($('gist-status'), 'Đang kiểm tra kết nối GitHub... / Проверка соединения...');
+      try {
+        const userRes = await fetch('https://api.github.com/user', {
+          headers: this.headers(false),
+          cache: 'no-store'
+        });
+        if (!userRes.ok) {
+          throw new Error(userRes.status === 401 ? 'Token không hợp lệ hoặc đã hết hạn (401)' : `Lỗi GitHub (${userRes.status})`);
+        }
+        const user = await userRes.json();
+        const scopes = userRes.headers.get('X-OAuth-Scopes') || '';
+        const login = user && user.login ? `@${user.login}` : 'GitHub';
+
+        if (!this.cfg.gistId) {
+          setStatus(
+            $('gist-status'),
+            `✓ Kết nối thành công (${login}). Chưa có Gist ID — bấm "Đẩy lên Gist" để tự tạo mới.` + (scopes && !scopes.includes('gist') ? ' (Lưu ý: kiểm tra quyền gist của token!)' : '')
+          );
+          return;
+        }
+
+        const gistRes = await fetch(`https://api.github.com/gists/${encodeURIComponent(this.cfg.gistId)}`, {
+          headers: this.headers(false),
+          cache: 'no-store'
+        });
+        if (!gistRes.ok) {
+          throw new Error(gistRes.status === 404 ? 'Không tìm thấy Gist ID này (404)' : `Lỗi đọc Gist (${gistRes.status})`);
+        }
+        const gist = await gistRes.json();
+        const fileObj = this.findBackupFile(gist);
+        const remoteIso = fileObj ? this.extractRemoteTimestamp(gist, fileObj) : '';
+        if (fileObj && this.isRemoteNewer(remoteIso)) {
+          this.showUpdateBanner(remoteIso);
+        }
+        setStatus(
+          $('gist-status'),
+          fileObj
+            ? `✓ Kết nối tốt (${login}) • Đã thấy tệp ${this.FILE_NAME} (${this.formatIsoShort(remoteIso)}).`
+            : `✓ Kết nối tốt (${login}) • Gist tồn tại, chưa có tệp ${this.FILE_NAME} (bấm Đẩy để tạo).`
+        );
+      } catch (err) {
+        setStatus($('gist-status'), `⚠ ${err && err.message ? err.message : 'Lỗi kết nối GitHub'}`, true);
+      }
+    },
+
+    async push(isAuto = false) {
+      if (!isAuto) this.readInputsToCfg();
+      if (this.busy) return false;
+      if (!navigator.onLine) {
+        if (!isAuto) setStatus($('gist-status'), '⚠ Đang ngoại tuyến — không thể đẩy lên Gist. / Нет сети.', true);
+        return false;
+      }
+      if (!this.cfg.token) {
+        if (!isAuto) {
+          setStatus($('gist-status'), 'Hãy nhập GitHub Token trước / Введите токен GitHub.', true);
+          $('gist-token').focus();
+        }
+        return false;
+      }
+
+      this.busy = true;
+      if (!isAuto) setStatus($('gist-status'), 'Đang đẩy dữ liệu lên GitHub Gist... / Выгрузка...');
+      try {
+        const syncedIso = new Date().toISOString();
+        if (Store.state && Store.state.meta) {
+          Store.state.meta.updatedAt = syncedIso;
+        }
+        const payload = {
+          app: 'SucKhoePWA',
+          schemaVersion: 9,
+          syncedAt: syncedIso,
+          data: Store.state
+        };
+        const contentStr = JSON.stringify(payload, null, 2);
+        const isCreate = !this.cfg.gistId;
+        const url = isCreate
+          ? 'https://api.github.com/gists'
+          : `https://api.github.com/gists/${encodeURIComponent(this.cfg.gistId)}`;
+
+        const bodyObj = isCreate
+          ? {
+              description: 'Sức khoẻ / Здоровье — Sao lưu dữ liệu tập luyện cá nhân',
+              public: false,
+              files: { [this.FILE_NAME]: { content: contentStr } }
+            }
+          : {
+              files: { [this.FILE_NAME]: { content: contentStr } }
+            };
+
+        const res = await fetch(url, {
+          method: isCreate ? 'POST' : 'PATCH',
+          headers: this.headers(true),
+          body: JSON.stringify(bodyObj)
+        });
+
+        if (!res.ok) {
+          if (res.status === 401) throw new Error('Token không hợp lệ hoặc thiếu quyền gist (401)');
+          if (res.status === 404) throw new Error('Không tìm thấy Gist ID hoặc không có quyền ghi (404)');
+          throw new Error(`GitHub trả về lỗi ${res.status}`);
+        }
+
+        const result = await res.json();
+        if (result && result.id && result.id !== this.cfg.gistId) {
+          this.cfg.gistId = result.id;
+          if ($('gist-id')) $('gist-id').value = result.id;
+        }
+        this.cfg.lastSyncAt = this.nowStamp();
+        this.cfg.lastRemoteIso = syncedIso;
+        this.cfg.dismissedRemoteIso = '';
+        this.saveCfg();
+        this.hideUpdateBanner();
+        setStatus(
+          $('gist-status'),
+          isCreate
+            ? `✓ Đã tạo Gist bí mật mới (${this.cfg.gistId.slice(0, 8)}…) và đẩy dữ liệu thành công!`
+            : `✓ Đã đẩy dữ liệu lên Gist lúc ${this.cfg.lastSyncAt} / Выгружено!`
+        );
+        return true;
+      } catch (err) {
+        if (!isAuto) {
+          setStatus($('gist-status'), `⚠ Đẩy thất bại: ${err && err.message ? err.message : 'Lỗi mạng'}`, true);
+        }
+        return false;
+      } finally {
+        this.busy = false;
+      }
+    },
+
+    async pull(fromBanner = false) {
+      if (!fromBanner) this.readInputsToCfg();
+      if (this.busy) return false;
+      if (!navigator.onLine) {
+        setStatus($('gist-status'), '⚠ Đang ngoại tuyến — không thể kéo từ Gist. / Нет сети.', true);
+        return false;
+      }
+      if (!this.cfg.token || !this.cfg.gistId) {
+        setStatus($('gist-status'), 'Cần nhập cả GitHub Token và Gist ID để kéo dữ liệu / Введите токен и Gist ID.', true);
+        return false;
+      }
+
+      this.busy = true;
+      if (fromBanner && $('gist-update-text')) {
+        $('gist-update-text').textContent = 'Đang kéo dữ liệu mới từ GitHub Gist... / Загрузка...';
+      }
+      setStatus($('gist-status'), 'Đang tải dữ liệu từ GitHub Gist... / Загрузка...');
+      try {
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(this.cfg.gistId)}`, {
+          headers: this.headers(false),
+          cache: 'no-store'
+        });
+        if (!res.ok) {
+          if (res.status === 401) throw new Error('Token không hợp lệ (401)');
+          if (res.status === 404) throw new Error('Không tìm thấy Gist ID này (404)');
+          throw new Error(`GitHub trả về lỗi ${res.status}`);
+        }
+        const gist = await res.json();
+        const fileObj = this.findBackupFile(gist);
+        if (!fileObj) {
+          throw new Error(`Không tìm thấy tệp ${this.FILE_NAME} trong Gist này`);
+        }
+
+        let rawText = fileObj.content || '';
+        if (fileObj.truncated && fileObj.raw_url) {
+          const rawRes = await fetch(fileObj.raw_url, { cache: 'no-store' });
+          if (!rawRes.ok) throw new Error('Không thể tải tệp lớn từ raw_url');
+          rawText = await rawRes.text();
+        }
+
+        const parsed = JSON.parse(rawText);
+        if (!parsed || typeof parsed !== 'object') throw new Error('Cấu trúc JSON không hợp lệ');
+        const candidate = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+        if (!candidate.logs && !candidate.routines && !candidate.schedule) {
+          throw new Error('Tệp trên Gist không phải dữ liệu của app Sức khoẻ');
+        }
+
+        const remoteIso = parsed.syncedAt || parsed.exportedAt || (candidate.meta && candidate.meta.updatedAt) || gist.updated_at || new Date().toISOString();
+        Store.state = Store.mergeSafe(defaultState(), candidate);
+        Store.state.meta.updatedAt = remoteIso;
+        await Tracker.evaluateBadges();
+        await Store.save({ skipAutoSync: true, preserveTimestamp: true });
+        UI.refreshAll();
+
+        this.cfg.lastSyncAt = this.nowStamp();
+        this.cfg.lastRemoteIso = remoteIso;
+        this.cfg.dismissedRemoteIso = '';
+        this.saveCfg();
+        this.hideUpdateBanner();
+
+        const dayCount = Object.keys(Store.state.logs.days || {}).length;
+        const setCount = (Store.state.logs.sets || []).length;
+        const customExCount = (Store.state.customExercises || []).length;
+        const kbCount = (Store.state.knowledge || []).length;
+        setStatus(
+          $('gist-status'),
+          `✓ Đã kéo từ Gist lúc ${this.cfg.lastSyncAt} (${dayCount} ngày tập, ${setCount} set tạ, ${customExCount} bài tự thêm, ${kbCount} ghi chú).`
+        );
+        return true;
+      } catch (err) {
+        const msg = `⚠ Kéo thất bại: ${err && err.message ? err.message : 'Lỗi đọc dữ liệu'}`;
+        setStatus($('gist-status'), msg, true);
+        if (fromBanner && $('gist-update-text')) {
+          $('gist-update-text').textContent = msg;
+        }
+        return false;
+      } finally {
+        this.busy = false;
+      }
+    },
+
+    scheduleAutoPush() {
+      if (!this.cfg.autoSync || !this.cfg.token || !this.cfg.gistId || !navigator.onLine) return;
+      clearTimeout(this.autoTimer);
+      this.autoTimer = setTimeout(() => {
+        this.push(true);
+      }, 2500);
     }
   };
 
@@ -2598,34 +3226,106 @@
       }
     };
 
-    // Custom exercise
+    // Exercise Form: Add new OR Edit existing (both default & custom) with Execution Guide
+    $('btn-open-ex-form').onclick = () => {
+      UI.resetExerciseForm();
+      $('ex-form-accordion').open = true;
+      setStatus($('nmsg'), '');
+      $('ex-form-accordion').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('nm').focus();
+    };
+
+    $('clock-guide-edit').onclick = () => {
+      if (!UI.activeVisualExId) return;
+      const ex = UI.getAllExercises().find((item) => item.id === UI.activeVisualExId);
+      if (ex) UI.startEditExercise(ex);
+    };
+
+    $('ex-cancel-edit').onclick = () => {
+      UI.resetExerciseForm();
+      setStatus($('nmsg'), 'Đã hủy chỉnh sửa / Отменено.');
+    };
+
+    $('ex-reset-default').onclick = async () => {
+      if (!UI.exEditingId || !Store.state.exerciseOverrides) return;
+      const targetId = UI.exEditingId;
+      delete Store.state.exerciseOverrides[targetId];
+      await Store.save();
+      UI.resetExerciseForm();
+      UI.renderLibrary();
+      UI.renderBuilderSelects();
+      if (UI.activeVisualExId === targetId) UI.showExerciseVisual(targetId);
+      setStatus($('nmsg'), '✓ Đã khôi phục bài tập mặc định / Восстановлено по умолчанию.');
+    };
+
     $('new').onclick = async () => {
       const name = $('nm').value.trim();
       const file = $('img').files[0];
+      const guide = $('ex-guide').value.trim().slice(0, 2000);
+      const w = numVal('ex-w', 5);
+      const r = numVal('ex-r', 0);
+      const n = numVal('ex-n', 1);
+      const clearImg = Boolean($('ex-clear-img').checked);
+
       if (!name) {
         setStatus($('nmsg'), 'Hãy nhập tên bài tập / Введите название.', true);
+        $('nm').focus();
         return;
       }
-      const item = {
-        id: `custom-${Date.now()}`,
-        name,
-        w: numVal('w', 5),
-        r: numVal('r', 0),
-        n: numVal('n', 1)
-      };
-      try {
-        if (file) item.img = await shrinkImage(file);
-      } catch (_) {
-        setStatus($('nmsg'), 'Không đọc được ảnh JPG/PNG / Ошибка фото.', true);
-        return;
+
+      let uploadedImg = null;
+      if (file) {
+        try {
+          uploadedImg = await shrinkImage(file);
+        } catch (_) {
+          setStatus($('nmsg'), 'Không đọc được ảnh JPG/PNG / Ошибка фото.', true);
+          return;
+        }
       }
-      Store.state.customExercises.push(item);
-      const ok = await Store.save();
-      setStatus($('nmsg'), ok ? 'Đã lưu bài tập / Сохранено.' : 'Lưu tạm (bộ nhớ đầy).', !ok);
-      $('nm').value = '';
-      $('img').value = '';
-      UI.renderLibrary();
-      UI.renderBuilderSelects();
+
+      const editId = UI.exEditingId;
+      if (editId) {
+        const isBase = BASE_EXERCISES.some((b) => b.id === editId);
+        if (isBase) {
+          if (!Store.state.exerciseOverrides) Store.state.exerciseOverrides = {};
+          const prevOv = Store.state.exerciseOverrides[editId] || {};
+          const nextOv = { name, w, r, n, guide };
+          if (uploadedImg) nextOv.img = uploadedImg;
+          else if (!clearImg && prevOv.img) nextOv.img = prevOv.img;
+          Store.state.exerciseOverrides[editId] = nextOv;
+        } else {
+          const idx = Store.state.customExercises.findIndex((c) => c.id === editId);
+          if (idx !== -1) {
+            const prev = Store.state.customExercises[idx];
+            const updated = { ...prev, name, w, r, n, guide };
+            if (uploadedImg) updated.img = uploadedImg;
+            else if (clearImg) updated.img = '';
+            Store.state.customExercises[idx] = updated;
+          }
+        }
+        const ok = await Store.save();
+        UI.resetExerciseForm();
+        UI.renderLibrary();
+        UI.renderBuilderSelects();
+        if (UI.activeVisualExId === editId) UI.showExerciseVisual(editId);
+        setStatus($('nmsg'), ok ? '✓ Đã cập nhật bài tập & hướng dẫn! / Обновлено!' : '⚠ Lưu tạm (bộ nhớ đầy).', !ok);
+      } else {
+        const item = {
+          id: `custom-${Date.now()}`,
+          name,
+          w,
+          r,
+          n,
+          guide,
+          img: uploadedImg || ''
+        };
+        Store.state.customExercises.push(item);
+        const ok = await Store.save();
+        UI.resetExerciseForm();
+        UI.renderLibrary();
+        UI.renderBuilderSelects();
+        setStatus($('nmsg'), ok ? '✓ Đã lưu bài tập mới! / Сохранено!' : '⚠ Lưu tạm (bộ nhớ đầy).', !ok);
+      }
     };
 
     // Strength set logging & 1RM
@@ -2763,6 +3463,22 @@
       Voice.updateClockPill();
       await Store.save();
     };
+
+    // GitHub Gist Sync bindings (including top update banner)
+    $('gist-toggle-token').onclick = () => {
+      const inp = $('gist-token');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    };
+
+    $('gist-token').onchange = () => GistSync.readInputsToCfg();
+    $('gist-id').onchange = () => GistSync.readInputsToCfg();
+    $('gist-auto-sync').onchange = () => GistSync.readInputsToCfg();
+    $('gist-auto-check').onchange = () => GistSync.readInputsToCfg();
+    $('btn-gist-test').onclick = () => GistSync.testConnection();
+    $('btn-gist-push').onclick = () => GistSync.push(false);
+    $('btn-gist-pull').onclick = () => GistSync.pull(false);
+    $('btn-banner-gist-pull').onclick = () => GistSync.pull(true);
+    $('btn-banner-gist-dismiss').onclick = () => GistSync.dismissUpdateBanner();
 
     // Knowledge Base interactions
     $('btn-open-kb-form').onclick = () => {
@@ -2915,6 +3631,7 @@
     try {
       await Tracker.evaluateBadges();
       Voice.init();
+      GistSync.loadCfg();
       UI.refreshAll();
       Notifier.updateStatusLabel();
       Store.updateQuotaUI();
@@ -2930,6 +3647,10 @@
       PWA.init();
       Notifier.checkDue();
       setInterval(() => Notifier.checkDue(), 30000);
+      // Kiểm tra ngầm xem có bản Gist mới hơn không sau 1.2 giây (không làm chậm khởi động)
+      setTimeout(() => {
+        GistSync.checkRemoteUpdate(false);
+      }, 1200);
     } catch (err) {
       console.error('Lỗi khởi tạo PWA/Thông báo:', err);
     }
