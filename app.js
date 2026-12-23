@@ -204,6 +204,249 @@
     ]]
   ];
 
+  const SEED_GUIDES = {
+    'seed-01':
+      '• Tư thế: Chống hai tay rộng hơn vai một chút, ngón tay xòe bám sàn, siết bụng và mông tạo đường thẳng từ gót tới đầu.\n' +
+      '• Thực hiện: Hít vào, hạ ngực xuống cách sàn 2–3 cm, khuỷu tay khép góc ~45° so với thân (không bè ngang 90°).\n' +
+      '• Đẩy lên & lưu ý: Thở ra, đẩy mạnh thẳng tay nhưng giữ lưng thẳng không võng. / Тело в одну линию, локти 45°.',
+    'seed-02':
+      '• Tư thế: Đứng hai chân rộng bằng hông, mũi chân hướng thẳng về trước, ngực mở và mắt nhìn ngang.\n' +
+      '• Thực hiện: Hít vào, đẩy hông ra sau và gập gối hạ sâu tới khi đùi song song sàn, giữ trọng tâm dồn đều cả bàn chân.\n' +
+      '• Đứng lên & lưu ý: Thở ra, đạp gót đứng thẳng, không để hai gối chụm vào trong. / Стопы на ширине таза, спина ровная.',
+    'seed-03':
+      '• Tư thế: Ôm một quả tạ đơn hoặc tạ ấm sát trước ngực bằng hai tay, khuỷu tay khép hướng xuống, chân rộng hơn vai một chút.\n' +
+      '• Thực hiện: Hít vào, ngồi sâu xuống giữa hai đùi tới khi khuỷu tay chạm nhẹ mặt trong gối, giữ thân thẳng đứng.\n' +
+      '• Đứng lên & lưu ý: Thở ra, đạp mạnh cả bàn chân đứng lên, siết mông ở đỉnh; không để gót chân nhấc khỏi sàn. / Держите вес у груди, пятки прижаты.',
+    'seed-04':
+      '• Tư thế: Nằm ngửa, co gối 90°, hai bàn chân đặt rộng ngang hông cách mông khoảng 1 bàn chân, tay xuôi theo thân.\n' +
+      '• Thực hiện: Thở ra, đạp mạnh gót chân đẩy hông lên cao tạo đường thẳng từ vai tới gối; siết chặt cơ mông 1–2 giây ở đỉnh.\n' +
+      '• Hạ xuống & lưu ý: Hít vào, hạ hông chậm xuống gần chạm sàn rồi lặp lại; tránh ưỡn quá mức thắt lưng. / Сжимайте ягодицы вверху, не прогибайте поясницу.',
+    'seed-05':
+      '• Tư thế: Nắm thanh xà rộng hơn vai, lòng bàn tay hướng ra trước, treo người thả vai nhẹ rồi chủ động kéo bả vai xuống.\n' +
+      '• Thực hiện: Thở ra, kéo khuỷu tay xuống sát sườn để đưa cằm và ngực trên vượt qua thanh xà, không đánh võng chân lấy đà.\n' +
+      '• Hạ xuống & lưu ý: Hít vào, hạ chậm 2–3 giây tới khi thẳng tay hoàn toàn rồi lặp lại. / Опустите лопатки, тяните грудь к перекладине без рывков.',
+    'seed-06':
+      '• Tư thế: Đứng chân rộng bằng hông, cầm tạ trước đùi, đầu gối hơi chùng nhẹ cố định 10–15°, lưng thẳng tuyệt đối.\n' +
+      '• Thực hiện: Hít vào, đẩy mông thẳng ra sau và gập người ở khớp hông, trượt tạ sát ống chân tới khi thấy căng rõ gân kheo (khoảng giữa ống đồng).\n' +
+      '• Đứng lên & lưu ý: Thở ra, siết mông và gân kheo đẩy hông về trước đứng thẳng; tuyệt đối không cong lưng dưới. / Отводите таз назад, спина строго прямая.',
+    'seed-07':
+      '• Tư thế: Đứng hoặc ngồi thẳng, cầm hai tạ đơn ngang vai, lòng bàn tay hướng ra trước, khuỷu tay hơi chếch về trước 30°.\n' +
+      '• Thực hiện: Siết bụng và mông, thở ra đẩy tạ thẳng lên đỉnh đầu cho tới khi cánh tay gần thẳng (không khóa cứng khớp).\n' +
+      '• Hạ xuống & lưu ý: Hít vào, hạ tạ có kiểm soát về ngang tai; tránh ngả lưng ra sau khi đẩy. / Жмите вверх без прогиба в пояснице.',
+    'seed-08':
+      '• Tư thế: Nằm ngửa trên ghế phẳng (hoặc sàn), hai bàn chân đặt vững, kéo bả vai ép nhẹ xuống ghế, cầm hai tạ ngang ngực.\n' +
+      '• Thực hiện: Hít vào, hạ tạ chậm xuống ngang ngực dưới, khuỷu tay mở góc ~45° so với thân.\n' +
+      '• Đẩy lên & lưu ý: Thở ra, đẩy tạ lên gần chạm nhau trên ngực; giữ cổ tay thẳng và không nhấc mông khỏi ghế. / Локти под 45°, лопатки сведены.',
+    'seed-09':
+      '• Tư thế: Ngồi cố định đùi dưới đệm máy (hoặc móc dây kháng lực trên cao), nắm thanh rộng hơn vai, hơi ngả thân sau 10–15°.\n' +
+      '• Thực hiện: Hạ vai xuống trước, thở ra kéo thanh về phía ngực trên bằng cách ép khuỷu tay xuống và ra sau.\n' +
+      '• Trả về & lưu ý: Giữ 1 giây ở điểm dưới rồi hít vào thả lên chậm hết biên độ; không giật lưng lấy đà. / Тяните к верхней части груди, не раскачиваясь.',
+    'seed-10':
+      '• Tư thế: Chống hai cẳng tay song song ngay dưới vai, mũi chân chống sàn, mắt nhìn xuống giữa hai bàn tay.\n' +
+      '• Thực hiện: Siết chặt bụng, mông và đùi trước, kéo nhẹ khuỷu tay về phía mũi chân (tạo lực căng tĩnh) để tăng độ khó.\n' +
+      '• Hô hấp & lưu ý: Thở đều và sâu, giữ lưng thẳng suốt hiệp; dừng ngay khi thắt lưng bắt đầu võng. / Напрягите пресс и ягодицы, дышите ровно.',
+    'seed-11':
+      '• Tư thế: Đứng thẳng chân rộng ngang vai, hai tay dang ngang song song mặt sàn, vai thả lỏng không nhún lên tai.\n' +
+      '• Thực hiện: Xoay hai cánh tay thành vòng tròn nhỏ tiến về trước 15–20 giây, sau đó mở rộng dần biên độ vòng xoay rồi đổi chiều xoay ngược lại.\n' +
+      '• Lưu ý: Giữ thân cố định, thở đều; dừng nếu thấy cấn đau trong khớp vai. / Плавные круги руками, плечи опущены.',
+    'seed-12':
+      '• Tư thế: Ngồi trên thảm, áp hai lòng bàn chân vào nhau, kéo gót chân về gần hông trong mức thoải mái, hai tay giữ cổ chân.\n' +
+      '• Thực hiện: Giữ lưng thẳng, thở ra và từ từ gập người từ khớp hông về phía trước, dùng khuỷu tay ấn nhẹ hai gối hướng xuống sàn.\n' +
+      '• Giữ & lưu ý: Giữ 30–45 giây, hít thở sâu để thả lỏng cơ khép háng; không nhún giật mạnh. / Наклон от таза с прямой спиной, без рывков.',
+    'seed-13':
+      '• Tư thế: Bước chân phải lên trước vào tư thế chùng chân sâu, chống tay trái xuống sàn ngay bên cạnh bàn chân phải, chân sau duỗi thẳng.\n' +
+      '• Thực hiện: Thở ra, xoay ngực về phía chân trước và vươn tay phải thẳng lên trần nhà, mắt nhìn theo bàn tay; giữ 2 giây rồi hạ tay xuống.\n' +
+      '• Đổi bên & lưu ý: Thực hiện 5–8 lần mỗi bên; cảm nhận giãn sâu hông và lưng trên. / Раскрывайте грудную клетку вверх, таз стабилен.',
+    'seed-14':
+      '• Tư thế: Nằm sấp trên thảm, hai bàn tay chống ngang vai hoặc ngực dưới, khuỷu tay khép sát sườn, mu bàn chân áp sàn.\n' +
+      '• Thực hiện: Hít vào, đẩy nhẹ lòng bàn tay nâng ngực rời sàn, kéo vai ra sau và xuống dưới (tư thế rắn hổ mang), giữ hông chạm sàn.\n' +
+      '• Hạ xuống & lưu ý: Giữ 3–5 giây, thở ra hạ chậm; không ép quá cao gây đau nhói thắt lưng. / Поднимайте грудь мягко, плечи вниз от ушей.',
+    'seed-15':
+      '• Tư thế: Đứng đối diện tường, chống hai tay lên tường ngang vai; bước một chân ra sau, duỗi thẳng gối và giữ gót chân sau ấn chặt xuống sàn.\n' +
+      '• Thực hiện: Gập gối chân trước và đẩy hông tiến về phía tường cho đến khi cảm nhận căng rõ bắp chân sau.\n' +
+      '• Biến thể & lưu ý: Giữ 30 giây (gối thẳng giãn cơ bụng chân), sau đó hơi chùng gối sau giữ thêm 20 giây (giãn gân Achilles/cơ dép) rồi đổi chân. / Пятка задней ноги прижата к полу.',
+    'seed-16':
+      '• Tư thế: Đứng một tay vịn tường hoặc ghế giữ thăng bằng, chân trụ thẳng nhẹ, thân trên giữ thẳng.\n' +
+      '• Thực hiện: Đá chân còn lại nhẹ nhàng về trước – ra sau 10–12 nhịp, sau đó đổi sang đá ngang qua trước mặt và mở rộng sang bên 10–12 nhịp.\n' +
+      '• Lưu ý: Tăng dần biên độ từ nhỏ đến lớn, không vặn gập lưng dưới; đổi bên đều. / Плавные махи с нарастающей амплитудой, корпус ровный.',
+    'seed-17':
+      '• Tư thế: Ngồi hoặc đứng thẳng, hạ hai vai thả lỏng hoàn toàn, mắt nhìn thẳng.\n' +
+      '• Thực hiện: Gập cằm sát ngực rồi từ từ trượt cằm dọc xương đòn sang vai phải, nghiêng nhẹ tai hướng về vai, ngửa nhẹ cằm lên (không ép gáy sâu) rồi xoay chậm sang vai trái.\n' +
+      '• Lưu ý: Mỗi vòng mất 6–8 giây, đổi chiều sau 3–4 vòng; dừng ngay nếu chóng mặt hoặc đau nhói đốt sống cổ. / Очень медленные круги без резкого запрокидывания.',
+    'seed-18':
+      '• Tư thế: Ngồi trên thảm, chân trước đặt gập gối góc 90° ngang trước mặt, chân sau cũng gập gối 90° sang bên hông.\n' +
+      '• Thực hiện: Giữ lưng thẳng (chống tay nhẹ phía sau nếu cần), từ từ xoay đồng thời hai gối qua giữa rồi lật sang phía ngược lại thành tư thế 90/90 bên kia.\n' +
+      '• Lưu ý: Giữ gót chân cố định trên sàn khi xoay, thực hiện chậm 8–10 lần mỗi bên để mở khớp háng. / Перекатывайте колени плавно, пятки на полу.',
+    'seed-19':
+      '• Tư thế: Chống tứ chi trên thảm: cổ tay ngay dưới vai, đầu gối ngay dưới hông, lưng trung lập.\n' +
+      '• Thực hiện: Hít vào, hạ bụng xuống, nâng nhẹ ngực và xương cụt nhìn chếch lên (tư thế Bò); thở ra, cuộn tròn toàn bộ lưng lên cao, thu cằm về ngực và đẩy mạnh tay xuống sàn (tư thế Mèo).\n' +
+      '• Nhịp thở & lưu ý: Chuyển động đồng bộ từng đốt sống theo hơi thở, 10–12 chu kỳ chậm rãi. / Двигайтесь плавно в такт дыханию.',
+    'seed-20':
+      '• Tư thế: Đứng hai chân rộng hơn vai, giữ đầu gối thẳng nhẹ (không khóa cứng), hai tay dang ngang.\n' +
+      '• Thực hiện: Hít vào giữ lưng thẳng, gập người từ hông và thở ra xoay thân đưa tay phải chạm mũi chân trái, tay trái vươn thẳng lên cao.\n' +
+      '• Đổi bên & lưu ý: Hít vào đứng lên về giữa rồi đổi tay trái chạm chân phải; tập trung kéo giãn gân kheo và lưng trên. / Наклон от таза, спина не округляется.',
+    'seed-21':
+      '• Tư thế: Đứng trước bậc cầu thang chắc chắn, thân hơi đổ nhẹ về trước, mắt nhìn lên 2–3 bậc phía trên.\n' +
+      '• Thực hiện: Bước đều từng bậc (hoặc bước cách 1 bậc để tăng sức mạnh mông/đùi), đặt trọn bàn chân lên bậc và đạp dứt khoát bằng gót + giữa bàn chân.\n' +
+      '• Lưu ý: Đánh tay nhịp nhàng theo bước chân, đi xuống chậm để bảo vệ đầu gối. / Ставьте стопу полностью, спускайтесь аккуратно.',
+    'seed-22':
+      '• Tư thế: Đứng thẳng chân rộng ngang vai, hai tay xuôi theo thân.\n' +
+      '• Thực hiện: Gập gối ngồi xổm chống hai tay xuống sàn → bước từng chân (hoặc bật nhẹ) ra sau về tư thế Plank cao → hạ ngực nhẹ (tùy chọn) → bước từng chân về sát tay → đứng thẳng và vươn tay lên trời.\n' +
+      '• Hô hấp & lưu ý: Giữ bụng siết chặt khi về tư thế Plank để không võng lưng, kiểm soát nhịp thở đều. / Без резкого прогиба в пояснице в планке.',
+    'seed-23':
+      '• Tư thế: Chỉnh yên xe sao cho khi bàn đạp ở điểm thấp nhất, đầu gối vẫn hơi chùng nhẹ ~15–20°; lưng thẳng nhẹ, vai thả lỏng.\n' +
+      '• Thực hiện: Đạp tròn đều hai chân (kết hợp đạp xuống và kéo nhẹ lên), duy trì guồng chân 75–90 vòng/phút ở mức kháng lực vừa.\n' +
+      '• Hô hấp & lưu ý: Thở sâu bằng bụng, tránh gồng cứng tay nắm hoặc lắc hông sang hai bên. / Ровный каденс 75–90 об/мин, колени слегка согнуты.',
+    'seed-24':
+      '• Tư thế: Vào tư thế Plank cao (chống thẳng tay ngay dưới vai), siết bụng và mông tạo đường thẳng từ đầu đến gót.\n' +
+      '• Thực hiện: Thở ra kéo nhanh gối phải về sát ngực rồi đổi ngay sang gối trái luân phiên như đang chạy tại chỗ trên tay.\n' +
+      '• Lưu ý: Giữ hông thấp ổn định, không nhấp nhô mông lên cao và không để vai trượt ra sau cổ tay. / Таз низко и стабильно, колени к груди.',
+    'seed-25':
+      '• Tư thế: Đứng đối diện bục thấp chắc chắn (cao 20–40 cm), chân rộng ngang vai, hơi chùng gối và đưa tay ra sau lấy đà.\n' +
+      '• Thực hiện: Vung tay về trước đồng thời bật mạnh hai chân nhảy lên bục, tiếp đất êm bằng cả bàn chân ở tư thế hơi chùng gối.\n' +
+      '• Xuống bục & lưu ý: Đứng thẳng hẳn trên bục rồi bước từng chân xuống (không nhảy lùi xuống để bảo vệ gân Achilles). / Приземляйтесь мягко, сходите шагом.',
+    'seed-26':
+      '• Tư thế: Đứng trên mũi bàn chân, gối hơi chùng, thân đổ nhẹ 5–10° về trước, khuỷu tay gập 90°.\n' +
+      '• Thực hiện: Chạy bước cực nhanh và ngắn tại chỗ (hoặc tiến chậm về trước), nhấc chân thấp sát sàn với tần số chạm đất nhanh nhất có thể.\n' +
+      '• Lưu ý: Đánh tay nhanh đồng bộ với chân, tiếp đất êm bằng phần ức bàn chân, giữ bụng siết nhẹ. / Быстрые лёгкие шаги на передней части стопы.',
+    'seed-27':
+      '• Tư thế: Cầm hai tay cầm dây ngang hông, khuỷu tay khép sát sườn, thân thẳng, mắt nhìn ngang về phía trước.\n' +
+      '• Thực hiện: Dùng cổ tay (không quay cả cánh tay) xoay dây vòng đều; bật nhảy thấp chỉ cao 2–4 cm đủ cho dây lướt qua dưới mũi chân.\n' +
+      '• Lưu ý: Tiếp đất êm bằng mũi bàn chân, gối hơi chùng giảm chấn, thở đều nhịp nhàng. / Вращайте кистями, прыгайте невысоко на носках.',
+    'seed-28':
+      '• Tư thế: Đặt 2 mốc cách nhau đúng 10 mét trên mặt phẳng không trơn trượt; đứng tư thế xuất phát thấp ở vạch đầu.\n' +
+      '• Thực hiện: Bứt tốc hết sức chạy sang mốc 10m → hạ trọng tâm phanh gọn, chạm tay hoặc đặt chân qua vạch → xoay hông đạp mạnh bứt tốc quay về vạch xuất phát.\n' +
+      '• Lưu ý: Đổi bên xoay người qua mỗi lượt để cân bằng hai chân; luôn phanh bằng cách hạ thấp hông, không khóa gối. / Снижайте центр тяжести на развороте.',
+    'seed-29':
+      '• Tư thế: Đứng chân rộng hơn vai, đặt tạ ấm cách mũi chân ~30 cm; gập hông đẩy mông ra sau, lưng thẳng, nắm chắc quai tạ bằng hai tay.\n' +
+      '• Thực hiện: Kéo tạ lùa giữa hai đùi trên (sát háng), sau đó thở ra mạnh và bật hông về trước siết chặt mông – bụng để vung tạ lên ngang ngực (cánh tay chỉ làm dây nối, không dùng vai nhấc tạ).\n' +
+      '• Hạ tạ & lưu ý: Để tạ tự rơi xuống, chỉ gập hông ở giây cuối khi tay gần chạm đùi; tuyệt đối không ngồi xổm như Squat. / Движение от взрыва таза, спина прямая.',
+    'seed-30':
+      '• Tư thế: Chọn đoạn dốc thoai thoải (5–8%), đứng xuất phát hơi đổ người song song độ dốc.\n' +
+      '• Thực hiện: Đạp mạnh mũi chân và đánh tay dứt khoát từ cằm tới hông để chạy lên dốc trong 10–20 giây với bước ngắn – gọn – nâng gối cao.\n' +
+      '• Phục hồi & lưu ý: Đi bộ chậm xuống dốc để hồi nhịp tim hoàn toàn trước lượt tiếp theo; giữ lưng thẳng không gập gù. / Короткий мощный шаг, активная работа рук.',
+    'seed-31':
+      '• Tư thế: Đứng chân trước chân sau (split stance), thân đổ 45° về trước, trọng lượng dồn 70% lên chân trước, tay đối diện đưa sẵn về trước.\n' +
+      '• Thực hiện: Đạp bùng nổ chân trước về sau (như đẩy mặt đất ra xa), đánh tay mạnh và giữ thân thấp trong 3–4 bước đầu rồi nâng dần thân thẳng ở mét thứ 8–10.\n' +
+      '• Lưu ý: Nghỉ đủ 45–60 giây giữa các lượt để giữ tốc độ tối đa, không chạy khi cảm thấy căng nhói gân kheo. / Мощный старт под углом, полный отдых между повторами.',
+    'seed-32':
+      '• Tư thế: Quỳ hai gối trên thảm êm, nhờ bạn tập giữ chặt hai cổ chân (hoặc móc gót dưới thanh cố định chắc chắn), thân thẳng từ gối lên đầu.\n' +
+      '• Thực hiện: Siết mông và bụng giữ hông thẳng (không gập mông), hít vào và từ từ đổ toàn thân về phía trước chậm nhất có thể (3–5 giây) bằng lực hãm của gân kheo.\n' +
+      '• Đỡ tay & lưu ý: Khi không hãm nổi nữa, đưa hai tay chống sàn đỡ ngực êm rồi đẩy tay nhẹ trở lại vị trí ban đầu. / Опускайтесь максимально медленно, таз прямой.',
+    'seed-33':
+      '• Tư thế: Đứng thẳng trên đoạn đường phẳng 30m, mắt nhìn thẳng, khuỷu tay gập 90°.\n' +
+      '• Thực hiện: Chạy tiến về trước đồng thời nâng luân phiên từng đầu gối lên ngang hông (đùi song song sàn), cổ chân gập mũi chân hướng lên (dorsiflexion).\n' +
+      '• Lưu ý: Tiếp đất ngay dưới trọng tâm bằng phần trước bàn chân, giữ thân trên thẳng không ngả lưng ra sau. / Колено до уровня таза, стопа на себя, корпус ровно.',
+    'seed-34':
+      '• Tư thế: Đứng chân rộng ngang vai, hai tay vươn nhẹ lên trước.\n' +
+      '• Thực hiện: Nhanh chóng hạ nửa Squat (1/4–1/2) đồng thời vung mạnh hai tay ra sau → bật nhảy thẳng lên cao hết sức, vươn hai tay lên đỉnh trời.\n' +
+      '• Tiếp đất & lưu ý: Tiếp đất êm bằng mũi chân rồi chuyển gót, chùng gối hấp thụ lực (gối thẳng trục mũi chân, không chụm gối); nghỉ 3–5 giây trước lần nhảy tiếp. / Мягкое приземление, колени не заваливаются внутрь.',
+    'seed-35':
+      '• Tư thế: Đặt 2–3 mốc cách nhau 3–5m, đứng tư thế thể thao (gối chùng nhẹ, trọng tâm thấp, mắt nhìn thẳng).\n' +
+      '• Thực hiện: Di chuyển ngang tốc độ cao (lateral shuffle) hoặc bật nhảy ngang sang mốc, dồn lực đạp mạnh má trong bàn chân ngoài để phanh dứt khoát và đổi hướng ngược lại.\n' +
+      '• Lưu ý: Giữ đầu gối không đổ vào trong khi phanh, luôn giữ hông thấp để đổi hướng sắc bén như khi qua người trên sân bóng. / Низкий центр тяжести, жёсткий толчок внешней стопой.',
+    'seed-36':
+      '• Tư thế: Đặt 3 mốc (trái, phải, trước) cách tâm 5m; đứng sẵn ở tâm với trọng tâm thấp trên mũi bàn chân.\n' +
+      '• Thực hiện: Khi nghe tín hiệu (hoặc tự chọn ngẫu nhiên), lập tức xoay hông bứt tốc chạm mốc tương ứng rồi chạy lùi hoặc bật ngang về tâm.\n' +
+      '• Lưu ý: Bước đầu tiên luôn mở chân về hướng cần chạy, giữ mắt quan sát không gian phía trước. / Быстрая реакция, первый шаг сразу в направлении цели.',
+    'seed-37':
+      '• Tư thế: Đặt 3 mốc thẳng hàng cách nhau 5m (trái – giữa – phải). Xuất phát ở mốc giữa bằng tư thế 3 điểm hoặc đứng thấp.\n' +
+      '• Thực hiện: Bứt tốc 5m sang phải chạm vạch → xoay người bứt tốc 10m qua hết sang mốc trái chạm vạch → xoay người bứt tốc 5m về đích qua mốc giữa.\n' +
+      '• Lưu ý: Hạ thấp hông ở hai điểm quay đầu để bảo vệ cơ khép háng và tăng độ bám sân; đổi hướng xuất phát trái/phải qua từng lượt. / Снижайте корпус на разворотах, меняйте сторону старта.',
+    'seed-38':
+      '• Tư thế: Nằm ngửa co hai gối, bàn chân rộng ngang hông (có thể quấn thêm dây kháng lực miniband quanh trên gối).\n' +
+      '• Thực hiện: Thở ra đẩy hông lên tư thế cầu mông thẳng hàng → ở đỉnh, mở tách hai đầu gối sang hai bên 1 giây (siết cơ mông nhỡ) → khép gối lại rồi hạ hông chậm.\n' +
+      '• Lưu ý: Giữ hông không bị tụt xuống khi mở gối và giữ bàn chân bám chắc sàn. / Разводите колени в верхней точке, таз не провисает.',
+    'seed-39':
+      '• Tư thế: Nằm ngửa trên thảm, ép chặt thắt lưng dính sát sàn; giơ hai tay thẳng lên trần và nhấc hai chân co gối vuông góc 90°.\n' +
+      '• Thực hiện: Thở ra, duỗi thẳng chân phải gần chạm sàn đồng thời vươn tay trái qua đầu và xoay nhẹ vai phải hướng về gối trái; giữ thắt lưng không hở khỏi sàn.\n' +
+      '• Đổi bên & lưu ý: Hít vào thu về giữa rồi đổi bên chậm rãi có kiểm soát. / Поясница плотно прижата к полу, движения плавные.',
+    'seed-40':
+      '• Tư thế: Chuẩn bị đường chạy phẳng (hoặc sân bóng), khởi động kỹ 10 phút trước khi vào bài.\n' +
+      '• Thực hiện: Chạy tốc độ cao 85–95% sức trong đúng 15 giây, sau đó đi bộ hoặc chạy thả lỏng 45 giây để hồi phục rồi lặp lại 6–10 lượt.\n' +
+      '• Lưu ý: Giữ bước chạy gọn, thả lỏng vai và hàm; dừng ngay nếu tốc độ tụt mạnh hoặc có cảm giác căng rút gân kheo. / Держите технику на высокой скорости, отдыхайте между спринтами.',
+    'seed-41':
+      '• Tư thế: Đứng tư thế thủ vật (gối chùng, lưng thẳng, hai tay đặt sẵn phía trước bảo vệ chân).\n' +
+      '• Thực hiện: Ngay khi có tín hiệu, bật mạnh hai chân ra sau, đẩy hông sát xuống sàn, ưỡn ngực lên, hai tay chống vững và xoay nhẹ hông sang một bên (như đè vai đối thủ đang lao vào bắt chân).\n' +
+      '• Đứng dậy & lưu ý: Bật thu chân nhanh trở lại ngay tư thế thủ vật; không thả rơi đầu gối đập mạnh xuống sàn. / Резкий отброс ног назад, таз к полу, быстрый возврат в стойку.',
+    'seed-42':
+      '• Tư thế: Đứng tư thế thủ vật chân trước chân sau, trọng tâm thấp, hai tay thủ gọn.\n' +
+      '• Thực hiện: Hạ thấp trọng tâm (level change) trước bằng cách gập gối sâu (giữ lưng thẳng không cúi đầu) → bước chân trước xuyên tới, chạm nhẹ gối trước xuống thảm rồi lập tức kéo chân sau lên đặt vuông góc chuẩn bị bật đứng đẩy tới.\n' +
+      '• Lưu ý: Tập trên thảm mềm hoặc đeo bảo vệ gối; luôn giữ đầu thẳng và mắt nhìn ngang. / Сначала снижайте уровень, спина прямая, колено мягко на мат.',
+    'seed-43':
+      '• Tư thế: Ngồi hoặc đứng thẳng, lưng thẳng, vai hạ thả lỏng (có thể dùng tay tự tạo lực cản nhẹ).\n' +
+      '• Thực hiện: Đặt lòng bàn tay lên trán đẩy nhẹ trong khi cơ cổ gồng giữ đầu bất động 5–8 giây; lặp lại lần lượt cho sau gáy, thái dương trái và thái dương phải (cường độ chỉ 40–60% sức).\n' +
+      '• An toàn & lưu ý: Tuyệt đối không giật cổ đột ngột, thở đều trong lúc gồng; dừng ngay nếu đau nhói hoặc tê lan xuống tay. / Изометрическое сопротивление без рывков, дышите ровно.',
+    'seed-44':
+      '• Tư thế: Treo người trên thanh xà đơn (hoặc vắt khăn bông/áo võ qua thanh xà để nắm kiểu nắm áo Sambo), hoặc cầm tạ nặng hai bên tay đi bộ (Farmer’s Walk).\n' +
+      '• Thực hiện: Bóp chặt tối đa năm ngón tay, giữ cổ tay thẳng và vai siết chắc (không thả lỏng khớp vai), giữ liên tục 20–45 giây mỗi hiệp.\n' +
+      '• Lưu ý: Nghỉ 60 giây giữa hiệp để cẳng tay hồi phục, tránh tập quá sát ngày thi đấu. / Максимально плотный хват, запястья ровные, плечи стабильны.',
+    'seed-45':
+      '• Tư thế: Buộc dây kháng lực vào cột chắc chắn ngang ngực, đứng chân trước chân sau tư thế vật, nắm chặt hai đầu dây bằng tư thế nắm cổ áo/tay áo.\n' +
+      '• Thực hiện: Thở ra, xoay nhẹ hông và kéo bùng nổ dây sát về ngực/sườn (ép bả vai và khuỷu tay ra sau như động tác kéo mất thăng bằng đối thủ).\n' +
+      '• Trả về & lưu ý: Hít vào trả dây chậm có kiểm soát 2 giây; đổi chân trụ đều hai bên. / Взрывная тяга к корпусу с работой таза, возврат плавный.',
+    'seed-46':
+      '• Tư thế: Nằm ngửa trên thảm mềm, co gối kéo gót sát mông, hai tay ôm chéo trước ngực (chưa dồn lực lên cổ, trọng lượng đặt trên hai bả vai).\n' +
+      '• Thực hiện: Thở ra, đạp bùng nổ hai chân đẩy hông vồng cao nhất có thể, đồng thời xoay nhẹ vai sang trái hoặc phải như động tác lật thoát khi bị đè.\n' +
+      '• Hạ xuống & lưu ý: Hít vào hạ lưng về thảm có kiểm soát; làm chủ bài này trước khi tập cầu cổ vật. / Взрывной подъём таза на плечах, шея защищена.',
+    'seed-47':
+      '• Tư thế: Nằm ngửa trên thảm dày, co gối sát mông, đặt hai bàn tay chống nhẹ cạnh tai để hỗ trợ giảm tải.\n' +
+      '• Thực hiện: Từ từ đẩy hông lên cao, tựa trọng lượng chính lên hai vai trên và hai bàn tay, nhẹ nhàng tiếp xúc đỉnh trán/đầu trên thảm ở mức kiểm soát (không dồn toàn bộ trọng lượng lên đốt sống cổ).\n' +
+      '• An toàn & lưu ý: Giữ 10–15 giây, thở đều; người mới bắt buộc chống tay hỗ trợ và tập dưới hướng dẫn HLV. / Опора на плечи и руки, без перегрузки шеи.',
+    'seed-48':
+      '• Tư thế: Từ tư thế cầu vai có tay hỗ trợ trên thảm mềm, cơ cổ và lưng đã được khởi động kỹ.\n' +
+      '• Thực hiện: Nhấc hông tạo thành hình vòng cung ổn định, sau đó nhích từng bước chân nhỏ xoay tròn xung quanh trục vai/đầu (hoặc đổi từ cầu ngửa lật sang tư thế quỳ sấp) một cách chậm rãi, kiểm soát.\n' +
+      '• An toàn & lưu ý: Chỉ tập khi cổ đã khỏe và không có tiền sử chấn thương đốt sống cổ; dừng ngay nếu chóng mặt. / Выполнять только на мягком мате после разминки шеи.',
+    'seed-49':
+      '• Tư thế: Nằm ngửa trên thảm (mô phỏng bị giữ dưới đất), co gối bàn chân đặt sát mông, hai khuỷu tay khép sát sườn bảo vệ thân.\n' +
+      '• Thực hiện: Đạp mạnh một chân đẩy hông lên và lật người sang hông bên kia, đồng thời đẩy mạnh hông lùi ra sau (kỹ thuật Shrimp / thoát hông) để tạo khoảng trống thu gối vào trong.\n' +
+      '• Đổi bên & lưu ý: Thực hiện liên tục 8–10 lần mỗi bên, di chuyển dứt khoát bằng hông và vai. / Мощный отвод таза в сторону (креветка), локти у корпуса.',
+    'seed-50':
+      '• Tư thế: Đứng chân rộng hơn vai, một chân nhích trước nửa bàn chân, đầu gối chùng thấp, lưng thẳng hơi đổ trước, khuỷu tay khép sát sườn và bàn tay mở sẵn trước ngực.\n' +
+      '• Thực hiện: Di chuyển bước trượt nhỏ (trước, sau, trái, phải) giữ nguyên độ cao đầu và không bao giờ bắt chéo hai chân vào nhau; chân nào gần hướng đi bước trước, chân kia kéo theo.\n' +
+      '• Lưu ý: Giữ trọng tâm luôn nằm giữa hai chân để sẵn sàng phòng thủ hoặc phản đòn bất cứ lúc nào. / Не скрещивайте ноги, держите постоянный низкий уровень.',
+    'seed-51':
+      '• Tư thế: Đứng chân rộng bằng hông, đặt một cây gậy (hoặc chắp hai tay sau gáy/trước ngực) giữ 3 điểm chạm thẳng hàng: sau đầu – lưng giữa – xương cùng.\n' +
+      '• Thực hiện: Hơi chùng gối 10°, hít vào và đẩy mông thẳng ra sau để gập thân trên về trước tới gần song song sàn, cảm nhận căng rõ gân kheo.\n' +
+      '• Đứng lên & lưu ý: Thở ra, siết mông đẩy hông về trước đứng thẳng; bài nền tảng giúp bảo vệ cột sống cho Deadlift và Squat. / Отводите таз назад с прямой спиной, колени мягкие.',
+    'seed-52':
+      '• Tư thế: Đứng chân rộng ngang vai, mũi chân mở 15°, hai tay duỗi thẳng về trước để giữ thăng bằng.\n' +
+      '• Thực hiện: Hít vào, hạ người cực chậm trong 3 giây (tempo 3-1-1), dừng giữ 1 giây ở điểm đùi song song sàn để kiểm tra đầu gối mở đúng hướng mũi chân.\n' +
+      '• Đứng lên & lưu ý: Thở ra đứng lên đều; tập trung sửa form hoàn hảo trước khi nâng tạ nặng. / Медленное опускание 3 сек, пауза 1 сек, контроль коленей.',
+    'seed-53':
+      '• Tư thế: Nằm nghiêng một bên, chống khuỷu tay ngay dưới vai, cẳng tay vuông góc thân, hai chân duỗi thẳng xếp chồng (hoặc đặt chân trên trước chân dưới cho dễ giữ thăng bằng).\n' +
+      '• Thực hiện: Thở ra, nâng hông rời sàn tạo đường thẳng tắp từ đầu tới mắt cá chân; siết chặt cơ liên sườn và mông.\n' +
+      '• Hô hấp & lưu ý: Giữ 20–40 giây mỗi bên, không để hông tụt xuống hoặc vai bị sụp vào cổ. / Тело в одну линию, таз не провисает, дышите ровно.',
+    'seed-54':
+      '• Tư thế: Nằm nghiêng chống khuỷu tay dưới vai, đặt bàn chân (hoặc đầu gối cho mức dễ hơn) của chân trên lên ghế thấp/bục, chân dưới thả lỏng phía dưới.\n' +
+      '• Thực hiện: Thở ra, dùng cơ khép háng chân trên nâng hông và nhấc chân dưới rời sàn (tư thế Copenhagen Plank), giữ thân thẳng hàng.\n' +
+      '• Lưu ý: Giữ 15–25 giây mỗi bên; cực kỳ hiệu quả để phòng chấn thương háng khi đá bóng. / Удерживайте корпус ровно за счёт приводящих мышц.',
+    'seed-55':
+      '• Tư thế: Quỳ hai gối mở rộng hơn hông trên thảm, hai ngón chân cái chạm nhẹ nhau, ngồi lùi mông về sát gót chân.\n' +
+      '• Thực hiện: Vươn dài hai tay thẳng về phía trước, hạ trán chạm nhẹ xuống thảm (tư thế Em bé / Child’s Pose) để kéo giãn toàn bộ cột sống và vai.\n' +
+      '• Hô hấp & lưu ý: Hít sâu bằng mũi cảm nhận lưng dưới phồng nhẹ, thở ra chậm 4–6 giây để thả lỏng hoàn toàn. / Глубокое спокойное дыхание, полное расслабление спины.',
+    'seed-56':
+      '• Tư thế: Nằm nghiêng sang trái, co hai gối vuông góc 90° trước bụng (có thể kẹp gối ôm giữa hai chân để cố định hông), hai tay duỗi thẳng chập vào nhau trước ngực.\n' +
+      '• Thực hiện: Hít vào, mở tay phải vung vòng rộng sang phía bên kia như mở trang sách, mắt nhìn theo bàn tay phải tới khi vai phải gần chạm sàn; thở ra giữ 2–3 giây rồi khép lại.\n' +
+      '• Đổi bên & lưu ý: Luôn giữ hai đầu gối ép sát nhau trên sàn để chuyển động xoay diễn ra hoàn toàn ở lưng trên và vai. / Колени прижаты к полу, раскрывайте грудь и плечо.',
+    'seed-57':
+      '• Tư thế: Đứng thẳng chân trần trên sàn phẳng (hoặc thảm gấp đôi để tăng độ khó), hai tay thả lỏng hoặc chống hông, mắt nhìn cố định một điểm trước mặt.\n' +
+      '• Thực hiện: Nhấc một chân lên cao ngang gối, giữ gối chân trụ hơi mềm (không khóa khớp), siết nhẹ mông và cổ chân để đứng vững 30–60 giây.\n' +
+      '• Nâng cao & lưu ý: Khi đã vững hãy nhắm mắt hoặc xoay đầu nhẹ sang trái/phải để rèn cảm nhận khớp cổ chân phòng lật sơ mi. / Стопа активна, колено мягкое, держите баланс.',
+    'seed-58':
+      '• Tư thế: Đứng cách tường nửa cánh tay, giơ thẳng một hoặc hai tay áp lòng bàn tay lên tường ngang vai (các ngón tay hướng lên trên, sau đó đổi hướng xuống dưới).\n' +
+      '• Thực hiện: Giữ khuỷu tay thẳng và ấn nhẹ lòng bàn tay vào tường 15–20 giây để giãn gân gấp cổ tay và tăng độ dẻo khớp cổ tay.\n' +
+      '• Lưu ý: Sau đó xoay tròn cổ tay nhẹ nhàng 10 vòng mỗi chiều; rất tốt trước khi hít đất hoặc tập vật. / Мягкое вытяжение без резкой боли в запястьях.',
+    'seed-59':
+      '• Tư thế: Đứng thẳng chân rộng ngang vai, hai tay cầm rộng một sợi dây kháng lực hoặc khăn tắm dài trước đùi.\n' +
+      '• Thực hiện: Giữ hai khuỷu tay thẳng, hít vào nâng dây qua đỉnh đầu rồi thở ra đưa dần ra sau lưng tới ngang mông (Pass-through) cảm nhận ngực và vai trước mở rộng; sau đó đưa ngược về trước.\n' +
+      '• Lưu ý: Nắm rộng hơn nếu thấy cấn vai, di chuyển chậm rãi 8–12 lần không giật cục. / Руки прямые, подберите комфортную ширину хвата.',
+    'seed-60':
+      '• Tư thế: Nằm ngửa co gối (hoặc ngồi thẳng thoải mái), đặt một tay lên ngực và một tay lên bụng, nhắm nhẹ mắt.\n' +
+      '• Thực hiện: Hít vào chậm rãi bằng mũi trong đúng 4 giây (cảm nhận bụng phồng lên trước, ngực ít nhô) → thở ra thật êm và đều bằng miệng hoặc mũi trong 6 giây (xẹp bụng dần).\n' +
+      '• Hiệu quả & lưu ý: Lặp lại 8–12 chu kỳ sau buổi tập để hạ nhịp tim, kích hoạt hệ thần kinh phó giao cảm và đẩy nhanh phục hồi. / Вдох 4 сек животом, плавный выдох 6 сек.'
+  };
+
   const buildSeedExercises = () => {
     const out = [];
     SEED_CATALOG_DEFS.forEach(([familyKey, entries], fi) => {
@@ -221,12 +464,7 @@
             ? ['Back', 'Abdominals']
             : [primary === 'Hamstrings' ? 'Glutes' : 'Core/Hips', primary === 'Shoulders' ? 'Back' : 'Chest'];
         const secondaryMuscles = [...new Set(rawSec.filter((m) => m !== primary))].slice(0, 2);
-        const guide =
-          `• Chuẩn bị / Подготовка: Chọn bề mặt ổn định, khởi động 5–10 phút, giữ nhịp thở đều.\n` +
-          `• Thực hiện / Выполнение: Bắt đầu chậm và kiểm soát kỹ thuật trước khi tăng tốc hoặc tăng tải, không dùng đà giật.\n` +
-          `• Lỗi cần tránh / Ошибки: Làm quá nhanh mất form, nín thở lâu hoặc tăng tải khi kỹ thuật chưa vững.\n` +
-          `• An toàn / Безопасность: Dừng ngay nếu đau nhói, tê hoặc chóng mặt; động tác đối kháng vật/Sambo cần thảm mềm và HLV.\n` +
-          `• Tiến bộ / Прогрессия: Tăng 1–2 lần lặp hoặc độ khó sau 2–3 buổi giữ form chuẩn; giảm biên độ nếu cần.`;
+        const guide = SEED_GUIDES[id] || '';
         out.push({
           id,
           name,
