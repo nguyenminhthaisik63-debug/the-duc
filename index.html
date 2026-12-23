@@ -9,10 +9,10 @@
   <meta name="apple-mobile-web-app-title" content="Sức khoẻ">
   <meta name="description" content="Ứng dụng tập luyện cá nhân song ngữ Việt–Nga: lịch tuần, đồng hồ HIIT/Sambo, routine nối tiếp, theo dõi tiến bộ.">
   <title>Sức khoẻ / Здоровье</title>
-  <link rel="manifest" href="./manifest.json?v=9">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=9">
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=9">
-  <link rel="stylesheet" href="./style.css?v=9">
+  <link rel="manifest" href="./manifest.json?v=10">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=10">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=10">
+  <link rel="stylesheet" href="./style.css?v=10">
 </head>
 <body>
   <div id="storage-alert" class="banner banner-warn" role="alert" hidden></div>
@@ -129,6 +129,7 @@
         <details id="clock-guide-acc" class="accordion" open>
           <summary id="clock-guide-title" class="accordion-sum">📖 Cách thực hiện / Техника выполнения</summary>
           <div class="accordion-body">
+            <div id="clock-guide-meta" class="guide-meta-bar" hidden></div>
             <p id="clock-guide-text" class="guide-text"></p>
             <div class="row-actions">
               <button id="clock-guide-edit" class="btn-inline" type="button">✎ Sửa hướng dẫn / Изменить</button>
@@ -212,6 +213,38 @@
           <h2 id="lib-heading" class="section-title">Thư viện bài tập / Упражнения</h2>
           <button id="btn-open-ex-form" class="btn-inline" type="button">+ Thêm bài / Добавить</button>
         </div>
+
+        <div class="lib-controls">
+          <label class="field">
+            <span>Tìm bài tập / Поиск</span>
+            <input id="lib-search" type="search" maxlength="60" placeholder="VD: Squat, Sprawl, gân kheo, đá bóng...">
+          </label>
+          <div class="form-grid-2">
+            <label class="field">
+              <span>Nhóm cơ / Мышцы</span>
+              <select id="lib-muscle-filter">
+                <option value="">Tất cả nhóm cơ / Все мышцы</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Cấp độ / Уровень</span>
+              <select id="lib-level-filter">
+                <option value="">Tất cả cấp độ / Все уровни</option>
+              </select>
+            </label>
+          </div>
+          <div class="lib-meta-row">
+            <select id="lib-sport-filter" aria-label="Lọc theo bộ môn">
+              <option value="">Tất cả bộ môn / Все</option>
+              <option value="football">⚽ Đá bóng / Футбол</option>
+              <option value="wrestling">🤼 Vật &amp; Sambo / Борьба</option>
+              <option value="general">🏋️ Thể lực chung / ОФП</option>
+            </select>
+            <button id="lib-sort-btn" class="btn-inline" type="button" title="Đổi thứ tự theo số ngày thành thạo">⏱ Dễ → Khó ↑</button>
+          </div>
+          <p id="lib-count" class="muted small"></p>
+        </div>
+
         <div id="lib" class="exercise-grid"></div>
 
         <details id="ex-form-accordion" class="accordion">
@@ -646,6 +679,6 @@
     </button>
   </nav>
 
-  <script src="./app.js?v=9"></script>
+  <script src="./app.js?v=10"></script>
 </body>
 </html>

@@ -1286,3 +1286,90 @@ code {
   font-size: 1.2rem;
   line-height: 1;
 }
+
+/* =========================================================
+   UPGRADED LIBRARY FILTERS, MUSCLE TAGS & MASTERY LEVEL PILLS
+   ========================================================= */
+.lib-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+  padding: var(--sp-3);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--rad-sm);
+}
+
+.lib-meta-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--sp-2);
+  align-items: center;
+}
+
+.ex-meta-top {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.ex-level-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--rad-pill);
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+}
+
+.ex-sport-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--rad-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+}
+
+.ex-muscles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.ex-muscle-tag {
+  font-size: 0.68rem;
+  padding: 2px 6px;
+  border-radius: var(--rad-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+}
+
+.ex-muscle-tag.is-primary {
+  font-weight: 700;
+  color: var(--ink-primary);
+  border-color: var(--accent-primary);
+}
+
+.ex-days-foot {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  margin-top: 2px;
+}
+
+.guide-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: var(--sp-2);
+}

@@ -1,4 +1,4 @@
-const APP_VERSION = 'v9';
+const APP_VERSION = 'v10';
 const CACHE_NAME = `suc-khoe-pwa-${APP_VERSION}`;
 const CORE_ASSETS = [
   './',

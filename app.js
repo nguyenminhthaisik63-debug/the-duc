@@ -67,12 +67,200 @@
     middle: 'Xoạc ngang / Поперечный'
   };
 
+  const MUSCLE_LABELS = {
+    Neck: 'Cổ / Шея',
+    Shoulders: 'Vai / Плечи',
+    Chest: 'Ngực / Грудь',
+    Back: 'Lưng / Спина',
+    'Core/Hips': 'Core & Hông / Кор',
+    Abdominals: 'Bụng / Пресс',
+    Glutes: 'Mông / Ягодицы',
+    Quadriceps: 'Đùi trước / Квадрицепс',
+    Hamstrings: 'Gân kheo / Задняя бедра',
+    Calves: 'Bắp chân / Икры',
+    Adductors: 'Khép háng / Приводящие',
+    Abductors: 'Dạng hông / Отводящие',
+    'Forearms/Grip': 'Cẳng tay & Lực nắm / Хват',
+    'Full body': 'Toàn thân / Всё тело',
+    Unclassified: 'Chưa phân loại / Другое'
+  };
+
+  const LEVEL_LABELS = {
+    1: 'Cấp 1 · Bắt đầu / База (≤3 ngày)',
+    2: 'Cấp 2 · Cơ bản / Базовый (4–7 ngày)',
+    3: 'Cấp 3 · Trung cấp / Средний (8–14 ngày)',
+    4: 'Cấp 4 · Nâng cao / Продвинутый (15–30 ngày)',
+    5: 'Cấp 5 · Cao cấp / Элитный (31–60 ngày)',
+    6: 'Cấp 6 · Chuyên sâu / Специалист (>60 ngày)'
+  };
+
+  const LEVEL_SHORT = {
+    1: 'Cấp 1 · Bắt đầu',
+    2: 'Cấp 2 · Cơ bản',
+    3: 'Cấp 3 · Trung cấp',
+    4: 'Cấp 4 · Nâng cao',
+    5: 'Cấp 5 · Cao cấp',
+    6: 'Cấp 6 · Chuyên sâu'
+  };
+
+  const SPORT_LABELS = {
+    general: '🏋️ Thể lực / ОФП',
+    football: '⚽ Đá bóng / Футбол',
+    wrestling: '🤼 Vật & Sambo / Борьба'
+  };
+
+  const levelForDays = (days) => {
+    const d = Number(days) || 0;
+    if (d <= 0) return 0;
+    if (d <= 3) return 1;
+    if (d <= 7) return 2;
+    if (d <= 14) return 3;
+    if (d <= 30) return 4;
+    if (d <= 60) return 5;
+    return 6;
+  };
+
+  const FAMILY_SVG_PRESETS = {
+    strength: { x: 62, y: 16, path: 'M58 24L46 48L70 52L62 74M56 30H88', w: 40, r: 20, n: 4 },
+    mobility: { x: 60, y: 20, path: 'M60 28V54L36 72M60 54L84 72M40 38L60 32L80 38', w: 45, r: 15, n: 3 },
+    conditioning: { x: 68, y: 14, path: 'M64 22L54 46L74 56L70 74M54 46L40 62L20 62M90 28L80 40L62 28L44 30L36 44', w: 40, r: 20, n: 5 },
+    football: { x: 66, y: 14, path: 'M62 22L54 46L78 52L90 72M54 46L40 64L24 70M46 30L62 28L82 36', w: 30, r: 30, n: 5 },
+    wrestling: { x: 56, y: 26, path: 'M54 34L44 50L70 54L82 74M44 50L26 72M34 40L56 36L82 44', w: 45, r: 20, n: 5 },
+    safety: { x: 98, y: 48, path: 'M90 53L20 68M80 55V72H98', w: 40, r: 15, n: 3 }
+  };
+
+  const SEED_CATALOG_DEFS = [
+    ['strength', [
+      ['Hít đất chuẩn / Отжимания от пола', 'Chest', 2],
+      ['Squat hẹp hông / Приседания на ширине таза', 'Quadriceps', 3],
+      ['Gánh tạ Goblet / Гоблет-приседания', 'Quadriceps', 5],
+      ['Đẩy hông Glute Bridge / Ягодичный мост', 'Glutes', 7],
+      ['Xà đơn treo / Подтягивания', 'Back', 10],
+      ['Nhấc đất Romanian / Румынская тяга', 'Hamstrings', 14],
+      ['Đẩy vai tạ / Жим гантелей над головой', 'Shoulders', 21],
+      ['Đẩy ngực tạ / Жим гантелей лёжа', 'Chest', 30],
+      ['Kéo xà ngang / Тяга верхнего блока', 'Back', 45],
+      ['Plank cơ bản nâng cao / Базовая планка', 'Core/Hips', 60]
+    ]],
+    ['mobility', [
+      ['Xoay vai / Ротация плеч', 'Shoulders', 2],
+      ['Ếch mở hông / Бабочка с наклоном', 'Adductors', 3],
+      ['Lunge xoay thân / Выпад с вращением', 'Quadriceps', 5],
+      ['Cúi lưng người / Арка на ладонях', 'Back', 7],
+      ['Mở ống chân / Растяжка голени', 'Calves', 10],
+      ['Dạng hông / Махи бедром', 'Core/Hips', 14],
+      ['Xoay cổ kiểm soát / Контрольное вращение шеи', 'Neck', 21],
+      ['Xoay hông 90/90 / Повороты 90/90', 'Core/Hips', 30],
+      ['Gập mở lưng Mèo–Bò / Кошка-корова', 'Back', 45],
+      ['Cúi chân xoay / Наклон с вращением', 'Hamstrings', 60]
+    ]],
+    ['conditioning', [
+      ['Leo cầu thang / Подъём по ступеням', 'Full body', 2],
+      ['Burpee chậm / Медленные берпи', 'Full body', 3],
+      ['Đạp xe / Велотренажёр', 'Full body', 5],
+      ['Leo núi Mountain Climber / Альпинист', 'Core/Hips', 7],
+      ['Nhảy bục thấp / Подъёмы на низкую платформу', 'Quadriceps', 10],
+      ['Chạy bước nhỏ / Бег с частым шагом', 'Calves', 14],
+      ['Nhảy dây / Скакалка', 'Calves', 21],
+      ['Chạy con thoi 10m / Челночный бег 10 м', 'Full body', 30],
+      ['Vung tạ ấm Kettlebell Swing / Мах гири', 'Glutes', 45],
+      ['Chạy leo dốc / Бег в горку', 'Hamstrings', 60]
+    ]],
+    ['football', [
+      ['Tăng tốc 10 mét / Ускорение 10 м', 'Quadriceps', 2],
+      ['Chống hãm gót Nordic / Удержание пятки', 'Hamstrings', 3],
+      ['Nâng cao gối 30m / Подъём колена 30 м', 'Quadriceps', 5],
+      ['Nhảy bật thẳng / Вертикальный прыжок', 'Calves', 7],
+      ['Đổi hướng ngang lái bóng / Боковая смена направления', 'Abductors', 10],
+      ['Chạy con thoi phản xạ / Реактивный челнок', 'Full body', 14],
+      ['Bứt tốc đổi hướng 5-10-5 / Дрилл 5-10-5', 'Adductors', 21],
+      ['Cầu hông mở chân / Мост с отведением', 'Glutes', 30],
+      ['Dead Bug xoay thân / Мёртвый жук с вращением', 'Core/Hips', 45],
+      ['Chạy lặp 15 giây / Повторные спринты 15 сек', 'Full body', 60]
+    ]],
+    ['wrestling', [
+      ['Tư thế Sprawl solo / Соло-спролл', 'Core/Hips', 2],
+      ['Cú Shot hạ trọng tâm tĩnh / Статичный заход', 'Quadriceps', 3],
+      ['Chống cổ kiểm soát / Контрольное отведение шеи', 'Neck', 5],
+      ['Tập lực nắm cầm giữ / Упражнение на хват', 'Forearms/Grip', 7],
+      ['Kéo dây kháng lực Sambo / Резистивная тяга', 'Forearms/Grip', 10],
+      ['Cầu hông bùng nổ / Борцовский мост бёдрами', 'Glutes', 14],
+      ['Giữ cầu vai – cổ / Удержание плечевого моста', 'Shoulders', 21],
+      ['Thang bậc cầu vật / Лестница борцовского моста', 'Core/Hips', 30],
+      ['Gập hông bật thoát / Рывок бедра', 'Core/Hips', 45],
+      ['Di chuyển thế thủ vật / Позиция для защиты', 'Full body', 60]
+    ]],
+    ['safety', [
+      ['Hip Hinge kiểm soát / Контрольный тазовый шарнир', 'Hamstrings', 2],
+      ['Squat không tải kiểm soát / Приседания без веса', 'Quadriceps', 3],
+      ['Plank nghiêng / Боковая планка', 'Core/Hips', 5],
+      ['Cầu nghiêng khép háng / Боковой мост', 'Adductors', 7],
+      ['Kéo giãn tĩnh cột sống / Статическое вытяжение спины', 'Back', 10],
+      ['Mở vai trên sàn / Книжка плеч', 'Shoulders', 14],
+      ['Thăng bằng một chân / Стояние на одной ноге', 'Calves', 21],
+      ['Giữ cổ tay áp tường / Удержание кистей у стены', 'Forearms/Grip', 30],
+      ['Mở ngực với dây / Растяжка груди лентой', 'Chest', 45],
+      ['Hít thở phục hồi 4–6 / Дыхание 4–6', 'Core/Hips', 60]
+    ]]
+  ];
+
+  const buildSeedExercises = () => {
+    const out = [];
+    SEED_CATALOG_DEFS.forEach(([familyKey, entries], fi) => {
+      const preset = FAMILY_SVG_PRESETS[familyKey] || FAMILY_SVG_PRESETS.strength;
+      const sportTags = familyKey === 'football'
+        ? ['football']
+        : familyKey === 'wrestling'
+          ? ['wrestling']
+          : ['general'];
+      entries.forEach(([name, primary, masteryDays], i) => {
+        const id = `seed-${String(fi * 10 + i + 1).padStart(2, '0')}`;
+        const rawSec = primary === 'Quadriceps'
+          ? ['Glutes', 'Hamstrings']
+          : primary === 'Core/Hips'
+            ? ['Back', 'Abdominals']
+            : [primary === 'Hamstrings' ? 'Glutes' : 'Core/Hips', primary === 'Shoulders' ? 'Back' : 'Chest'];
+        const secondaryMuscles = [...new Set(rawSec.filter((m) => m !== primary))].slice(0, 2);
+        const guide =
+          `• Chuẩn bị / Подготовка: Chọn bề mặt ổn định, khởi động 5–10 phút, giữ nhịp thở đều.\n` +
+          `• Thực hiện / Выполнение: Bắt đầu chậm và kiểm soát kỹ thuật trước khi tăng tốc hoặc tăng tải, không dùng đà giật.\n` +
+          `• Lỗi cần tránh / Ошибки: Làm quá nhanh mất form, nín thở lâu hoặc tăng tải khi kỹ thuật chưa vững.\n` +
+          `• An toàn / Безопасность: Dừng ngay nếu đau nhói, tê hoặc chóng mặt; động tác đối kháng vật/Sambo cần thảm mềm và HLV.\n` +
+          `• Tiến bộ / Прогрессия: Tăng 1–2 lần lặp hoặc độ khó sau 2–3 buổi giữ form chuẩn; giảm biên độ nếu cần.`;
+        out.push({
+          id,
+          name,
+          x: preset.x,
+          y: preset.y,
+          path: preset.path,
+          w: preset.w,
+          r: preset.r,
+          n: preset.n,
+          primaryMuscles: [primary],
+          secondaryMuscles,
+          masteryDays,
+          level: levelForDays(masteryDays),
+          sportTags,
+          family: familyKey,
+          guide
+        });
+      });
+    });
+    return out;
+  };
+
   const BASE_EXERCISES = [
     {
       id: 'ex-squat',
       name: 'Squat / Приседания',
       x: 62, y: 16, path: 'M58 24L46 48L70 52L62 74M56 30H88',
       w: 40, r: 20, n: 5,
+      primaryMuscles: ['Quadriceps'],
+      secondaryMuscles: ['Glutes', 'Hamstrings'],
+      masteryDays: 5,
+      level: 2,
+      sportTags: ['general', 'football', 'wrestling'],
+      family: 'strength',
       guide:
         '• Tư thế: Chân rộng ngang vai, mũi chân mở nhẹ 10–15°, lưng thẳng, ngực mở.\n' +
         '• Thực hiện: Hít vào, đẩy hông ra sau và hạ người đến khi đùi song song sàn; đầu gối mở theo hướng mũi chân.\n' +
@@ -83,6 +271,12 @@
       name: 'Hít đất / Отжимания',
       x: 95, y: 36, path: 'M87 41L20 68M80 45V74',
       w: 30, r: 30, n: 4,
+      primaryMuscles: ['Chest'],
+      secondaryMuscles: ['Shoulders', 'Core/Hips'],
+      masteryDays: 7,
+      level: 2,
+      sportTags: ['general', 'wrestling'],
+      family: 'strength',
       guide:
         '• Tư thế: Tay đặt rộng hơn vai chút, siết chặt bụng và mông tạo đường thẳng từ đầu tới gót.\n' +
         '• Thực hiện: Hít vào, hạ ngực gần chạm sàn, khuỷu tay khép góc ~45° so với thân.\n' +
@@ -93,6 +287,12 @@
       name: 'Plank / Планка',
       x: 98, y: 48, path: 'M90 53L20 68M80 55V72H98',
       w: 45, r: 15, n: 4,
+      primaryMuscles: ['Core/Hips'],
+      secondaryMuscles: ['Shoulders', 'Back'],
+      masteryDays: 3,
+      level: 1,
+      sportTags: ['general', 'football', 'wrestling'],
+      family: 'strength',
       guide:
         '• Tư thế: Chống khuỷu tay ngay dưới vai, cẳng tay song song, mắt nhìn xuống sàn.\n' +
         '• Giữ form: Siết cơ bụng, mông và đùi; tuyệt đối không võng thắt lưng hay nhô mông quá cao.\n' +
@@ -103,6 +303,12 @@
       name: 'Chùng chân / Выпады',
       x: 60, y: 12, path: 'M60 20V46L84 50V74M60 46L44 66L22 72',
       w: 40, r: 20, n: 4,
+      primaryMuscles: ['Quadriceps'],
+      secondaryMuscles: ['Glutes', 'Hamstrings'],
+      masteryDays: 7,
+      level: 2,
+      sportTags: ['general', 'football', 'wrestling'],
+      family: 'strength',
       guide:
         '• Tư thế: Đứng thẳng, bước một chân lên trước dài vừa phải, giữ thân trên thẳng.\n' +
         '• Thực hiện: Hít vào, hạ thẳng hông xuống đến khi hai gối tạo góc ~90°, gối sau gần chạm sàn.\n' +
@@ -113,6 +319,12 @@
       name: 'Gập bụng / Скручивания',
       x: 40, y: 34, path: 'M45 41L66 70L86 46L100 74M50 47L76 52',
       w: 30, r: 15, n: 5,
+      primaryMuscles: ['Core/Hips'],
+      secondaryMuscles: ['Abdominals'],
+      masteryDays: 3,
+      level: 1,
+      sportTags: ['general'],
+      family: 'strength',
       guide:
         '• Tư thế: Nằm ngửa, co gối bàn chân đặt trên sàn, tay đặt nhẹ sau tai (không kéo cổ).\n' +
         '• Thực hiện: Thở ra, cuộn vai và lưng trên rời sàn bằng cơ bụng, giữ cằm tách nhẹ ngực.\n' +
@@ -123,6 +335,12 @@
       name: 'Bật dang tay chân / Джампинг джек',
       x: 60, y: 14, path: 'M60 22V48L40 74M60 48L80 74M36 10L60 28L84 10',
       w: 30, r: 15, n: 6,
+      primaryMuscles: ['Full body'],
+      secondaryMuscles: ['Calves', 'Shoulders'],
+      masteryDays: 2,
+      level: 1,
+      sportTags: ['general', 'football'],
+      family: 'conditioning',
       guide:
         '• Tư thế: Đứng thẳng, hai chân khép, tay xuôi theo thân.\n' +
         '• Thực hiện: Bật nhẹ tách hai chân rộng hơn vai đồng thời vung hai tay qua đầu; bật thu về nhịp đều.\n' +
@@ -133,6 +351,12 @@
       name: 'Xoạc ngang / Поперечный шпагат',
       x: 60, y: 24, path: 'M60 32V64L12 74M60 64L108 74M42 70L60 40L78 70',
       w: 60, r: 15, n: 4,
+      primaryMuscles: ['Adductors'],
+      secondaryMuscles: ['Hamstrings', 'Core/Hips'],
+      masteryDays: 60,
+      level: 5,
+      sportTags: ['general', 'wrestling'],
+      family: 'mobility',
       guide:
         '• Làm nóng: Luôn xoay hông và làm nóng 5 phút trước khi ép.\n' +
         '• Thực hiện: Trượt đều hai chân sang ngang, chống tay phía trước đỡ trọng lượng, giữ hông ngang hàng hai gót.\n' +
@@ -143,11 +367,18 @@
       name: 'Chạy tại chỗ / Бег на месте',
       x: 68, y: 14, path: 'M64 22L54 46L74 56L70 74M54 46L40 62L20 62M90 28L80 40L62 28L44 30L36 44',
       w: 60, r: 30, n: 5,
+      primaryMuscles: ['Full body'],
+      secondaryMuscles: ['Calves', 'Quadriceps'],
+      masteryDays: 2,
+      level: 1,
+      sportTags: ['general', 'football'],
+      family: 'conditioning',
       guide:
         '• Tư thế: Thân hơi đổ nhẹ về trước, vai thả lỏng, khuỷu tay gập 90° đánh nhịp tự nhiên.\n' +
         '• Thực hiện: Nhấc gối nhịp nhanh, tiếp đất nhẹ nhàng bằng phần giữa/trước bàn chân.\n' +
         '• Hô hấp: Giữ nhịp thở đều 2 nhịp hít – 2 nhịp thở. / Лёгкий шаг, активная работа рук.'
-    }
+    },
+    ...buildSeedExercises()
   ];
 
   // Từ điển tên tiếng Anh cho bài tập & chương trình mặc định (hỗ trợ đọc TTS)
@@ -329,6 +560,94 @@
       content:
         '• Dấu hiệu cảnh báo / Признаки переутомления: Nhịp tim lúc mới ngủ dậy tăng cao bất thường, đau nhức khớp kéo dài >3 ngày, khó ngủ, mệt mỏi và tụt mức tạ/pace liên tiếp.\n' +
         '• Cách xử lý / Что делать: Thực hiện tuần giảm tải (Deload) sau mỗi 4–6 tuần tập nặng bằng cách giảm 30–50% số hiệp hoặc cường độ nhưng vẫn giữ thói quen vận động nhẹ.'
+    },
+    {
+      id: 'kb-pro-physiology',
+      category: 'muscles',
+      title: 'Sinh lý vận động & thích nghi / Физиология упражнения',
+      tags: ['Sinh lý', 'Tim mạch', 'Sức mạnh', 'Chuyên gia'],
+      source: 'Kiến thức chuyên gia / Эксперт',
+      content:
+        '• Nguyên lý thích nghi / Адаптация: Lực bền, sức mạnh và sức bền tim mạch đều phản ứng với tải lặp lại có kiểm soát. Cơ tăng cường trong giai đoạn nghỉ; tim mạch tiến bộ tốt nhất khi kết hợp tập hiếu khí vừa phải và nâng tải xen kẽ.\n' +
+        '• Thực hành / Практика:\n' +
+        '  – Giữ nỗ lực vừa phải ở phần lớn buổi tập để duy trì kỹ thuật chuẩn.\n' +
+        '  – Thở đều, không nín thở kéo dài nếu không áp dụng kỹ thuật gồng chuyên sâu.\n' +
+        '  – Nghỉ đủ giữa hiệp để chất lượng động tác không suy giảm.'
+    },
+    {
+      id: 'kb-pro-overload',
+      category: 'exercises',
+      title: 'Nguyên tắc tăng tải tiến bộ / Прогрессивная перегрузка',
+      tags: ['Tăng tải', 'Lộ trình', 'Chuyên gia'],
+      source: 'Kiến thức chuyên gia / Эксперт',
+      content:
+        '• Quy tắc cốt lõi / Главное правило: Chỉ tăng MỘT biến số tại một thời điểm (số lần lặp, số hiệp, thời gian giữ, độ khó kỹ thuật hoặc mức tạ). Nếu kỹ thuật hoặc giấc ngủ xấu đi, giữ nguyên hoặc giảm tải.\n' +
+        '• Thực hành / Практика:\n' +
+        '  – Duy trì 2–3 buổi ổn định chuẩn form trước khi tăng mức khó.\n' +
+        '  – Chỉ cần tăng thêm 1–2 lần lặp hoặc 2–5% tải mỗi chu kỳ là đủ hiệu quả.\n' +
+        '  – Tăng tải không đồng nghĩa với đau khớp hay kiệt sức.'
+    },
+    {
+      id: 'kb-pro-warmup',
+      category: 'exercises',
+      title: 'Khởi động động & giãn cơ thông minh / Разминка и растяжка',
+      tags: ['Khởi động', 'Giãn cơ', 'Mobility', 'Chuyên gia'],
+      source: 'Kiến thức chuyên gia / Эксперт',
+      content:
+        '• Trước buổi tập / До тренировки: Khởi động 5–10 phút làm nóng toàn thân + 3–5 phút mô phỏng động tác chính của buổi tập ở cường độ nhẹ (ưu tiên giãn động, không ép giãn tĩnh quá sâu trước lúc phát lực).\n' +
+        '• Sau buổi tập / После тренировки: Hạ nhiệt 5 phút và giãn tĩnh nhẹ nhàng các nhóm cơ vừa làm việc.\n' +
+        '• An toàn / Безопасность: Dừng ngay nếu xuất hiện cảm giác đau nhói, kéo rát bất thường hoặc tê.'
+    },
+    {
+      id: 'kb-pro-nutrition',
+      category: 'recovery',
+      title: 'Dinh dưỡng thể thao thực chiến / Спортивное питание',
+      tags: ['Dinh dưỡng', 'Carb', 'Protein', 'Nước'],
+      source: 'Kiến thức chuyên gia / Эксперт',
+      content:
+        '• Cân bằng đa lượng / Баланс: Bữa chính đầy đủ tinh bột (năng lượng), đạm (tái tạo cơ) và chất béo tốt hỗ trợ hấp thụ và phục hồi bền vững.\n' +
+        '• Thời điểm / Режим:\n' +
+        '  – Ăn bữa chính trước buổi tập nặng 2–3 giờ; tránh thử thức ăn lạ ngay trước buổi tập cường độ cao.\n' +
+        '  – Bù nước theo cơn khát và mức độ đổ mồ hôi, tiếp tục bù nước dần sau khi tập xong.'
+    },
+    {
+      id: 'kb-pro-sleep',
+      category: 'recovery',
+      title: 'Giấc ngủ & điều tiết hệ thần kinh / Сон и восстановление',
+      tags: ['Giấc ngủ', 'Thần kinh cơ', 'Phục hồi'],
+      source: 'Kiến thức chuyên gia / Эксперт',
+      content:
+        '• Vai trò / Роль: Ngủ đều giờ giúp tối ưu kết nối thần kinh – cơ, củng cố trí nhớ vận động (kỹ thuật vật, cảm giác bóng) và cân bằng cảm nhận mệt mỏi.\n' +
+        '• Thực hành / Практика:\n' +
+        '  – Duy trì giờ ngủ và giờ thức ổn định.\n' +
+        '  – Sau buổi tập nặng nên xen kẽ 1–2 ngày kiểm soát cường độ nhẹ hơn.\n' +
+        '  – Khi cảm thấy ì ạch, phản xạ chậm hoặc hiệu suất tụt liên tiếp, hãy nghỉ hoặc giảm tải thay vì cố ép.'
+    },
+    {
+      id: 'kb-pro-football-safety',
+      category: 'exercises',
+      title: 'Phòng tránh chấn thương bóng đá / Профилактика травм в футболе',
+      tags: ['Đá bóng', 'Gân kheo', 'Khép háng', 'Cổ chân', 'Gối'],
+      source: 'Kiến thức chuyên gia / Эксперт',
+      content:
+        '• Trọng tâm bảo vệ / Ключевые зоны: Bật nhảy, phanh gấp đổi hướng và chạy nước rút lặp lại tạo áp lực lớn lên cổ chân, dây chằng gối, gân kheo và nhóm cơ khép háng.\n' +
+        '• Thực hành / Практика:\n' +
+        '  – Luyện tiếp đất êm, gối thẳng trục mũi chân trước khi tăng độ cao bật nhảy.\n' +
+        '  – Bổ trợ dần bắp chân, gân kheo (Nordic hamstring) và cơ khép háng (Cầu nghiêng).\n' +
+        '  – Dừng ngay nếu xuất hiện cơn đau mới ở cổ chân, đầu gối, gân kheo hoặc vùng háng.'
+    },
+    {
+      id: 'kb-pro-wrestling-safety',
+      category: 'exercises',
+      title: 'An toàn tập Vật & Sambo / Безопасность в борьбе и Самбо',
+      tags: ['Sambo', 'Vật', 'Cổ', 'Khớp', 'An toàn'],
+      source: 'Kiến thức chuyên gia / Эксперт',
+      content:
+        '• Nguyên tắc tập luyện / Принципы: Ưu tiên làm chủ các động tác solo (Sprawl, Shot, cầu hông, lực nắm); chỉ tập đối kháng với bạn tập trên thảm mềm, không gian đủ rộng và dưới sự giám sát của HLV.\n' +
+        '• Thực hành / Практика:\n' +
+        '  – Vỗ thảm (tap) sớm ngay khi cảm thấy khó chịu ở khớp.\n' +
+        '  – Không giật ép cổ đột ngột hoặc vặn xoắn khớp gối quá biên độ.\n' +
+        '  – Ngừng tập và nghỉ ngơi ngay nếu bị choáng, đau đầu hoặc mất kiểm soát.'
     }
   ];
 
@@ -405,8 +724,40 @@
         { exId: 'ex-split', name: 'Giãn xoạc nhẹ / Лёгкий шпагат', work: 60, rest: 15, rounds: 4 },
         { exId: 'ex-plank', name: 'Plank thư giãn / Планка', work: 40, rest: 20, rounds: 3 }
       ]
+    },
+    {
+      id: 'rt-football-pro',
+      name: '⚽ Bổ trợ Đá bóng – Tốc độ & Phòng ngừa / Футбол – Скорость',
+      desc: 'Khởi động, tăng tốc 10m, đổi hướng 5-10-5, bật nhảy, chống hãm gót gân kheo và hít thở phục hồi.',
+      estMin: 60,
+      outdoorSec: 3600,
+      isDefault: true,
+      steps: [
+        { exId: 'seed-31', name: 'Tăng tốc 10 mét / Ускорение 10 м', work: 20, rest: 40, rounds: 6 },
+        { exId: 'seed-37', name: 'Bứt tốc đổi hướng 5-10-5 / Дрилл 5-10-5', work: 25, rest: 45, rounds: 6 },
+        { exId: 'seed-34', name: 'Nhảy bật thẳng / Вертикальный прыжок', work: 25, rest: 35, rounds: 4 },
+        { exId: 'seed-32', name: 'Chống hãm gót Nordic / Удержание пятки', work: 30, rest: 30, rounds: 3 },
+        { exId: 'seed-60', name: 'Hít thở phục hồi 4–6 / Дыхание 4–6', work: 60, rest: 15, rounds: 3 }
+      ]
+    },
+    {
+      id: 'rt-sambo-pro',
+      name: '🤼 Bổ trợ Vật/Sambo – Hông, Cổ & Lực nắm / Борьба – Кор и хват',
+      desc: 'Sprawl solo, cú Shot hạ trọng tâm, kéo dây lực nắm, cầu hông và Plank nghiêng bảo vệ cổ/khớp.',
+      estMin: 55,
+      outdoorSec: 3300,
+      isDefault: true,
+      steps: [
+        { exId: 'seed-41', name: 'Tư thế Sprawl solo / Соло-спролл', work: 35, rest: 25, rounds: 5 },
+        { exId: 'seed-42', name: 'Cú Shot hạ trọng tâm tĩnh / Статичный заход', work: 35, rest: 25, rounds: 5 },
+        { exId: 'seed-45', name: 'Kéo dây kháng lực Sambo / Резистивная тяга', work: 40, rest: 20, rounds: 4 },
+        { exId: 'seed-46', name: 'Cầu hông bùng nổ / Борцовский мост бёдрами', work: 40, rest: 20, rounds: 4 },
+        { exId: 'seed-53', name: 'Plank nghiêng / Боковая планка', work: 30, rest: 15, rounds: 4 }
+      ]
     }
   ];
+
+  const AUTO_APPEND_ROUTINE_IDS = ['rt-football-pro', 'rt-sambo-pro'];
 
   const DEFAULT_SCHEDULE = {
     1: 'rt-mon-legs-run',
@@ -554,7 +905,15 @@
             }))
         }))
         .filter((r) => r.steps.length > 0);
-      return valid.length ? valid : cloneObj(DEFAULT_ROUTINES);
+      if (!valid.length) return cloneObj(DEFAULT_ROUTINES);
+      const existingIds = new Set(valid.map((r) => r.id));
+      AUTO_APPEND_ROUTINE_IDS.forEach((defId) => {
+        if (!existingIds.has(defId)) {
+          const defRt = DEFAULT_ROUTINES.find((d) => d.id === defId);
+          if (defRt) valid.push(cloneObj(defRt));
+        }
+      });
+      return valid;
     },
 
     sanitizeLogs(rawLogs) {
@@ -1654,6 +2013,11 @@
     activeSingleEx: null,
     activeVisualExId: null,
     exEditingId: null,
+    libSearchQuery: '',
+    libMuscleFilter: '',
+    libLevelFilter: '',
+    libSportFilter: '',
+    libSortAsc: true,
     kbCategoryFilter: 'all',
     kbSearchQuery: '',
     kbEditingId: null,
@@ -1717,6 +2081,25 @@
       this.activeVisualExId = ex.id;
       const guideText = (ex.guide || '').trim();
       $('clock-guide-title').textContent = `📖 Cách thực hiện / Техника: ${ex.name}`;
+      const metaEl = $('clock-guide-meta');
+      if (metaEl) {
+        const chips = [];
+        const lvl = ex.level || levelForDays(ex.masteryDays);
+        if (lvl > 0) {
+          chips.push(`<span class="ex-level-pill">${LEVEL_SHORT[lvl] || `Cấp ${lvl}`}${ex.masteryDays ? ` · ~${ex.masteryDays} ngày` : ''}</span>`);
+        }
+        (ex.sportTags || []).filter((s) => s !== 'general').forEach((s) => {
+          if (SPORT_LABELS[s]) chips.push(`<span class="ex-sport-pill">${SPORT_LABELS[s]}</span>`);
+        });
+        (ex.primaryMuscles || []).forEach((m) => {
+          chips.push(`<span class="ex-muscle-tag is-primary">Chính: ${MUSCLE_LABELS[m] || m}</span>`);
+        });
+        (ex.secondaryMuscles || []).forEach((m) => {
+          chips.push(`<span class="ex-muscle-tag">Phụ: ${MUSCLE_LABELS[m] || m}</span>`);
+        });
+        metaEl.innerHTML = chips.join('');
+        metaEl.hidden = chips.length === 0;
+      }
       $('clock-guide-text').textContent = guideText || 'Chưa có hướng dẫn chi tiết. Bấm "✎ Sửa hướng dẫn" để thêm cách thực hiện động tác. / Пока нет инструкции.';
       card.hidden = false;
     },
@@ -1964,11 +2347,103 @@
       );
     },
 
+    populateLibraryFilters() {
+      const muscleSel = $('lib-muscle-filter');
+      const levelSel = $('lib-level-filter');
+      if (!muscleSel || !levelSel) return;
+      const prevMuscle = muscleSel.value || this.libMuscleFilter || '';
+      const prevLevel = levelSel.value || this.libLevelFilter || '';
+      const all = this.getAllExercises();
+      const muscleSet = new Set();
+      all.forEach((ex) => {
+        (ex.primaryMuscles || []).forEach((m) => { if (m && m !== 'Unclassified') muscleSet.add(m); });
+        (ex.secondaryMuscles || []).forEach((m) => { if (m && m !== 'Unclassified') muscleSet.add(m); });
+      });
+      const mOpts = ['<option value="">Tất cả nhóm cơ / Все мышцы</option>'];
+      [...muscleSet].sort().forEach((m) => {
+        mOpts.push(`<option value="${m}">${MUSCLE_LABELS[m] || m}</option>`);
+      });
+      muscleSel.innerHTML = mOpts.join('');
+      muscleSel.value = prevMuscle;
+
+      const lOpts = ['<option value="">Tất cả cấp độ / Все уровни</option>'];
+      [1, 2, 3, 4, 5, 6].forEach((lvl) => {
+        lOpts.push(`<option value="${lvl}">${LEVEL_LABELS[lvl]}</option>`);
+      });
+      levelSel.innerHTML = lOpts.join('');
+      levelSel.value = prevLevel;
+    },
+
     renderLibrary() {
       const all = this.getAllExercises();
+      const q = (this.libSearchQuery || '').trim().toLowerCase();
+      const muscle = this.libMuscleFilter || '';
+      const level = this.libLevelFilter ? Number(this.libLevelFilter) : 0;
+      const sport = this.libSportFilter || '';
+
+      let filtered = all.filter((ex) => {
+        const muscles = [...(ex.primaryMuscles || []), ...(ex.secondaryMuscles || [])];
+        if (muscle && !muscles.includes(muscle)) return false;
+        const exLvl = ex.level || levelForDays(ex.masteryDays);
+        if (level && exLvl !== level) return false;
+        if (sport) {
+          const tags = ex.sportTags || ['general'];
+          if (!tags.includes(sport)) return false;
+        }
+        if (q) {
+          const hay = [
+            ex.name || '',
+            ex.guide || '',
+            ...muscles.map((m) => `${m} ${MUSCLE_LABELS[m] || ''}`)
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        const ad = Number(a.masteryDays) > 0 ? Number(a.masteryDays) : Infinity;
+        const bd = Number(b.masteryDays) > 0 ? Number(b.masteryDays) : Infinity;
+        if (ad === bd) return (a.name || '').localeCompare(b.name || '');
+        return (ad - bd) * (this.libSortAsc ? 1 : -1);
+      });
+
+      const countEl = $('lib-count');
+      if (countEl) {
+        countEl.textContent = `Hiển thị ${filtered.length} / ${all.length} bài tập / упражнений`;
+      }
+
+      if (!filtered.length) {
+        const empty = document.createElement('p');
+        empty.className = 'muted small';
+        empty.style.gridColumn = '1 / -1';
+        empty.textContent = 'Không tìm thấy bài tập phù hợp bộ lọc. / Упражнения не найдены.';
+        $('lib').replaceChildren(empty);
+        return;
+      }
+
       $('lib').replaceChildren(
-        ...all.map((ex) => {
+        ...filtered.map((ex) => {
           const fig = document.createElement('figure');
+
+          const metaTop = document.createElement('div');
+          metaTop.className = 'ex-meta-top';
+          const exLvl = ex.level || levelForDays(ex.masteryDays);
+          if (exLvl > 0) {
+            const lvlSpan = document.createElement('span');
+            lvlSpan.className = 'ex-level-pill';
+            lvlSpan.textContent = LEVEL_SHORT[exLvl] || `Cấp ${exLvl}`;
+            metaTop.append(lvlSpan);
+          }
+          const sportTag = (ex.sportTags || []).find((s) => s === 'football' || s === 'wrestling');
+          if (sportTag) {
+            const spSpan = document.createElement('span');
+            spSpan.className = 'ex-sport-pill';
+            spSpan.textContent = sportTag === 'football' ? '⚽ Đá bóng' : '🤼 Vật/Sambo';
+            metaTop.append(spSpan);
+          }
+          if (metaTop.childNodes.length) fig.append(metaTop);
+
           const chooseBtn = document.createElement('button');
           chooseBtn.type = 'button';
           chooseBtn.textContent = ex.name;
@@ -1984,6 +2459,33 @@
           };
 
           fig.append(this.renderArtwork(ex), chooseBtn);
+
+          const pMuscles = ex.primaryMuscles || [];
+          const sMuscles = ex.secondaryMuscles || [];
+          if (pMuscles.length || sMuscles.length) {
+            const mWrap = document.createElement('div');
+            mWrap.className = 'ex-muscles';
+            pMuscles.forEach((m) => {
+              const t = document.createElement('span');
+              t.className = 'ex-muscle-tag is-primary';
+              t.textContent = (MUSCLE_LABELS[m] || m).split('/')[0].trim();
+              mWrap.append(t);
+            });
+            sMuscles.slice(0, 2).forEach((m) => {
+              const t = document.createElement('span');
+              t.className = 'ex-muscle-tag';
+              t.textContent = (MUSCLE_LABELS[m] || m).split('/')[0].trim();
+              mWrap.append(t);
+            });
+            fig.append(mWrap);
+          }
+
+          if (ex.masteryDays) {
+            const dFoot = document.createElement('span');
+            dFoot.className = 'ex-days-foot';
+            dFoot.textContent = `⏱ ~${ex.masteryDays} ngày thành thạo`;
+            fig.append(dFoot);
+          }
 
           if (ex.guide && ex.guide.trim()) {
             const gb = document.createElement('span');
@@ -2396,6 +2898,7 @@
       this.renderBuilderSelects();
       this.renderDraftSteps();
       this.renderPresets();
+      this.populateLibraryFilters();
       this.renderLibrary();
       this.renderScheduleEditor();
       this.renderKnowledge();
@@ -3225,6 +3728,44 @@
         Timer.swTick();
       }
     };
+
+    // Exercise Library Filters (Search, Muscle, Mastery Level, Sport, Sort)
+    const libSearch = $('lib-search');
+    if (libSearch) {
+      libSearch.oninput = (e) => {
+        UI.libSearchQuery = e.target.value;
+        UI.renderLibrary();
+      };
+    }
+    const libMuscle = $('lib-muscle-filter');
+    if (libMuscle) {
+      libMuscle.onchange = (e) => {
+        UI.libMuscleFilter = e.target.value;
+        UI.renderLibrary();
+      };
+    }
+    const libLevel = $('lib-level-filter');
+    if (libLevel) {
+      libLevel.onchange = (e) => {
+        UI.libLevelFilter = e.target.value;
+        UI.renderLibrary();
+      };
+    }
+    const libSport = $('lib-sport-filter');
+    if (libSport) {
+      libSport.onchange = (e) => {
+        UI.libSportFilter = e.target.value;
+        UI.renderLibrary();
+      };
+    }
+    const libSortBtn = $('lib-sort-btn');
+    if (libSortBtn) {
+      libSortBtn.onclick = () => {
+        UI.libSortAsc = !UI.libSortAsc;
+        libSortBtn.textContent = UI.libSortAsc ? '⏱ Dễ → Khó ↑' : '⏱ Khó → Dễ ↓';
+        UI.renderLibrary();
+      };
+    }
 
     // Exercise Form: Add new OR Edit existing (both default & custom) with Execution Guide
     $('btn-open-ex-form').onclick = () => {
