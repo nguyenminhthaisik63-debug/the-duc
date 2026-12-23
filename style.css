@@ -878,10 +878,18 @@ input[readonly] {
   gap: 6px;
 }
 
-.exercise-grid svg, .exercise-grid img {
+.exercise-grid svg {
   width: 100%;
   height: 82px;
   object-fit: contain;
+}
+
+.exercise-grid img {
+  width: 100%;
+  height: 112px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--bg-surface);
 }
 
 .exercise-grid button {

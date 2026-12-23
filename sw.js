@@ -1,4 +1,4 @@
-const APP_VERSION = 'v10';
+const APP_VERSION = 'v11';
 const CACHE_NAME = `suc-khoe-pwa-${APP_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -64,6 +64,21 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
+  if (url.origin === 'https://raw.githubusercontent.com' && url.pathname.includes('/free-exercise-db/')) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        });
+      })
+    );
+    return;
+  }
   if (url.origin !== self.location.origin) return;
 
   if (isMetadataOrIcon(url.pathname)) {

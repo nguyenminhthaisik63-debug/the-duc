@@ -381,6 +381,78 @@
     ...buildSeedExercises()
   ];
 
+  const EXERCISE_IMG_BASE = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
+  const EXERCISE_IMG_MAP = {
+    'ex-squat': 'Bodyweight_Squat/0.jpg',
+    'ex-pushup': 'Pushups/0.jpg',
+    'ex-plank': 'Plank/0.jpg',
+    'ex-lunge': 'Bodyweight_Walking_Lunge/0.jpg',
+    'ex-crunch': 'Crunches/0.jpg',
+    'ex-jack': 'Star_Jump/0.jpg',
+    'ex-split': 'Intermediate_Groin_Stretch/0.jpg',
+    'ex-run': 'Jogging_Treadmill/0.jpg',
+    'seed-01': 'Pushups/0.jpg',
+    'seed-02': 'Bodyweight_Squat/0.jpg',
+    'seed-03': 'Goblet_Squat/0.jpg',
+    'seed-04': 'Barbell_Glute_Bridge/0.jpg',
+    'seed-05': 'Pullups/0.jpg',
+    'seed-06': 'Romanian_Deadlift/0.jpg',
+    'seed-07': 'Dumbbell_Shoulder_Press/0.jpg',
+    'seed-08': 'Dumbbell_Bench_Press/0.jpg',
+    'seed-09': 'Wide-Grip_Lat_Pulldown/0.jpg',
+    'seed-10': 'Plank/0.jpg',
+    'seed-11': 'Arm_Circles/0.jpg',
+    'seed-12': 'Groin_and_Back_Stretch/0.jpg',
+    'seed-13': 'Worlds_Greatest_Stretch/0.jpg',
+    'seed-14': 'Cat_Stretch/0.jpg',
+    'seed-15': 'Calf_Stretch_Elbows_Against_Wall/0.jpg',
+    'seed-16': 'Hip_Circles_prone/0.jpg',
+    'seed-17': 'Isometric_Neck_Exercise_-_Front_And_Back/0.jpg',
+    'seed-18': '90_90_Hamstring/0.jpg',
+    'seed-19': 'Cat_Stretch/1.jpg',
+    'seed-20': 'Hamstring_Stretch/0.jpg',
+    'seed-21': 'Stairmaster/0.jpg',
+    'seed-22': 'Freehand_Jump_Squat/0.jpg',
+    'seed-23': 'Bicycling/0.jpg',
+    'seed-24': 'Mountain_Climbers/0.jpg',
+    'seed-25': 'Box_Jump_Multiple_Response/0.jpg',
+    'seed-26': 'Running_Treadmill/0.jpg',
+    'seed-27': 'Rope_Jumping/0.jpg',
+    'seed-28': 'Lateral_Cone_Hops/0.jpg',
+    'seed-29': 'One-Arm_Kettlebell_Swings/0.jpg',
+    'seed-30': 'Trail_Running_Walking/0.jpg',
+    'seed-31': 'Bench_Sprint/0.jpg',
+    'seed-32': 'Natural_Glute_Ham_Raise/0.jpg',
+    'seed-33': 'Knee_Tuck_Jump/0.jpg',
+    'seed-34': 'Rocket_Jump/0.jpg',
+    'seed-35': 'Lateral_Bound/0.jpg',
+    'seed-36': 'Quick_Leap/0.jpg',
+    'seed-37': 'Single-Cone_Sprint_Drill/0.jpg',
+    'seed-38': 'Single_Leg_Glute_Bridge/0.jpg',
+    'seed-39': 'Dead_Bug/0.jpg',
+    'seed-40': 'Lunge_Sprint/0.jpg',
+    'seed-41': 'Groiners/0.jpg',
+    'seed-42': 'Barbell_Lunge/0.jpg',
+    'seed-43': 'Lying_Face_Down_Plate_Neck_Resistance/0.jpg',
+    'seed-44': 'Farmers_Walk/0.jpg',
+    'seed-45': 'Band_Pull_Apart/0.jpg',
+    'seed-46': 'Butt_Lift_Bridge/0.jpg',
+    'seed-47': 'Isometric_Neck_Exercise_-_Sides/0.jpg',
+    'seed-48': 'London_Bridges/0.jpg',
+    'seed-49': 'Barbell_Hip_Thrust/0.jpg',
+    'seed-50': 'Chest_Push_from_3_point_stance/0.jpg',
+    'seed-51': 'Good_Morning/0.jpg',
+    'seed-52': 'Bodyweight_Squat/1.jpg',
+    'seed-53': 'Side_Bridge/0.jpg',
+    'seed-54': 'Adductor_Groin/0.jpg',
+    'seed-55': 'Childs_Pose/0.jpg',
+    'seed-56': 'Shoulder_Stretch/0.jpg',
+    'seed-57': 'Balance_Board/0.jpg',
+    'seed-58': 'Wrist_Circles/0.jpg',
+    'seed-59': 'Behind_Head_Chest_Stretch/0.jpg',
+    'seed-60': 'Stomach_Vacuum/0.jpg'
+  };
+
   // Từ điển tên tiếng Anh cho bài tập & chương trình mặc định (hỗ trợ đọc TTS)
   const EN_EXERCISE_MAP = {
     'ex-squat': 'Squats',
@@ -2056,18 +2128,35 @@
       return [...mergedBase, ...customs];
     },
 
-    renderArtwork(ex) {
-      if (ex.img) {
-        const img = new Image();
-        img.src = ex.img;
-        img.alt = ex.name;
-        return img;
-      }
+    buildFallbackSvg(ex) {
       const wrap = document.createElement('div');
       wrap.innerHTML = ex.x
         ? `<svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="${ex.x}" cy="${ex.y}" r="7"/><path d="${ex.path}"/></svg>`
         : '<svg viewBox="0 0 120 80" aria-hidden="true"></svg>';
       return wrap.firstChild;
+    },
+
+    renderArtwork(ex) {
+      const defaultRemote = ex.id && EXERCISE_IMG_MAP[ex.id]
+        ? EXERCISE_IMG_BASE + EXERCISE_IMG_MAP[ex.id]
+        : '';
+      const src = ex.img || defaultRemote;
+      if (src) {
+        const img = new Image();
+        img.src = src;
+        img.alt = ex.name;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.referrerPolicy = 'no-referrer';
+        img.onerror = () => {
+          img.onerror = null;
+          if (img.parentNode) {
+            img.replaceWith(this.buildFallbackSvg(ex));
+          }
+        };
+        return img;
+      }
+      return this.buildFallbackSvg(ex);
     },
 
     showExerciseGuide(ex) {
