@@ -1381,3 +1381,193 @@ code {
   gap: 6px;
   margin-bottom: var(--sp-2);
 }
+
+/* =========================================================
+   HUMAN BODY MUSCLE STRENGTH MAP (WARM COLOR SCALE)
+   ========================================================= */
+.body-map-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-2);
+  margin: var(--sp-3) 0 var(--sp-2);
+}
+
+.body-svg-card {
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--rad-sm);
+  padding: var(--sp-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.body-view-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  margin-bottom: 4px;
+}
+
+.body-svg {
+  width: 100%;
+  max-width: 170px;
+  height: auto;
+  display: block;
+}
+
+.body-base {
+  fill: var(--bg-surface);
+  stroke: var(--border-subtle);
+  stroke-width: 2;
+}
+
+.muscle-zone {
+  cursor: pointer;
+  outline: none;
+}
+
+.muscle-zone path {
+  fill: #4b5563;
+  stroke: rgba(15, 23, 42, 0.55);
+  stroke-width: 1.5;
+  transition: fill 0.25s ease, filter 0.2s ease, stroke-width 0.2s ease;
+}
+
+.muscle-zone:hover path,
+.muscle-zone:focus-visible path {
+  filter: brightness(1.15);
+  stroke: #ffffff;
+  stroke-width: 2.2;
+}
+
+.muscle-zone.is-selected path {
+  stroke: #ffffff;
+  stroke-width: 2.8;
+  filter: drop-shadow(0 0 4px rgba(249, 115, 22, 0.75));
+}
+
+.body-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 12px;
+  margin: var(--sp-2) 0 var(--sp-3);
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+
+.legend-item i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.muscle-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: var(--sp-3);
+}
+
+.muscle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 5px 10px;
+  border-radius: var(--rad-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-alt);
+  color: var(--ink-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.muscle-pill.is-active {
+  border-color: var(--accent-primary);
+  background: var(--accent-soft);
+}
+
+.muscle-pill-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.muscle-test-panel {
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--rad-sm);
+  padding: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.muscle-test-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.muscle-test-head h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.muscle-tier-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: var(--rad-pill);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.test-ex-row {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--rad-sm);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.test-ex-title {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.test-ex-meta {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+}
+
+.test-ex-input-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.test-ex-ratio {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent-primary);
+}

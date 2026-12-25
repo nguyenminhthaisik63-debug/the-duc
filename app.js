@@ -1079,6 +1079,154 @@
     0: 'rt-recovery'
   };
 
+  const MUSCLE_BENCHMARKS = [
+    {
+      id: 'neck',
+      name: 'Cổ & Cầu vai / Шея',
+      short: 'Cổ',
+      tests: [
+        { id: 'neck-hold', name: 'Nâng đầu giữ tĩnh (nằm ngửa) / Удержание головы', unit: 'giây', avg: 40, how: 'Nằm ngửa, nhấc đầu cách sàn 3 cm, giữ cằm hơi thu tới khi mỏi.' },
+        { id: 'neck-iso', name: 'Chống cổ tĩnh 4 hướng / Изометрия шеи', unit: 'giây', avg: 30, how: 'Tổng thời gian giữ ổn định mỗi hướng (trước/sau/trái/phải) ở lực vừa.' }
+      ]
+    },
+    {
+      id: 'shoulders',
+      name: 'Vai / Плечи',
+      short: 'Vai',
+      tests: [
+        { id: 'sh-pike', name: 'Hít đất chúi đầu (Pike Push-up) / Отжимания углом', unit: 'lần', avg: 10, how: 'Số lần thực hiện chuẩn liên tục trong 1 hiệp, đầu chạm nhẹ gần sàn.' },
+        { id: 'sh-wall-hs', name: 'Giữ trồng chuối tựa tường / Стойка у стены', unit: 'giây', avg: 20, how: 'Thời gian giữ thân thẳng ổn định (tựa tường) tối đa trong 1 lần.' }
+      ]
+    },
+    {
+      id: 'chest',
+      name: 'Ngực / Грудь',
+      short: 'Ngực',
+      tests: [
+        { id: 'ch-pushup', name: 'Hít đất chuẩn liên tục / Отжимания от пола', unit: 'lần', avg: 20, how: 'Số lần hít đất ngực gần chạm sàn, lưng thẳng, khuỷu khép 45° trong 1 hiệp.' },
+        { id: 'ch-wide', name: 'Hít đất chậm (3 giây hạ) / Медленные отжимания', unit: 'lần', avg: 12, how: 'Hạ xuống 3 giây, đẩy dứt khoát; đo sức bền và kiểm soát cơ ngực.' }
+      ]
+    },
+    {
+      id: 'back',
+      name: 'Lưng & Xô / Спина',
+      short: 'Lưng',
+      tests: [
+        { id: 'bk-pullup', name: 'Hít xà đơn chuẩn / Подтягивания', unit: 'lần', avg: 6, how: 'Số lần kéo cằm qua xà không giật đà, duỗi thẳng tay ở điểm dưới.' },
+        { id: 'bk-row', name: 'Kéo xà thấp (Inverted Row) / Австр. подтягивания', unit: 'lần', avg: 15, how: 'Số lần kéo ngực chạm thanh xà thấp, giữ thân thẳng.' }
+      ]
+    },
+    {
+      id: 'arms',
+      name: 'Tay trước & Tay sau / Руки',
+      short: 'Tay',
+      tests: [
+        { id: 'ar-diamond', name: 'Hít đất kim cương / Алмазные отжимания', unit: 'lần', avg: 10, how: 'Hai bàn tay tạo hình tam giác dưới ngực, hạ kiểm soát hết biên độ.' },
+        { id: 'ar-dips', name: 'Chống đẩy xà kép (Dips) / Отжимания на брусьях', unit: 'lần', avg: 8, how: 'Hạ khuỷu tay đạt góc 90° rồi đẩy thẳng lên trong 1 hiệp.' }
+      ]
+    },
+    {
+      id: 'forearms',
+      name: 'Cẳng tay & Lực nắm / Хват',
+      short: 'Lực nắm',
+      tests: [
+        { id: 'fa-hang', name: 'Treo xà đơn hai tay (Dead Hang) / Вис на турнике', unit: 'giây', avg: 45, how: 'Treo thẳng người nắm chắc xà đơn hai tay tối đa không buông.' },
+        { id: 'fa-towel', name: 'Treo khăn nắm kiểu Sambo / Вис на полотенце', unit: 'giây', avg: 20, how: 'Vắt khăn qua xà và bóp chặt treo tối đa (đo lực nắm áo vật).' }
+      ]
+    },
+    {
+      id: 'core',
+      name: 'Cơ lõi & Bụng / Кор и пресс',
+      short: 'Core',
+      tests: [
+        { id: 'cr-plank', name: 'Giữ Plank chuẩn / Планка', unit: 'giây', avg: 60, how: 'Chống khuỷu tay giữ lưng thẳng không võng tối đa trong 1 lần.' },
+        { id: 'cr-hollow', name: 'Giữ Hollow Body / Лодочка', unit: 'giây', avg: 30, how: 'Nằm ngửa ép thắt lưng dính sàn, nhấc vai và chân duỗi thẳng giữ tối đa.' }
+      ]
+    },
+    {
+      id: 'glutes',
+      name: 'Mông / Ягодицы',
+      short: 'Mông',
+      tests: [
+        { id: 'gl-slbridge', name: 'Cầu mông 1 chân (mỗi bên) / Ягодичный мост на 1 ноге', unit: 'lần', avg: 15, how: 'Số lần đẩy hông cao hết biên độ bằng 1 chân (nhập mức bên yếu hơn).' },
+        { id: 'gl-bridge-hold', name: 'Giữ cầu mông 1 chân tĩnh / Удержание моста', unit: 'giây', avg: 35, how: 'Giữ hông thẳng hàng ở đỉnh bằng 1 chân tới khi hông bắt đầu tụt.' }
+      ]
+    },
+    {
+      id: 'quads',
+      name: 'Đùi trước / Квадрицепс',
+      short: 'Đùi trước',
+      tests: [
+        { id: 'qd-squat', name: 'Squat không tạ liên tục / Приседания', unit: 'lần', avg: 35, how: 'Số lần Squat sâu song song sàn chuẩn kỹ thuật trong 1 hiệp liên tục.' },
+        { id: 'qd-wallsit', name: 'Ngồi tựa tường 90° (Wall Sit) / Стульчик у стены', unit: 'giây', avg: 60, how: 'Tựa lưng sát tường, đùi song song mặt sàn (gối 90°), giữ tối đa.' }
+      ]
+    },
+    {
+      id: 'hamstrings',
+      name: 'Đùi sau & Gân kheo / Задняя бедра',
+      short: 'Gân kheo',
+      tests: [
+        { id: 'hm-sl-ham', name: 'Cầu gân kheo 1 chân (chân duỗi xa) / Мост на бицепс бедра', unit: 'lần', avg: 12, how: 'Đặt gót 1 chân xa mông (gối ~130°), nâng hông siết gân kheo.' },
+        { id: 'hm-nordic', name: 'Hãm gót Nordic chậm (3–5s) / Нордические сгибания', unit: 'lần', avg: 4, how: 'Số lần hạ người chậm có kiểm soát bằng gân kheo không rơi tự do.' }
+      ]
+    },
+    {
+      id: 'calves',
+      name: 'Bắp chân / Икры',
+      short: 'Bắp chân',
+      tests: [
+        { id: 'cv-sl-raise', name: 'Nhón bắp chân 1 chân / Подъём на носок на 1 ноге', unit: 'lần', avg: 20, how: 'Đứng 1 chân trên mép bậc (hoặc sàn), nhón hết biên độ chạm đỉnh.' },
+        { id: 'cv-jump-rope', name: 'Nhảy dây liên tục không vấp / Скакалка', unit: 'giây', avg: 60, how: 'Thời gian nhảy dây nhịp đều bằng mũi chân liên tục không nghỉ.' }
+      ]
+    }
+  ];
+
+  const getWarmMuscleColor = (ratio) => {
+    if (ratio === null || ratio === undefined || ratio <= 0) return '#4b5563';
+    // Tông màu ấm đậm dần theo sức mạnh: vàng kem nhạt -> vàng ấm -> cam đậm -> đỏ cam -> đỏ rực -> đỏ đậm đỉnh cao
+    const stops = [
+      [0.2, [254, 243, 199]], // #fef3c7
+      [0.6, [253, 224, 71]],  // #fde047
+      [1.0, [249, 115, 22]],  // #f97316 (mốc người bình thường)
+      [1.5, [220, 38, 38]],   // #dc2626 (mạnh)
+      [2.0, [153, 27, 27]],   // #991b1b (rất mạnh)
+      [2.6, [105, 16, 22]]    // #691016 (đỉnh cao)
+    ];
+    const r = Math.max(stops[0][0], Math.min(stops[stops.length - 1][0], ratio));
+    for (let i = 0; i < stops.length - 1; i++) {
+      const [r0, c0] = stops[i];
+      const [r1, c1] = stops[i + 1];
+      if (r >= r0 && r <= r1) {
+        const t = (r - r0) / (r1 - r0);
+        const rgb = c0.map((v, idx) => Math.round(v + (c1[idx] - v) * t));
+        return `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+      }
+    }
+    return '#7f1d1d';
+  };
+
+  const getStrengthTier = (ratio) => {
+    if (ratio === null || ratio === undefined || ratio <= 0) return { vi: 'Chưa đo', ru: 'Не измерено' };
+    if (ratio < 0.6) return { vi: 'Cần rèn thêm', ru: 'Ниже среднего' };
+    if (ratio < 1.0) return { vi: 'Tiệm cận chuẩn', ru: 'Почти норма' };
+    if (ratio < 1.4) return { vi: 'Đạt chuẩn – Khá', ru: 'Норма / Хорошо' };
+    if (ratio < 1.9) return { vi: 'Mạnh (VĐV phong trào)', ru: 'Сильный уровень' };
+    if (ratio < 2.3) return { vi: 'Rất mạnh', ru: 'Очень сильно' };
+    return { vi: 'Đỉnh cao / Chuyên nghiệp', ru: 'Элитный уровень' };
+  };
+
+  const calcMuscleRatio = (muscleDef, testsMap) => {
+    if (!muscleDef || !testsMap) return null;
+    const ratios = [];
+    muscleDef.tests.forEach((t) => {
+      const val = Number(testsMap[t.id]);
+      if (val > 0 && t.avg > 0) ratios.push(val / t.avg);
+    });
+    if (!ratios.length) return null;
+    const avgRatio = ratios.reduce((s, x) => s + x, 0) / ratios.length;
+    return Math.round(avgRatio * 100) / 100;
+  };
+
   const BADGE_DEFS = [
     { id: 'first-workout', ico: '🏅', name: 'Khởi đầu', sub: 'Первый шаг', check: (st) => Object.keys(st.logs.days).length >= 1 },
     { id: 'streak-3', ico: '🔥', name: 'Chuỗi 3 ngày', sub: '3 дня подряд', check: (st, m) => m.bestStreak >= 3 },
@@ -1119,7 +1267,8 @@
     },
     badges: {},
     exerciseOverrides: {},
-    knowledge: []
+    knowledge: [],
+    muscleTests: {}
   });
 
   /* =========================================================
@@ -1339,6 +1488,18 @@
         .filter((item) => item.title && item.content);
     },
 
+    sanitizeMuscleTests(rawMap) {
+      const out = {};
+      if (!rawMap || typeof rawMap !== 'object') return out;
+      const validIds = new Set(MUSCLE_BENCHMARKS.flatMap((m) => m.tests.map((t) => t.id)));
+      Object.entries(rawMap).forEach(([k, v]) => {
+        if (validIds.has(k) && Number(v) > 0) {
+          out[k] = Math.min(10000, Math.round(Number(v) * 10) / 10);
+        }
+      });
+      return out;
+    },
+
     mergeSafe(base, incoming) {
       if (!incoming || typeof incoming !== 'object') return base;
       const incMeta = incoming.meta && typeof incoming.meta === 'object' ? incoming.meta : {};
@@ -1386,7 +1547,8 @@
         logs: this.sanitizeLogs(incoming.logs),
         badges: cleanBadges,
         exerciseOverrides: this.sanitizeExerciseOverrides(incoming.exerciseOverrides),
-        knowledge: this.sanitizeKnowledge(incoming.knowledge)
+        knowledge: this.sanitizeKnowledge(incoming.knowledge),
+        muscleTests: this.sanitizeMuscleTests(incoming.muscleTests)
       };
     },
 
@@ -2323,6 +2485,7 @@
     activeSingleEx: null,
     activeVisualExId: null,
     exEditingId: null,
+    selectedMuscleId: 'chest',
     libSearchQuery: '',
     libMuscleFilter: '',
     libLevelFilter: '',
@@ -3235,7 +3398,158 @@
       }
     },
 
+    renderMuscleMap() {
+      const testsMap = Store.state.muscleTests || {};
+      const scores = {};
+      const measuredRatios = [];
+
+      MUSCLE_BENCHMARKS.forEach((m) => {
+        const ratio = calcMuscleRatio(m, testsMap);
+        scores[m.id] = ratio;
+        if (ratio !== null) measuredRatios.push(ratio);
+        const color = getWarmMuscleColor(ratio);
+        const tier = getStrengthTier(ratio);
+        document.querySelectorAll(`.muscle-zone[data-muscle="${m.id}"]`).forEach((g) => {
+          g.classList.toggle('is-selected', m.id === this.selectedMuscleId);
+          g.setAttribute('aria-label', `${m.name}: ${ratio !== null ? `${ratio.toFixed(2)}× (${tier.vi})` : tier.vi}`);
+          g.querySelectorAll('path').forEach((p) => {
+            p.style.fill = color;
+          });
+        });
+      });
+
+      const overallEl = $('body-overall-badge');
+      if (overallEl) {
+        if (measuredRatios.length) {
+          const avgAll = measuredRatios.reduce((a, b) => a + b, 0) / measuredRatios.length;
+          overallEl.textContent = `${avgAll.toFixed(2)}× Bth (${measuredRatios.length}/${MUSCLE_BENCHMARKS.length})`;
+          overallEl.style.background = getWarmMuscleColor(avgAll);
+          overallEl.style.color = avgAll < 0.75 ? '#111827' : '#ffffff';
+        } else {
+          overallEl.textContent = `Chưa đo (0/${MUSCLE_BENCHMARKS.length})`;
+          overallEl.style.background = '';
+          overallEl.style.color = '';
+        }
+      }
+
+      const pillsWrap = $('muscle-map-pills');
+      if (pillsWrap) {
+        pillsWrap.replaceChildren(
+          ...MUSCLE_BENCHMARKS.map((m) => {
+            const ratio = scores[m.id];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `muscle-pill${m.id === this.selectedMuscleId ? ' is-active' : ''}`;
+            const dot = document.createElement('span');
+            dot.className = 'muscle-pill-dot';
+            dot.style.background = getWarmMuscleColor(ratio);
+            const txt = document.createElement('span');
+            txt.textContent = ratio !== null ? `${m.short} ${ratio.toFixed(1)}×` : m.short;
+            btn.append(dot, txt);
+            btn.onclick = () => {
+              this.selectedMuscleId = m.id;
+              this.renderMuscleMap();
+            };
+            return btn;
+          })
+        );
+      }
+
+      const panel = $('muscle-test-panel');
+      if (!panel) return;
+      const cur = MUSCLE_BENCHMARKS.find((m) => m.id === this.selectedMuscleId) || MUSCLE_BENCHMARKS[0];
+      const curRatio = scores[cur.id];
+      const curColor = getWarmMuscleColor(curRatio);
+      const curTier = getStrengthTier(curRatio);
+
+      panel.replaceChildren();
+
+      const head = document.createElement('div');
+      head.className = 'muscle-test-head';
+      const title = document.createElement('h3');
+      title.textContent = cur.name;
+      const badge = document.createElement('span');
+      badge.className = 'muscle-tier-badge';
+      badge.style.background = curColor;
+      if (curRatio !== null && curRatio < 0.75) {
+        badge.style.color = '#111827';
+        badge.style.textShadow = 'none';
+      }
+      badge.textContent = curRatio !== null
+        ? `${curRatio.toFixed(2)}× người bth • ${curTier.vi}`
+        : `${curTier.vi} / ${curTier.ru}`;
+      head.append(title, badge);
+      panel.append(head);
+
+      const barWrap = document.createElement('div');
+      barWrap.className = 'goal-track';
+      const barFill = document.createElement('i');
+      barFill.className = 'goal-fill';
+      barFill.style.width = curRatio !== null ? `${Math.min(100, Math.round((curRatio / 2.2) * 100))}%` : '0%';
+      barFill.style.background = curColor;
+      barWrap.append(barFill);
+      panel.append(barWrap);
+
+      cur.tests.forEach((t) => {
+        const row = document.createElement('div');
+        row.className = 'test-ex-row';
+
+        const exTitle = document.createElement('div');
+        exTitle.className = 'test-ex-title';
+        exTitle.textContent = t.name;
+
+        const exMeta = document.createElement('div');
+        exMeta.className = 'test-ex-meta';
+        exMeta.textContent = `Mốc người bình thường: ${t.avg} ${t.unit} — ${t.how}`;
+
+        const inputRow = document.createElement('div');
+        inputRow.className = 'test-ex-input-row';
+
+        const inp = document.createElement('input');
+        inp.type = 'number';
+        inp.min = '0';
+        inp.max = '10000';
+        inp.step = '1';
+        inp.inputMode = 'numeric';
+        inp.placeholder = `Nhập thành tích (${t.unit})...`;
+        const savedVal = testsMap[t.id];
+        if (savedVal > 0) inp.value = String(savedVal);
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.className = 'btn btn-primary';
+        saveBtn.textContent = '💾 Lưu';
+        saveBtn.onclick = async () => {
+          const val = Number(inp.value);
+          if (!Store.state.muscleTests) Store.state.muscleTests = {};
+          if (val > 0) {
+            Store.state.muscleTests[t.id] = Math.min(10000, Math.round(val * 10) / 10);
+          } else {
+            delete Store.state.muscleTests[t.id];
+          }
+          await Store.save();
+          this.renderMuscleMap();
+        };
+
+        inputRow.append(inp, saveBtn);
+
+        const ratioLine = document.createElement('div');
+        ratioLine.className = 'test-ex-ratio';
+        if (savedVal > 0) {
+          const r = savedVal / t.avg;
+          const pct = Math.round(r * 100);
+          ratioLine.textContent = `Thành tích của bạn: ${savedVal} ${t.unit} = ${r.toFixed(2)}× (${pct}% mốc người bình thường)`;
+        } else {
+          ratioLine.textContent = 'Chưa có số liệu — hãy thử tập và nhập kết quả tối đa của bạn.';
+        }
+
+        row.append(exTitle, exMeta, inputRow, ratioLine);
+        panel.append(row);
+      });
+    },
+
     refreshAllProgress() {
+      this.renderMuscleMap();
       this.renderWeeklyGoal();
       this.renderStatsAndTonnage();
       this.renderRecordChart();
@@ -4195,6 +4509,25 @@
         setStatus($('nmsg'), ok ? '✓ Đã lưu bài tập mới! / Сохранено!' : '⚠ Lưu tạm (bộ nhớ đầy).', !ok);
       }
     };
+
+    // Human Body Muscle Strength Map click/keyboard selection
+    document.querySelectorAll('.muscle-zone').forEach((zone) => {
+      const selectMuscle = () => {
+        const mId = zone.dataset.muscle;
+        if (!mId) return;
+        UI.selectedMuscleId = mId;
+        UI.renderMuscleMap();
+        const panel = $('muscle-test-panel');
+        if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
+      zone.addEventListener('click', selectMuscle);
+      zone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectMuscle();
+        }
+      });
+    });
 
     // Strength set logging & 1RM
     $('kg').oninput = updateLive1RM;

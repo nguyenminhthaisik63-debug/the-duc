@@ -9,10 +9,10 @@
   <meta name="apple-mobile-web-app-title" content="Sức khoẻ">
   <meta name="description" content="Ứng dụng tập luyện cá nhân song ngữ Việt–Nga: lịch tuần, đồng hồ HIIT/Sambo, routine nối tiếp, theo dõi tiến bộ.">
   <title>Sức khoẻ / Здоровье</title>
-  <link rel="manifest" href="./manifest.json?v=12">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=12">
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=12">
-  <link rel="stylesheet" href="./style.css?v=12">
+  <link rel="manifest" href="./manifest.json?v=13">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=13">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=13">
+  <link rel="stylesheet" href="./style.css?v=13">
 </head>
 <body>
   <div id="storage-alert" class="banner banner-warn" role="alert" hidden></div>
@@ -296,6 +296,126 @@
 
     <!-- TAB 3: TIẾN ĐỘ & ĐỘNG LỰC / ПРОГРЕСС -->
     <section id="panel-progress" class="tab-panel" role="tabpanel" aria-labelledby="tab-progress" hidden>
+      <!-- BẢN ĐỒ SỨC MẠNH CƠ BẮP / КАРТА СИЛЫ МЫШЦ -->
+      <section class="card" id="muscle-map-card" aria-labelledby="muscle-map-heading">
+        <div class="section-head">
+          <h2 id="muscle-map-heading" class="section-title">🔥 Bản đồ sức mạnh cơ bắp / Карта силы</h2>
+          <span id="body-overall-badge" class="badge badge-accent">Chưa đo</span>
+        </div>
+        <p class="muted small">Chạm trực tiếp vào từng nhóm cơ trên mô hình để đo &amp; nhập thành tích. Màu càng ấm đậm = càng vượt xa mốc người bình thường (1.0×). / Нажмите на мышцу для ввода результата.</p>
+
+        <div class="body-map-grid">
+          <div class="body-svg-card">
+            <span class="body-view-label">Mặt trước / Спереди</span>
+            <svg id="body-map-front" class="body-svg" viewBox="0 0 200 410" role="img" aria-label="Mô hình cơ thể mặt trước">
+              <!-- Head & silhouette base -->
+              <ellipse class="body-base" cx="100" cy="30" rx="18" ry="22"/>
+              <path class="body-base" d="M88 50 L112 50 L114 66 L86 66 Z"/>
+              <path class="body-base" d="M52 72 Q100 62 148 72 L158 188 L143 190 L134 114 L128 192 L136 300 L126 392 L109 392 L104 282 L96 282 L91 392 L74 392 L64 300 L72 192 L66 114 L57 190 L42 188 Z"/>
+              <!-- Neck / Cổ -->
+              <g class="muscle-zone" data-muscle="neck" tabindex="0" role="button" aria-label="Cổ / Шея">
+                <path d="M90 50 L110 50 L113 68 L87 68 Z"/>
+              </g>
+              <!-- Shoulders / Vai -->
+              <g class="muscle-zone" data-muscle="shoulders" tabindex="0" role="button" aria-label="Vai / Плечи">
+                <path d="M52 74 Q64 64 78 68 L74 96 Q60 98 48 92 Z"/>
+                <path d="M148 74 Q136 64 122 68 L126 96 Q140 98 152 92 Z"/>
+              </g>
+              <!-- Chest / Ngực -->
+              <g class="muscle-zone" data-muscle="chest" tabindex="0" role="button" aria-label="Ngực / Грудь">
+                <path d="M77 70 L99 72 L99 109 Q84 112 72 103 L74 82 Z"/>
+                <path d="M123 70 L101 72 L101 109 Q116 112 128 103 L126 82 Z"/>
+              </g>
+              <!-- Arms / Tay trước -->
+              <g class="muscle-zone" data-muscle="arms" tabindex="0" role="button" aria-label="Tay / Руки">
+                <path d="M49 95 L68 99 L64 142 L47 139 Z"/>
+                <path d="M151 95 L132 99 L136 142 L153 139 Z"/>
+              </g>
+              <!-- Forearms / Cẳng tay & lực nắm -->
+              <g class="muscle-zone" data-muscle="forearms" tabindex="0" role="button" aria-label="Cẳng tay & Lực nắm / Хват">
+                <path d="M46 143 L63 145 L56 190 L42 188 Z"/>
+                <path d="M154 143 L137 145 L144 190 L158 188 Z"/>
+              </g>
+              <!-- Core / Cơ lõi & Bụng -->
+              <g class="muscle-zone" data-muscle="core" tabindex="0" role="button" aria-label="Cơ lõi & Bụng / Пресс и кор">
+                <path d="M76 113 L124 113 L122 182 Q100 192 78 182 Z"/>
+              </g>
+              <!-- Quads / Đùi trước -->
+              <g class="muscle-zone" data-muscle="quads" tabindex="0" role="button" aria-label="Đùi trước / Квадрицепс">
+                <path d="M73 194 L98 200 L95 284 L68 280 Z"/>
+                <path d="M127 194 L102 200 L105 284 L132 280 Z"/>
+              </g>
+              <!-- Calves (front lower leg) / Bắp chân -->
+              <g class="muscle-zone" data-muscle="calves" tabindex="0" role="button" aria-label="Bắp chân / Икры">
+                <path d="M70 296 L94 298 L89 376 L74 376 Z"/>
+                <path d="M130 296 L106 298 L111 376 L126 376 Z"/>
+              </g>
+            </svg>
+          </div>
+
+          <div class="body-svg-card">
+            <span class="body-view-label">Mặt sau / Сзади</span>
+            <svg id="body-map-back" class="body-svg" viewBox="0 0 200 410" role="img" aria-label="Mô hình cơ thể mặt sau">
+              <!-- Head & silhouette base -->
+              <ellipse class="body-base" cx="100" cy="30" rx="18" ry="22"/>
+              <path class="body-base" d="M88 50 L112 50 L114 66 L86 66 Z"/>
+              <path class="body-base" d="M52 72 Q100 62 148 72 L158 188 L143 190 L134 114 L128 192 L136 300 L126 392 L109 392 L104 282 L96 282 L91 392 L74 392 L64 300 L72 192 L66 114 L57 190 L42 188 Z"/>
+              <!-- Neck & Upper Traps / Cổ -->
+              <g class="muscle-zone" data-muscle="neck" tabindex="0" role="button" aria-label="Cổ & Cầu vai / Шея">
+                <path d="M89 50 L111 50 L124 72 L76 72 Z"/>
+              </g>
+              <!-- Rear Shoulders / Vai sau -->
+              <g class="muscle-zone" data-muscle="shoulders" tabindex="0" role="button" aria-label="Vai sau / Задние дельты">
+                <path d="M52 74 Q64 66 76 72 L73 98 Q58 98 48 92 Z"/>
+                <path d="M148 74 Q136 66 124 72 L127 98 Q142 98 152 92 Z"/>
+              </g>
+              <!-- Back & Lats / Lưng & Xô -->
+              <g class="muscle-zone" data-muscle="back" tabindex="0" role="button" aria-label="Lưng & Xô / Спина">
+                <path d="M76 74 L124 74 L128 122 L119 168 L81 168 L72 122 Z"/>
+              </g>
+              <!-- Triceps / Tay sau -->
+              <g class="muscle-zone" data-muscle="arms" tabindex="0" role="button" aria-label="Tay sau / Трицепс">
+                <path d="M49 95 L68 99 L64 142 L47 139 Z"/>
+                <path d="M151 95 L132 99 L136 142 L153 139 Z"/>
+              </g>
+              <!-- Forearms / Cẳng tay -->
+              <g class="muscle-zone" data-muscle="forearms" tabindex="0" role="button" aria-label="Cẳng tay / Предплечья">
+                <path d="M46 143 L63 145 L56 190 L42 188 Z"/>
+                <path d="M154 143 L137 145 L144 190 L158 188 Z"/>
+              </g>
+              <!-- Glutes / Mông -->
+              <g class="muscle-zone" data-muscle="glutes" tabindex="0" role="button" aria-label="Mông / Ягодицы">
+                <path d="M74 171 L99 173 L98 214 Q82 218 71 206 Z"/>
+                <path d="M126 171 L101 173 L102 214 Q118 218 129 206 Z"/>
+              </g>
+              <!-- Hamstrings / Đùi sau & Gân kheo -->
+              <g class="muscle-zone" data-muscle="hamstrings" tabindex="0" role="button" aria-label="Gân kheo / Задняя бедра">
+                <path d="M71 216 L97 218 L94 286 L68 284 Z"/>
+                <path d="M129 216 L103 218 L106 286 L132 284 Z"/>
+              </g>
+              <!-- Calves / Bắp chân -->
+              <g class="muscle-zone" data-muscle="calves" tabindex="0" role="button" aria-label="Bắp chân / Икры">
+                <path d="M69 294 Q82 288 94 296 L89 374 L74 374 Z"/>
+                <path d="M131 294 Q118 288 106 296 L111 374 L126 374 Z"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="body-legend" aria-label="Thang màu mức độ sức mạnh">
+          <span class="legend-item"><i style="background:#4b5563"></i>Chưa đo</span>
+          <span class="legend-item"><i style="background:#fde68a"></i>&lt;0.6×</span>
+          <span class="legend-item"><i style="background:#fbbf24"></i>0.8×</span>
+          <span class="legend-item"><i style="background:#f97316"></i>1.0× Bth</span>
+          <span class="legend-item"><i style="background:#dc2626"></i>1.5× Mạnh</span>
+          <span class="legend-item"><i style="background:#7f1d1d"></i>2.2×+ Đỉnh</span>
+        </div>
+
+        <div id="muscle-map-pills" class="muscle-pills" role="group" aria-label="Chọn nhóm cơ để đo"></div>
+
+        <div id="muscle-test-panel" class="muscle-test-panel"></div>
+      </section>
+
       <section class="card" aria-labelledby="stats-heading">
         <h2 id="stats-heading" class="section-title">Hoạt động &amp; Khối lượng tạ / Активность и тоннаж</h2>
         <p id="streak" class="kpi-line"></p>
@@ -679,6 +799,6 @@
     </button>
   </nav>
 
-  <script src="./app.js?v=12"></script>
+  <script src="./app.js?v=13"></script>
 </body>
 </html>
