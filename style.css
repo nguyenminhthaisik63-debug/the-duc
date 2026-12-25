@@ -1571,3 +1571,71 @@ code {
   font-weight: 700;
   color: var(--accent-primary);
 }
+
+/* =========================================================
+   GPS RUNNING TRACKER
+   ========================================================= */
+.gps-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-2);
+  margin: var(--sp-2) 0;
+}
+
+.gps-kpi-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--rad-sm);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gps-kpi-lbl {
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+  font-weight: 600;
+}
+
+.gps-kpi-val {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.gps-sub-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  font-size: 0.84rem;
+  margin-bottom: var(--sp-2);
+}
+
+.gps-map-wrap {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--rad-sm);
+  overflow: hidden;
+  padding: 4px;
+}
+
+#gps-route-canvas {
+  width: 100%;
+  height: 170px;
+  display: block;
+  border-radius: 6px;
+}
+
+.gps-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.gps-controls .btn-lg {
+  grid-column: 1 / -1;
+}

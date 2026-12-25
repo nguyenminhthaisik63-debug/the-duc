@@ -1261,6 +1261,7 @@
       days: {},
       sets: [],
       runs5k: [],
+      gpsRuns: [],
       splits: [],
       records: {},
       recordHistory: {}
@@ -1440,10 +1441,31 @@
         });
       }
 
+      const cleanGpsRuns = Array.isArray(l.gpsRuns)
+        ? l.gpsRuns
+            .filter((r) => r && /^\d{4}-\d{2}-\d{2}$/.test(String(r.d)) && Number(r.timeSec) > 0)
+            .map((r) => {
+              const distM = Math.max(0, Math.min(200000, Math.round(Number(r.distM) || 0)));
+              const timeSec = Math.max(1, Math.min(86400, Math.round(Number(r.timeSec))));
+              const avgSpeedKmh = distM > 0 ? Math.round(((distM / 1000) / (timeSec / 3600)) * 10) / 10 : 0;
+              const paceSec = distM >= 50 ? Math.round(timeSec / (distM / 1000)) : 0;
+              return {
+                id: typeof r.id === 'string' ? r.id.slice(0, 48) : `gps-${r.d}-${timeSec}`,
+                d: r.d,
+                distM,
+                timeSec,
+                avgSpeedKmh,
+                paceSec,
+                note: typeof r.note === 'string' ? r.note.slice(0, 80) : ''
+              };
+            })
+        : [];
+
       return {
         days: cleanDays,
         sets: cleanSets,
         runs5k: cleanRuns,
+        gpsRuns: cleanGpsRuns,
         splits: cleanSplits,
         records: cleanRecords,
         recordHistory: cleanHistory
@@ -2473,6 +2495,326 @@
           ${circles}
         </svg>
       `;
+    }
+  };
+
+  /* =========================================================
+     5B. GPS RUNNING TRACKER (HAVERSINE, AVG SPEED, PACE, CANVAS)
+     ========================================================= */
+  const haversineMeters = (lat1, lon1, lat2, lon2) => {
+    const R = 6371000;
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  };
+
+  const fmtDuration = (sec) => {
+    const s = Math.max(0, Math.floor(sec));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  };
+
+  const GpsTracker = {
+    state: 'idle', // 'idle' | 'running' | 'paused'
+    watchId: null,
+    tickId: null,
+    elapsedMs: 0,
+    lastTickTs: 0,
+    distM: 0,
+    curSpeedKmh: 0,
+    points: [], // { lat, lon, ts }
+    lastKmAnnounced: 0,
+
+    setSignal(text, isErr = false) {
+      const el = $('gps-signal-pill');
+      if (!el) return;
+      el.textContent = text;
+      el.style.background = isErr ? 'var(--status-danger)' : '';
+      el.style.color = isErr ? '#ffffff' : '';
+    },
+
+    updateControls() {
+      const idle = this.state === 'idle';
+      const startBtn = $('gps-start');
+      const pauseBtn = $('gps-pause');
+      const finishBtn = $('gps-finish');
+      const resetBtn = $('gps-reset');
+      if (startBtn) startBtn.hidden = !idle;
+      if (pauseBtn) {
+        pauseBtn.hidden = idle;
+        pauseBtn.textContent = this.state === 'paused' ? '▶ Tiếp tục / Продолжить' : '⏸ Tạm dừng / Пауза';
+      }
+      if (finishBtn) finishBtn.hidden = idle;
+      if (resetBtn) resetBtn.hidden = idle;
+    },
+
+    drawRoute() {
+      const canvas = $('gps-route-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // Subtle background grid
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx.lineWidth = 1;
+      for (let x = 32; x < W; x += 32) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let y = 34; y < H; y += 34) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+
+      if (this.points.length < 2) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(
+          this.state === 'idle'
+            ? 'Bấm "Bắt đầu chạy GPS" để ghi lộ trình / Нажмите Старт'
+            : 'Đang thu tín hiệu GPS & vẽ cung đường...',
+          W / 2,
+          H / 2
+        );
+        return;
+      }
+
+      let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
+      this.points.forEach((p) => {
+        if (p.lat < minLat) minLat = p.lat;
+        if (p.lat > maxLat) maxLat = p.lat;
+        if (p.lon < minLon) minLon = p.lon;
+        if (p.lon > maxLon) maxLon = p.lon;
+      });
+      const pad = 18;
+      const spanLat = Math.max(0.0002, maxLat - minLat);
+      const spanLon = Math.max(0.0002, maxLon - minLon);
+      const scale = Math.min((W - pad * 2) / spanLon, (H - pad * 2) / spanLat);
+      const offsetX = (W - spanLon * scale) / 2;
+      const offsetY = (H - spanLat * scale) / 2;
+
+      const toXY = (p) => [
+        offsetX + (p.lon - minLon) * scale,
+        H - (offsetY + (p.lat - minLat) * scale)
+      ];
+
+      ctx.strokeStyle = '#f97316';
+      ctx.lineWidth = 3.2;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      this.points.forEach((p, idx) => {
+        const [x, y] = toXY(p);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Start dot (green)
+      const [sx, sy] = toXY(this.points[0]);
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath(); ctx.arc(sx, sy, 5, 0, Math.PI * 2); ctx.fill();
+
+      // Current dot (red-orange)
+      const [ex, ey] = toXY(this.points[this.points.length - 1]);
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.arc(ex, ey, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    },
+
+    renderMetrics() {
+      const sec = Math.floor(this.elapsedMs / 1000);
+      const distKm = this.distM / 1000;
+      const avgSpeedKmh = sec > 0 && distKm > 0 ? (distKm / (sec / 3600)) : 0;
+      const avgPaceSec = distKm >= 0.05 && sec > 0 ? Math.round(sec / distKm) : 0;
+
+      if ($('gps-dist')) $('gps-dist').textContent = `${distKm.toFixed(2)} km`;
+      if ($('gps-time')) $('gps-time').textContent = fmtDuration(sec);
+      if ($('gps-avg-speed')) $('gps-avg-speed').textContent = `${avgSpeedKmh.toFixed(1)} km/h`;
+      if ($('gps-avg-pace')) $('gps-avg-pace').textContent = avgPaceSec > 0 ? `${fmtTime(avgPaceSec)} /km` : '--:-- /km';
+      if ($('gps-cur-speed')) $('gps-cur-speed').textContent = `${this.curSpeedKmh.toFixed(1)} km/h`;
+      if ($('gps-points-info')) $('gps-points-info').textContent = `${this.points.length} điểm GPS`;
+      this.drawRoute();
+    },
+
+    onPosition(pos) {
+      if (this.state !== 'running') return;
+      const { latitude: lat, longitude: lon, accuracy, speed } = pos.coords;
+      const acc = Math.round(accuracy || 0);
+      this.setSignal(acc > 0 ? `📡 GPS ±${acc}m` : '📡 GPS đang bật');
+
+      // Filter noisy GPS jumps
+      if (acc > 45 && this.points.length > 0) return;
+
+      const now = pos.timestamp || Date.now();
+      if (this.points.length > 0) {
+        const prev = this.points[this.points.length - 1];
+        const d = haversineMeters(prev.lat, prev.lon, lat, lon);
+        const dtSec = Math.max(0.5, (now - prev.ts) / 1000);
+        const calcSpeedMs = d / dtSec;
+        // Reject impossible GPS teleport (>12 m/s ~ 43 km/h) or micro-jitter (<3m)
+        if (calcSpeedMs > 12) return;
+        if (d < 3) {
+          this.curSpeedKmh = speed !== null && speed >= 0 ? Math.round(speed * 3.6 * 10) / 10 : 0;
+          this.renderMetrics();
+          return;
+        }
+        this.distM += d;
+        const instantMs = speed !== null && speed >= 0 ? speed : calcSpeedMs;
+        this.curSpeedKmh = Math.min(40, Math.round(instantMs * 3.6 * 10) / 10);
+      }
+      this.points.push({ lat, lon, ts: now });
+
+      // Announce every 1 km split
+      const completedKm = Math.floor(this.distM / 1000);
+      if (completedKm > this.lastKmAnnounced) {
+        this.lastKmAnnounced = completedKm;
+        const sec = Math.max(1, Math.floor(this.elapsedMs / 1000));
+        const avgKmh = ((this.distM / 1000) / (sec / 3600)).toFixed(1);
+        Feedback.beep(880, 180);
+        if (Store.state.meta.voiceEnabled) {
+          Voice.speak(`Hoàn thành ${completedKm} kilômét. Tốc độ trung bình ${avgKmh} kilômét trên giờ.`);
+        }
+      }
+      this.renderMetrics();
+    },
+
+    onError(err) {
+      const msg =
+        err && err.code === 1
+          ? 'Bạn chưa cấp quyền vị trí (GPS) cho trình duyệt.'
+          : err && err.code === 2
+            ? 'Không tìm thấy tín hiệu GPS — hãy ra ngoài trời thoáng.'
+            : 'Tín hiệu GPS yếu, đang thử kết nối lại...';
+      this.setSignal('⚠ Lỗi GPS', true);
+      setStatus($('gps-status'), msg, true);
+    },
+
+    start() {
+      if (!('geolocation' in navigator)) {
+        setStatus($('gps-status'), 'Trình duyệt hoặc thiết bị này không hỗ trợ GPS.', true);
+        return;
+      }
+      Feedback.unlock();
+      this.state = 'running';
+      this.elapsedMs = 0;
+      this.distM = 0;
+      this.curSpeedKmh = 0;
+      this.points = [];
+      this.lastKmAnnounced = 0;
+      this.lastTickTs = Date.now();
+      this.setSignal('📡 Đang tìm GPS...');
+      setStatus($('gps-status'), 'Đang theo dõi GPS — giữ điện thoại có tín hiệu thoáng trời.');
+      WakeLockMgr.set(true);
+
+      this.watchId = navigator.geolocation.watchPosition(
+        (pos) => this.onPosition(pos),
+        (err) => this.onError(err),
+        { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 }
+      );
+      this.tickId = setInterval(() => {
+        if (this.state === 'running') {
+          const now = Date.now();
+          this.elapsedMs += now - this.lastTickTs;
+          this.lastTickTs = now;
+          this.renderMetrics();
+        }
+      }, 1000);
+      this.updateControls();
+      this.renderMetrics();
+    },
+
+    togglePause() {
+      if (this.state === 'running') {
+        this.elapsedMs += Date.now() - this.lastTickTs;
+        this.state = 'paused';
+        this.curSpeedKmh = 0;
+        setStatus($('gps-status'), '⏸ Đã tạm dừng chạy GPS / Пауза.');
+      } else if (this.state === 'paused') {
+        this.state = 'running';
+        this.lastTickTs = Date.now();
+        setStatus($('gps-status'), '▶ Đang tiếp tục theo dõi GPS...');
+      }
+      this.updateControls();
+      this.renderMetrics();
+    },
+
+    stopSensors() {
+      if (this.watchId !== null && 'geolocation' in navigator) {
+        navigator.geolocation.clearWatch(this.watchId);
+        this.watchId = null;
+      }
+      if (this.tickId !== null) {
+        clearInterval(this.tickId);
+        this.tickId = null;
+      }
+      WakeLockMgr.set(false);
+    },
+
+    reset() {
+      this.stopSensors();
+      this.state = 'idle';
+      this.elapsedMs = 0;
+      this.distM = 0;
+      this.curSpeedKmh = 0;
+      this.points = [];
+      this.lastKmAnnounced = 0;
+      this.setSignal('📡 Sẵn sàng');
+      setStatus($('gps-status'), '');
+      this.updateControls();
+      this.renderMetrics();
+    },
+
+    async finishAndSave() {
+      if (this.state === 'running') {
+        this.elapsedMs += Date.now() - this.lastTickTs;
+      }
+      const timeSec = Math.max(1, Math.round(this.elapsedMs / 1000));
+      const distM = Math.round(this.distM);
+      const distKm = distM / 1000;
+      const avgSpeedKmh = distM > 0 ? Math.round((distKm / (timeSec / 3600)) * 10) / 10 : 0;
+      const paceSec = distM >= 50 ? Math.round(timeSec / distKm) : 0;
+      const note = ($('gps-note') ? $('gps-note').value : '').trim().slice(0, 80);
+      const today = dayKey();
+
+      this.stopSensors();
+      this.state = 'idle';
+
+      if (!Array.isArray(Store.state.logs.gpsRuns)) Store.state.logs.gpsRuns = [];
+      Store.state.logs.gpsRuns.push({
+        id: `gps-${Date.now()}`,
+        d: today,
+        distM,
+        timeSec,
+        avgSpeedKmh,
+        paceSec,
+        note
+      });
+      Store.state.logs.days[today] = (Store.state.logs.days[today] || 0) + timeSec;
+
+      if ($('gps-note')) $('gps-note').value = '';
+      await Store.save();
+      await Tracker.evaluateBadges();
+      UI.renderGpsRuns();
+      UI.refreshAllProgress();
+
+      this.setSignal('✓ Đã lưu');
+      setStatus(
+        $('gps-status'),
+        `✓ Đã lưu buổi chạy ${distKm.toFixed(2)} km • ${fmtDuration(timeSec)} • TB ${avgSpeedKmh.toFixed(1)} km/h!`
+      );
+      this.updateControls();
+      this.renderMetrics();
     }
   };
 
@@ -3548,8 +3890,51 @@
       });
     },
 
+    renderGpsRuns() {
+      const listEl = $('gps-runs-list');
+      const totalEl = $('gps-total-km');
+      if (!listEl) return;
+      const runs = (Store.state.logs.gpsRuns || []).slice().reverse();
+      const totalKm = runs.reduce((s, r) => s + (Number(r.distM) || 0), 0) / 1000;
+      if (totalEl) totalEl.textContent = `${totalKm.toFixed(2)} km`;
+
+      if (!runs.length) {
+        const li = document.createElement('li');
+        li.className = 'muted small';
+        li.textContent = 'Chưa có buổi chạy GPS nào. Hãy mở chế độ GPS khi ra ngoài chạy! / Пока нет GPS-забегов.';
+        listEl.replaceChildren(li);
+        return;
+      }
+
+      listEl.replaceChildren(
+        ...runs.slice(0, 20).map((r) => {
+          const li = document.createElement('li');
+          const distKm = ((Number(r.distM) || 0) / 1000).toFixed(2);
+          const paceStr = r.paceSec > 0 ? `${fmtTime(r.paceSec)} /km` : '--:--';
+          const info = document.createElement('span');
+          info.innerHTML =
+            `<strong>${r.d}</strong> • ${distKm} km • ${fmtDuration(r.timeSec)} • ` +
+            `<strong>${Number(r.avgSpeedKmh || 0).toFixed(1)} km/h</strong> (${paceStr})` +
+            (r.note ? `<br><small class="muted">${r.note}</small>` : '');
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'btn-inline';
+          del.textContent = '✕';
+          del.setAttribute('aria-label', `Xóa buổi chạy GPS ${r.d}`);
+          del.onclick = async () => {
+            Store.state.logs.gpsRuns = (Store.state.logs.gpsRuns || []).filter((item) => item.id !== r.id);
+            await Store.save();
+            this.renderGpsRuns();
+          };
+          li.append(info, del);
+          return li;
+        })
+      );
+    },
+
     refreshAllProgress() {
       this.renderMuscleMap();
+      this.renderGpsRuns();
       this.renderWeeklyGoal();
       this.renderStatsAndTonnage();
       this.renderRecordChart();
@@ -4509,6 +4894,13 @@
         setStatus($('nmsg'), ok ? '✓ Đã lưu bài tập mới! / Сохранено!' : '⚠ Lưu tạm (bộ nhớ đầy).', !ok);
       }
     };
+
+    // GPS Running Tracker controls
+    if ($('gps-start')) $('gps-start').onclick = () => GpsTracker.start();
+    if ($('gps-pause')) $('gps-pause').onclick = () => GpsTracker.togglePause();
+    if ($('gps-finish')) $('gps-finish').onclick = () => GpsTracker.finishAndSave();
+    if ($('gps-reset')) $('gps-reset').onclick = () => GpsTracker.reset();
+    GpsTracker.drawRoute();
 
     // Human Body Muscle Strength Map click/keyboard selection
     document.querySelectorAll('.muscle-zone').forEach((zone) => {
