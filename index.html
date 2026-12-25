@@ -9,10 +9,10 @@
   <meta name="apple-mobile-web-app-title" content="Sức khoẻ">
   <meta name="description" content="Ứng dụng tập luyện cá nhân song ngữ Việt–Nga: lịch tuần, đồng hồ HIIT/Sambo, routine nối tiếp, theo dõi tiến bộ.">
   <title>Sức khoẻ / Здоровье</title>
-  <link rel="manifest" href="./manifest.json?v=14">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=14">
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=14">
-  <link rel="stylesheet" href="./style.css?v=14">
+  <link rel="manifest" href="./manifest.json?v=15">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=15">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=15">
+  <link rel="stylesheet" href="./style.css?v=15">
 </head>
 <body>
   <div id="storage-alert" class="banner banner-warn" role="alert" hidden></div>
@@ -606,6 +606,49 @@
 
     <!-- TAB 4: KIẾN THỨC TẬP LUYỆN / БАЗА ЗНАНИЙ -->
     <section id="panel-knowledge" class="tab-panel" role="tabpanel" aria-labelledby="tab-knowledge" hidden>
+      <!-- CHẾ ĐỘ HỌC FLASHCARD & LẶP LẠI NGẮT QUÃNG 1-3-7-14-30-60-120 NGÀY -->
+      <section class="card" id="kb-srs-card" aria-labelledby="srs-heading">
+        <div class="section-head">
+          <h2 id="srs-heading" class="section-title">🧠 Học Flashcard (SRS) / Флешкарты</h2>
+          <span id="srs-due-badge" class="badge badge-accent">0 cần ôn</span>
+        </div>
+        <p class="muted small">Lặp lại ngắt quãng theo các mốc <strong>1 → 3 → 7 → 14 → 30 → 60 → 120 ngày</strong> để nhớ lâu toàn bộ kiến thức tập luyện (bao gồm cả ghi chú riêng của bạn).</p>
+
+        <div class="srs-stats-row">
+          <div class="srs-stat-box">
+            <strong id="srs-stat-due">0</strong>
+            <span>Cần ôn hôm nay</span>
+          </div>
+          <div class="srs-stat-box">
+            <strong id="srs-stat-learned">0</strong>
+            <span>Đang theo lịch</span>
+          </div>
+          <div class="srs-stat-box">
+            <strong id="srs-stat-mastered">0</strong>
+            <span>Thành thạo (≥30d)</span>
+          </div>
+        </div>
+
+        <div class="srs-ladder" aria-label="Chu kỳ ôn tập">
+          <span class="srs-step">1d</span>
+          <span class="srs-step">3d</span>
+          <span class="srs-step">7d</span>
+          <span class="srs-step">14d</span>
+          <span class="srs-step">30d</span>
+          <span class="srs-step">60d</span>
+          <span class="srs-step">120d</span>
+        </div>
+
+        <div class="srs-mode-row">
+          <button id="srs-mode-due" class="btn-inline srs-mode-btn active" type="button">🎯 Ôn đến hạn</button>
+          <button id="srs-mode-all" class="btn-inline srs-mode-btn" type="button">📚 Luyện tất cả</button>
+          <button id="srs-reset-progress" class="btn-inline" type="button" title="Đặt lại toàn bộ lịch ôn SRS">↺ Reset SRS</button>
+        </div>
+
+        <div id="srs-stage-wrap" class="srs-stage-wrap"></div>
+        <p id="srs-status" class="status-text" role="status" aria-live="polite"></p>
+      </section>
+
       <section class="card" aria-labelledby="kb-heading">
         <div class="section-head">
           <h2 id="kb-heading" class="section-title">Kiến thức tập luyện / База знаний</h2>
@@ -862,6 +905,6 @@
     </button>
   </nav>
 
-  <script src="./app.js?v=14"></script>
+  <script src="./app.js?v=15"></script>
 </body>
 </html>

@@ -1227,6 +1227,15 @@
     return Math.round(avgRatio * 100) / 100;
   };
 
+  const SRS_INTERVALS = [1, 3, 7, 14, 30, 60, 120];
+
+  const addDaysToKey = (dateStr, days) => {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    dt.setDate(dt.getDate() + days);
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  };
+
   const BADGE_DEFS = [
     { id: 'first-workout', ico: '🏅', name: 'Khởi đầu', sub: 'Первый шаг', check: (st) => Object.keys(st.logs.days).length >= 1 },
     { id: 'streak-3', ico: '🔥', name: 'Chuỗi 3 ngày', sub: '3 дня подряд', check: (st, m) => m.bestStreak >= 3 },
@@ -1269,7 +1278,8 @@
     badges: {},
     exerciseOverrides: {},
     knowledge: [],
-    muscleTests: {}
+    muscleTests: {},
+    knowledgeSrs: {}
   });
 
   /* =========================================================
@@ -1522,6 +1532,20 @@
       return out;
     },
 
+    sanitizeKnowledgeSrs(rawMap) {
+      const out = {};
+      if (!rawMap || typeof rawMap !== 'object') return out;
+      Object.entries(rawMap).forEach(([id, rec]) => {
+        if (typeof id !== 'string' || !rec || typeof rec !== 'object') return;
+        const stage = Math.max(0, Math.min(SRS_INTERVALS.length, Math.round(Number(rec.stage) || 0)));
+        const nextDate = /^\d{4}-\d{2}-\d{2}$/.test(String(rec.nextDate || '')) ? String(rec.nextDate) : '';
+        const lastDate = /^\d{4}-\d{2}-\d{2}$/.test(String(rec.lastDate || '')) ? String(rec.lastDate) : '';
+        const reviews = Math.max(0, Math.min(9999, Math.round(Number(rec.reviews) || 0)));
+        out[id.slice(0, 64)] = { stage, nextDate, lastDate, reviews };
+      });
+      return out;
+    },
+
     mergeSafe(base, incoming) {
       if (!incoming || typeof incoming !== 'object') return base;
       const incMeta = incoming.meta && typeof incoming.meta === 'object' ? incoming.meta : {};
@@ -1570,7 +1594,8 @@
         badges: cleanBadges,
         exerciseOverrides: this.sanitizeExerciseOverrides(incoming.exerciseOverrides),
         knowledge: this.sanitizeKnowledge(incoming.knowledge),
-        muscleTests: this.sanitizeMuscleTests(incoming.muscleTests)
+        muscleTests: this.sanitizeMuscleTests(incoming.muscleTests),
+        knowledgeSrs: this.sanitizeKnowledgeSrs(incoming.knowledgeSrs)
       };
     },
 
@@ -2836,6 +2861,10 @@
     kbCategoryFilter: 'all',
     kbSearchQuery: '',
     kbEditingId: null,
+    srsMode: 'due',
+    srsCurrentId: null,
+    srsFlipped: false,
+    srsPracticeIndex: 0,
 
     switchTab(tabName) {
       document.querySelectorAll('.nav-btn').forEach((btn) => {
@@ -3578,7 +3607,213 @@
       $('kb-title').focus();
     },
 
+    getAllKnowledgeItems() {
+      const userNotes = (Store.state.knowledge || []).map((item) => ({ ...item, isUser: true }));
+      const builtIn = DEFAULT_KNOWLEDGE.map((item) => ({ ...item, isUser: false }));
+      return [...userNotes.slice().reverse(), ...builtIn];
+    },
+
+    renderKnowledgeSrs() {
+      const wrap = $('srs-stage-wrap');
+      if (!wrap) return;
+      const all = this.getAllKnowledgeItems();
+      const srsMap = Store.state.knowledgeSrs || {};
+      const today = dayKey();
+
+      const dueItems = all.filter((item) => {
+        const rec = srsMap[item.id];
+        if (!rec || !rec.nextDate) return true;
+        return rec.nextDate <= today;
+      });
+      const learnedCount = all.filter((item) => srsMap[item.id] && srsMap[item.id].stage >= 1).length;
+      const masteredCount = all.filter((item) => {
+        const rec = srsMap[item.id];
+        if (!rec || rec.stage < 1) return false;
+        const interval = SRS_INTERVALS[Math.min(rec.stage - 1, SRS_INTERVALS.length - 1)];
+        return interval >= 30;
+      }).length;
+
+      if ($('srs-due-badge')) $('srs-due-badge').textContent = `${dueItems.length} cần ôn`;
+      if ($('srs-stat-due')) $('srs-stat-due').textContent = String(dueItems.length);
+      if ($('srs-stat-learned')) $('srs-stat-learned').textContent = String(learnedCount);
+      if ($('srs-stat-mastered')) $('srs-stat-mastered').textContent = String(masteredCount);
+
+      if ($('srs-mode-due')) $('srs-mode-due').classList.toggle('active', this.srsMode === 'due');
+      if ($('srs-mode-all')) $('srs-mode-all').classList.toggle('active', this.srsMode === 'all');
+
+      const queue = this.srsMode === 'due' ? dueItems : all;
+      let current = queue.find((x) => x.id === this.srsCurrentId);
+      if (!current && queue.length) {
+        const idx = this.srsMode === 'all' ? (this.srsPracticeIndex % queue.length) : 0;
+        current = queue[idx];
+        this.srsCurrentId = current.id;
+        this.srsFlipped = false;
+      }
+
+      const curRec = current ? (srsMap[current.id] || { stage: 0, nextDate: '', reviews: 0 }) : null;
+      const ladderSteps = document.querySelectorAll('.srs-ladder .srs-step');
+      ladderSteps.forEach((el, idx) => {
+        el.classList.toggle('is-current', Boolean(curRec && curRec.stage > 0 && idx === Math.min(curRec.stage - 1, SRS_INTERVALS.length - 1)));
+      });
+
+      if (!current) {
+        const nextDates = all
+          .map((item) => srsMap[item.id] && srsMap[item.id].nextDate)
+          .filter((d) => d && d > today)
+          .sort();
+        const soonest = nextDates[0] || '';
+        const box = document.createElement('div');
+        box.className = 'srs-empty-box';
+        box.innerHTML =
+          `<p><strong>🎉 Tuyệt vời! Bạn đã ôn hết toàn bộ thẻ kiến thức hôm nay!</strong></p>` +
+          `<p class="muted small">${soonest ? `Lịch ôn gần nhất tiếp theo: <strong>${soonest}</strong>.` : 'Tất cả thẻ đã hoàn thành.'} Bạn vẫn có thể bấm <strong>📚 Luyện tất cả</strong> để ôn thêm bất cứ lúc nào.</p>`;
+        wrap.replaceChildren(box);
+        return;
+      }
+
+      const stage = curRec.stage || 0;
+      const curInterval = stage > 0 ? SRS_INTERVALS[Math.min(stage - 1, SRS_INTERVALS.length - 1)] : 0;
+      const nextGoodStage = Math.min(stage + 1, SRS_INTERVALS.length);
+      const nextGoodDays = SRS_INTERVALS[nextGoodStage - 1];
+      const nextHardDays = stage > 0 ? curInterval : SRS_INTERVALS[0];
+
+      const card = document.createElement('article');
+      card.className = `srs-flashcard${this.srsFlipped ? ' is-flipped' : ''}`;
+
+      const top = document.createElement('div');
+      top.className = 'srs-card-top';
+      const catBadge = document.createElement('span');
+      catBadge.className = 'kb-cat-badge';
+      catBadge.textContent = KB_CATEGORIES[current.category] || KB_CATEGORIES.custom;
+      const stageBadge = document.createElement('span');
+      stageBadge.className = 'ex-level-pill';
+      stageBadge.textContent = stage === 0
+        ? `Thẻ mới • Còn ${queue.length} thẻ`
+        : `Mốc ${stage}/${SRS_INTERVALS.length} (${curInterval} ngày) • Còn ${queue.length}`;
+      top.append(catBadge, stageBadge);
+
+      const title = document.createElement('h3');
+      title.className = 'srs-card-title';
+      title.textContent = current.title;
+
+      card.append(top, title);
+
+      if (current.tags && current.tags.length) {
+        const tagsBox = document.createElement('div');
+        tagsBox.className = 'kb-tags';
+        current.tags.forEach((t) => {
+          const sp = document.createElement('span');
+          sp.className = 'kb-tag';
+          sp.textContent = `#${t}`;
+          tagsBox.append(sp);
+        });
+        card.append(tagsBox);
+      }
+
+      if (!this.srsFlipped) {
+        const hint = document.createElement('p');
+        hint.className = 'srs-card-hint';
+        hint.textContent = 'Hãy tự nhớ lại kiến thức chính rồi bấm Lật thẻ để kiểm tra / Попробуйте вспомнить и переверните карту.';
+
+        const flipBtn = document.createElement('button');
+        flipBtn.type = 'button';
+        flipBtn.className = 'btn btn-primary btn-lg';
+        flipBtn.textContent = '🔄 Lật thẻ xem đáp án / Показать ответ';
+        flipBtn.onclick = () => {
+          this.srsFlipped = true;
+          this.renderKnowledgeSrs();
+        };
+        card.append(hint, flipBtn);
+      } else {
+        const ans = document.createElement('p');
+        ans.className = 'srs-card-answer';
+        ans.textContent = current.content;
+        card.append(ans);
+
+        const toolsRow = document.createElement('div');
+        toolsRow.className = 'row-actions';
+        const speakBtn = document.createElement('button');
+        speakBtn.type = 'button';
+        speakBtn.className = 'btn-inline';
+        speakBtn.textContent = '🔊 Nghe đọc / Озвучить';
+        speakBtn.onclick = () => Voice.speak(`${current.title}. ${current.content}`);
+        const hideBtn = document.createElement('button');
+        hideBtn.type = 'button';
+        hideBtn.className = 'btn-inline';
+        hideBtn.textContent = '↺ Úp thẻ lại';
+        hideBtn.onclick = () => {
+          this.srsFlipped = false;
+          this.renderKnowledgeSrs();
+        };
+        toolsRow.append(speakBtn, hideBtn);
+        card.append(toolsRow);
+
+        const rateCard = async (rating) => {
+          if (!Store.state.knowledgeSrs) Store.state.knowledgeSrs = {};
+          const prev = Store.state.knowledgeSrs[current.id] || { stage: 0, reviews: 0 };
+          let newStage = prev.stage || 0;
+          let days = 1;
+          if (rating === 'again') {
+            newStage = 1;
+            days = SRS_INTERVALS[0];
+          } else if (rating === 'hard') {
+            newStage = Math.max(1, prev.stage || 1);
+            days = SRS_INTERVALS[Math.min(newStage - 1, SRS_INTERVALS.length - 1)];
+          } else {
+            newStage = Math.min((prev.stage || 0) + 1, SRS_INTERVALS.length);
+            days = SRS_INTERVALS[newStage - 1];
+          }
+          const nextDate = addDaysToKey(today, days);
+          Store.state.knowledgeSrs[current.id] = {
+            stage: newStage,
+            nextDate,
+            lastDate: today,
+            reviews: (prev.reviews || 0) + 1
+          };
+          await Store.save();
+
+          if (this.srsMode === 'all') {
+            this.srsPracticeIndex = (this.srsPracticeIndex + 1) % Math.max(1, all.length);
+          }
+          this.srsCurrentId = null;
+          this.srsFlipped = false;
+          setStatus(
+            $('srs-status'),
+            `✓ Đã lên lịch ôn lại thẻ sau ${days} ngày (${nextDate})!`
+          );
+          this.renderKnowledgeSrs();
+        };
+
+        const rateGrid = document.createElement('div');
+        rateGrid.className = 'srs-rate-grid';
+
+        const btnAgain = document.createElement('button');
+        btnAgain.type = 'button';
+        btnAgain.className = 'srs-rate-btn again';
+        btnAgain.innerHTML = `<span>❌ Quên</span><small>Ôn sau 1 ngày</small>`;
+        btnAgain.onclick = () => rateCard('again');
+
+        const btnHard = document.createElement('button');
+        btnHard.type = 'button';
+        btnHard.className = 'srs-rate-btn hard';
+        btnHard.innerHTML = `<span>😐 Hơi nhớ</span><small>Giữ ${nextHardDays} ngày</small>`;
+        btnHard.onclick = () => rateCard('hard');
+
+        const btnGood = document.createElement('button');
+        btnGood.type = 'button';
+        btnGood.className = 'srs-rate-btn good';
+        btnGood.innerHTML = `<span>✅ Đã nhớ</span><small>Ôn sau ${nextGoodDays} ngày</small>`;
+        btnGood.onclick = () => rateCard('good');
+
+        rateGrid.append(btnAgain, btnHard, btnGood);
+        card.append(rateGrid);
+      }
+
+      wrap.replaceChildren(card);
+    },
+
     renderKnowledge() {
+      this.renderKnowledgeSrs();
       const userNotes = (Store.state.knowledge || []).map((item) => ({ ...item, isUser: true }));
       const builtIn = DEFAULT_KNOWLEDGE.map((item) => ({ ...item, isUser: false }));
       const all = [...userNotes.slice().reverse(), ...builtIn];
@@ -5081,6 +5316,47 @@
       $('kb-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
       $('kb-title').focus();
     };
+
+    // Knowledge Flashcard SRS controls
+    if ($('srs-mode-due')) {
+      $('srs-mode-due').onclick = () => {
+        UI.srsMode = 'due';
+        UI.srsCurrentId = null;
+        UI.srsFlipped = false;
+        UI.renderKnowledgeSrs();
+      };
+    }
+    if ($('srs-mode-all')) {
+      $('srs-mode-all').onclick = () => {
+        UI.srsMode = 'all';
+        UI.srsCurrentId = null;
+        UI.srsFlipped = false;
+        UI.renderKnowledgeSrs();
+      };
+    }
+    if ($('srs-reset-progress')) {
+      $('srs-reset-progress').onclick = async () => {
+        const btn = $('srs-reset-progress');
+        if (!btn.dataset.sure) {
+          btn.dataset.sure = '1';
+          btn.textContent = 'Chạm lại để Reset?';
+          setTimeout(() => {
+            delete btn.dataset.sure;
+            btn.textContent = '↺ Reset SRS';
+          }, 4000);
+          return;
+        }
+        delete btn.dataset.sure;
+        btn.textContent = '↺ Reset SRS';
+        Store.state.knowledgeSrs = {};
+        UI.srsCurrentId = null;
+        UI.srsFlipped = false;
+        UI.srsPracticeIndex = 0;
+        await Store.save();
+        UI.renderKnowledgeSrs();
+        setStatus($('srs-status'), '✓ Đã đặt lại toàn bộ lịch ôn tập Flashcard về ngày 1.');
+      };
+    }
 
     $('kb-search').oninput = (e) => {
       UI.kbSearchQuery = e.target.value || '';
